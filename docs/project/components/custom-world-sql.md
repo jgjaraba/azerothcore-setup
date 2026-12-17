@@ -39,6 +39,7 @@ The current manifest order is:
 20. `transmog_currency_loot.sql`
 21. `soul_shard_stacks.sql`
 22. `cata_race_class_combos.sql`
+23. `glyph_of_magical_rend.sql`
 
 The raid group is ordered by its verified object dependencies: curio item
 definitions, vendor templates/spawns, vendor inventory, then curio loot.
@@ -95,12 +96,16 @@ repository when it matters.
   removes module-installed conditions and must follow that module's mount data.
 - **Independent changes:** `increase_world_boe_drop_rate.sql`,
   `rebalance_items.sql`, `spells_override.sql`, `single_minded_fury.sql`,
-  `rebalance_drop_rate.sql`, `transmog_currency_loot.sql`, and
-  `soul_shard_stacks.sql`; verify current core/module source data first.
-  `ground_riding_override.sql` also requires Individual Progression mount data
-  as described below.
+  `rebalance_drop_rate.sql`, `transmog_currency_loot.sql`,
+  `soul_shard_stacks.sql`, and `glyph_of_magical_rend.sql`; verify current
+  core/module source data first. `ground_riding_override.sql` also requires
+  Individual Progression mount data as described below.
 - **Module overlay:** `reagent_bank_npc.sql` requires the Reagent Bank module's
   NPC template `190012` and the source creature model to exist beforehand.
+- **Core-patch overlay:** `glyph_of_magical_rend.sql` adds the custom
+  `90051` glyph aura whose behavior is implemented by
+  `patches/core/glyph-of-magical-rend.patch`; the SQL data alone installs the
+  glyph item, recipe and DBC overlay rows but not the Rend immunity bypass.
 
 ## Per-file manifest
 
@@ -322,6 +327,39 @@ repository when it matters.
   changes the row when the current value matches the base value.
 - **Verification:** query `item_template` for `entry = 6265`; confirm
   `stackable = 10` and `maxcount = 40`; test looting/creating shards in-game.
+
+### `glyph_of_magical_rend.sql`
+
+- **Verified purpose/tables:** creates the Warrior minor glyph item `90050`
+  (cloned from canonical minor glyph item `43395`), esES locale name
+  `Glifo de Desgarro mágico`, spell definitions `90051` (passive marker aura),
+  `90052` (`SPELL_EFFECT_APPLY_GLYPH`) and `90053` (Inscription recipe creating
+  `90050`), server DBC overlay rows in `glyphproperties_dbc` (`9000`),
+  `skilllineability_dbc` (`30000`) and `item_dbc` (`90050`), and Inscription
+  `trainer_spell` rows copied from canonical recipe `57156` with
+  `ReqSkillRank=290`, `ReqSkillLine=773`, `MoneyCost=19000`.
+- **Dependencies/assumptions:** canonical minor Warrior glyph item `43395`
+  and canonical Inscription glyph recipe `57156` (whose trainer ids 119/120/121
+  are copied) exist in `acore_world`; `spell_dbc`, `glyphproperties_dbc`,
+  `skilllineability_dbc`, `item_dbc`, `item_template_locale` and
+  `trainer_spell` tables exist; canonical glyph templates `58367`, `58399`,
+  `57156` still match the generated spell rows. The behavior depends on
+  `patches/core/glyph-of-magical-rend.patch` and the matching client DBC rows
+  in `Item.dbc`, `GlyphProperties.dbc`, `SkillLineAbility.dbc` and localized
+  `Spell.dbc`.
+- **Rerun/update safety:** a transaction deletes/recreates only the owned
+  `spell_dbc`, `glyphproperties_dbc`, `skilllineability_dbc`, `item_dbc`,
+  `item_template`, `item_template_locale` and `trainer_spell` rows for this
+  glyph. The temporary item clone table avoids hardcoding the `item_template`
+  schema. Recipe `trainer_spell` rows are derived from canonical recipe `57156`;
+  if the live DB lacks that canonical trainer data the recipe insert silently
+  affects zero trainers.
+- **Verification:** apply twice; query `spell_dbc` IDs `90051`–`90053`,
+  `glyphproperties_dbc` ID `9000`, `skilllineability_dbc` ID `30000`,
+  `item_dbc`/`item_template`/`item_template_locale` ID `90050`,
+  `trainer_spell` rows for `90053` with `ReqSkillLine=773` and
+  `ReqSkillRank=290`, then rebuild/restart and perform the in-game item,
+  recipe-learn, glyph-apply and Rend-vs-bleed-immune acceptance matrix.
 
 ## Cross-cutting open issues and recommendations
 

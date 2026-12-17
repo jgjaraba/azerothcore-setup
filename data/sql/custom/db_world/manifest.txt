@@ -20,3 +20,4 @@ rebalance_drop_rate.sql
 transmog_currency_loot.sql
 soul_shard_stacks.sql
 cata_race_class_combos.sql
+glyph_of_magical_rend.sql

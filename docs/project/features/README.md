@@ -18,6 +18,9 @@ Current features:
 - [`cata-race-class-combos.md`](cata-race-class-combos.md) — the Blood Elf
   Warrior, Night Elf Mage, Draenei Rogue, Tauren Priest, and Gnome Hunter
   playable combinations and the Dwarf Hunter quest extension for Gnomes.
+- [`glyph-of-magical-rend.md`](glyph-of-magical-rend.md) — the Warrior minor
+  glyph that lets Rend affect bleed-immune creature types, its Inscription
+  290 recipe, identifiers, DBC/client contract and core patch.
 
 Identifier ownership for these features is recorded in
 [`../CUSTOM-IDENTIFIERS.md`](../CUSTOM-IDENTIFIERS.md); the module and database

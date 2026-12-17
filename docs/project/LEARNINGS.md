@@ -71,6 +71,32 @@ branch at all. Create and switch a feature branch in each repository you will
 modify before editing. This is ordinary setup, not an approval gate — see
 [`decisions/ADR-0005-minimal-autonomous-harness.md`](decisions/ADR-0005-minimal-autonomous-harness.md).
 
+### A custom glyph spans four coordinated data layers
+
+A WotLK glyph is not just an item row: the item (`item_template` plus an
+`Item.dbc` record) casts a `SPELL_EFFECT_APPLY_GLYPH` spell whose
+`EffectMiscValue` is a `GlyphProperties.dbc` ID; that row maps to the glyph
+aura spell and carries the major/minor `GlyphSlotFlags`; the Inscription recipe
+needs a `SkillLineAbility.dbc` row plus `trainer_spell` rows with
+`ReqSkillLine=773` and the intended `ReqSkillRank`. The server can load all of
+these from the world DB `*_dbc` overlay tables (`spell_dbc`,
+`glyphproperties_dbc`, `skilllineability_dbc`, `item_dbc`), while the client
+still needs the corresponding rows in its locale `Spell.dbc` and root
+`patch-Z.mpq` tables. Missing any layer makes the item unusable, invisible or
+unteachable.
+
+### Rend's creature-type failures are bleed mechanic immunity
+
+Rend (`SpellFamilyName` Warrior, family flag `0x20`) has spell and effect
+mechanic `MECHANIC_BLEED` (`15`). Elemental/undead/mechanical and other
+bleed-immune creature templates store that mechanic in their creature
+immunities, and both `Unit::IsImmunedToSpell[Effect]` and
+`Creature::IsImmunedToSpell[Effect]` enforce it. It is therefore not a
+target-creature-type or tooltip issue and cannot be fixed with glyph spellmods
+or SQL alone. `SPELL_ATTR0_CU_BYPASS_MECHANIC_IMMUNITY` bypasses mechanic
+immunity but is unconditional for every caster, so a glyph-gated bypass needs a
+small core check (see `features/glyph-of-magical-rend.md`).
+
 ## AzerothCore internals worth knowing
 
 ### Combo points are target-bound in upstream AzerothCore

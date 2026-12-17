@@ -1,6 +1,20 @@
-# Player-owned combo points — core patch
+# Core source patches
 
-## What this changes
+`manifest.txt` is the ordered inventory of tracked core patches. Both current
+patches are authored against the same pinned base commit
+`b4bbae96d3ff9fd8b85bede269cfba8ad28aad2a`. The generic validate/apply/rebuild
+instructions below apply to every patch in the manifest; per-patch details and
+manual checks follow.
+
+Patches:
+
+- `player-owned-combo-points.patch` — player-owned Rogue/Feral combo points.
+- `glyph-of-magical-rend.patch` — lets Glyph of Magical Rend (Warrior minor
+  glyph, spell `90051`) let Rend bypass creature bleed-mechanic immunity.
+
+## Player-owned combo points (`player-owned-combo-points.patch`)
+
+### What this changes
 
 This patch relocates combo-point ownership from the enemy target to the player
 for player-controlled Rogues and Druids in AzerothCore.
@@ -215,3 +229,66 @@ Any upstream change that touches `m_comboTarget`, `m_comboPoints`,
   than form-based, because combo-point ownership is a resource-property
   decision while Cat Form and other requirements continue to be enforced by
   ordinary spell and form validation.
+
+## Glyph of Magical Rend (`glyph-of-magical-rend.patch`)
+
+### What this changes
+
+When a player Warrior has the Glyph of Magical Rend aura (`90051`) active,
+Rend casts skip the target creature's `MECHANIC_BLEED` immunity. All Rend
+ranks are matched through `SPELLFAMILY_WARRIOR` and family flag `0x20`.
+Other immunities (school/damage, effect, aura-state, single-spell, allow-ID)
+remain enforced, non-player casters are unaffected, player targets are
+unaffected, and without the glyph aura Rend behaves exactly as before.
+
+### Files changed in AzerothCore
+
+- `src/server/game/Entities/Unit/Unit.h`
+- `src/server/game/Entities/Unit/Unit.cpp`
+- `src/server/game/Entities/Creature/Creature.cpp`
+
+Key symbols: `Unit::IsRendSpellWithMagicalRendGlyph`; the
+`MECHANIC_BLEED` branches in `Unit::IsImmunedToSpell`,
+`Unit::IsImmunedToSpellEffect`, `Creature::IsImmunedToSpell` and
+`Creature::IsImmunedToSpellEffect`.
+
+### Base commit and companion data
+
+Base commit: `b4bbae96d3ff9fd8b85bede269cfba8ad28aad2a`.
+
+The patch is only the behavior half of the feature. The spell IDs, glyph item,
+recipe, trainer rows, DBC overlays and client patch archives are owned by
+`data/sql/custom/db_world/glyph_of_magical_rend.sql`,
+`dbc/{Item,GlyphProperties,SkillLineAbility}.dbc` and the client patch files;
+see `docs/project/features/glyph-of-magical-rend.md`.
+
+### Manual validation after applying
+
+- Rebuild/install worldserver and restart; verify startup has no DBC or spell
+  errors for IDs `90051`–`90053`.
+- Learn the glyph item and test Rend on an elemental, an undead and a
+  mechanical target: damage should apply while the glyph aura is active and
+  remain immune after removing the glyph.
+- Confirm Rend still cannot hit targets immune through non-bleed immunities
+  (e.g. physical/school immunity or full spell immunity).
+- Verify the Inscription trainer recipe appears/learns at skill 290 and crafts
+  item `90050` with the intended materials.
+
+### Regenerate this patch
+
+```bash
+cd /home/dev/azerothcore
+git diff -- \
+    src/server/game/Entities/Unit/Unit.h \
+    src/server/game/Entities/Unit/Unit.cpp \
+    src/server/game/Entities/Creature/Creature.cpp \
+    > ~/azerothcore-setup/patches/core/glyph-of-magical-rend.patch
+```
+
+### Upstream-update sensitivity
+
+High-touch files: `Unit.cpp` (`IsImmunedToSpell` / `IsImmunedToSpellEffect`),
+`Unit.h` (immunity declarations) and `Creature.cpp`
+(`Creature::IsImmunedToSpell` / `Creature::IsImmunedToSpellEffect`). Any
+upstream change to creature immunity storage or these checks can conflict; use
+`scripts/apply-core-patches.sh --validate` after updating AzerothCore.
