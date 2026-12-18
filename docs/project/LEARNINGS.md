@@ -97,6 +97,17 @@ or SQL alone. `SPELL_ATTR0_CU_BYPASS_MECHANIC_IMMUNITY` bypasses mechanic
 immunity but is unconditional for every caster, so a glyph-gated bypass needs a
 small core check (see `features/glyph-of-magical-rend.md`).
 
+### `spell_dbc` full-row inserts need signed `-1` values, and mysql batch mode continues after errors
+
+Columns such as `EquippedItemClass` and `EffectBasePoints_1` in `spell_dbc` are
+signed `int`; inserting the DBC unsigned representation `4294967295` fails in
+strict mode with an out-of-range error. The `mysql` CLI in batch mode keeps
+executing subsequent statements after an error, so a failed first `INSERT` can
+leave later rows (`glyphproperties_dbc`, `item_template`, etc.) installed while
+the custom `spell_dbc` rows are absent. Use `-1` for those signed fields, read
+the full `mysql` output rather than only the exit status, and verify the
+`spell_dbc` rows explicitly after applying SQL.
+
 ## AzerothCore internals worth knowing
 
 ### Combo points are target-bound in upstream AzerothCore
