@@ -108,6 +108,26 @@ the custom `spell_dbc` rows are absent. Use `-1` for those signed fields, read
 the full `mysql` output rather than only the exit status, and verify the
 `spell_dbc` rows explicitly after applying SQL.
 
+### Replacing a class talent spell touches four coordinated surfaces
+
+Changing a talent's granted spell (for example replacing Crusader Strike
+`35395` with a custom talent spell) requires: the client `Talent.dbc` row in
+the patch archive, the server `talent_dbc` overlay row, the client `Spell.dbc`
+entries for the new talent/debuff and any modified existing spell, and the
+server `spell_dbc` overlays. Add `spell_script_names` plus a module script
+when the new talent needs behavior on an existing ability (such as applying a
+debuff on Crusader Strike), and update `trainer_spell` when moving an ability
+out of the talent tree into trainer-taught baseline skills. Client patches and
+server overlays must be deployed together.
+
+### Talent-granted stackable auras use the DBC stack field, not a script counter
+
+In 3.3.5 Spell.dbc, the field exposed by AzerothCore SQL as `CumulativeAura`
+is the spell's `StackAmount` maximum. Setting it to `2` on a debuff aura lets
+the core's normal `_TryStackingOrRefreshingExistingAura` path add a second
+stack and refresh the aura duration when the same caster reapplies it at the
+cap; no custom stack counter is needed in the module script.
+
 ## AzerothCore internals worth knowing
 
 ### Combo points are target-bound in upstream AzerothCore

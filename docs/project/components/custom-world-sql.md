@@ -40,6 +40,7 @@ The current manifest order is:
 21. `soul_shard_stacks.sql`
 22. `cata_race_class_combos.sql`
 23. `glyph_of_magical_rend.sql`
+24. `paladin_retribution_crusader_strike.sql`
 
 The raid group is ordered by its verified object dependencies: curio item
 definitions, vendor templates/spawns, vendor inventory, then curio loot.
@@ -97,15 +98,20 @@ repository when it matters.
 - **Independent changes:** `increase_world_boe_drop_rate.sql`,
   `rebalance_items.sql`, `spells_override.sql`, `single_minded_fury.sql`,
   `rebalance_drop_rate.sql`, `transmog_currency_loot.sql`,
-  `soul_shard_stacks.sql`, and `glyph_of_magical_rend.sql`; verify current
-  core/module source data first. `ground_riding_override.sql` also requires
-  Individual Progression mount data as described below.
+  `soul_shard_stacks.sql`, `glyph_of_magical_rend.sql`, and
+  `paladin_retribution_crusader_strike.sql`; verify current core/module source
+  data first. `ground_riding_override.sql` also requires Individual
+  Progression mount data as described below.
 - **Module overlay:** `reagent_bank_npc.sql` requires the Reagent Bank module's
   NPC template `190012` and the source creature model to exist beforehand.
 - **Core-patch overlay:** `glyph_of_magical_rend.sql` adds the custom
   `90051` glyph aura whose behavior is implemented by
   `patches/core/glyph-of-magical-rend.patch`; the SQL data alone installs the
   glyph item, recipe and DBC overlay rows but not the Rend immunity bypass.
+- **Module overlay:** `paladin_retribution_crusader_strike.sql` binds spell
+  `35395` to script `spell_pal_crusader_strike_improved` from
+  `modules/mod-paladin-rework/`; the SQL installs talent/spell/script/trainer
+  data but the debuff behavior requires that module built into the server.
 
 ## Per-file manifest
 
@@ -360,6 +366,33 @@ repository when it matters.
   `trainer_spell` rows for `90053` with `ReqSkillLine=773` and
   `ReqSkillRank=290`, then rebuild/restart and perform the in-game item,
   recipe-learn, glyph-apply and Rend-vs-bleed-immune acceptance matrix.
+
+### `paladin_retribution_crusader_strike.sql`
+
+- **Verified purpose/tables:** replaces Retribution talent `1823` row with
+  `SpellRank_1 = 90060` in `talent_dbc`; defines full `spell_dbc` rows for
+  `90060` (Improved Crusader Strike passive talent marker) and `90061`
+  (`+5%` Holy damage taken, 10 s, max 2 stacks), and overrides canonical
+  Crusader Strike `35395` with `BaseLevel=6`/`SpellLevel=6`; binds `35395` to
+  script `spell_pal_crusader_strike_improved` in `spell_script_names`; copies
+  `trainer_spell` rows for `35395` from canonical level-6 Paladin spell `498`
+  with `ReqLevel=6` and `MoneyCost=100`.
+- **Dependencies/assumptions:** canonical Paladin level-6 trainer rows for
+  spell `498` exist and include the intended trainer IDs (3/4/5/6 in the
+  baseline data); the world DB has `talent_dbc`, `spell_dbc`,
+  `spell_script_names` and `trainer_spell`; `modules/mod-paladin-rework` is
+  installed and compiled; client patches contain `90060`/`90061` and talent
+  row `1823` targeting `90060`. The debuff stacking/refresh relies on the
+  core's `CumulativeAura/StackAmount=2` aura behavior.
+- **Rerun/update safety:** a transaction deletes/recreates only the owned
+  `talent_dbc`/`spell_dbc` rows, its script mapping and `35395` trainer rows
+  (then reinserts `35395` trainer rows from `498`). Existing characters with a
+  spent point in talent `1823` may need a talent reset after applying.
+- **Verification:** apply twice; query `talent_dbc` `1823` (`SpellRank_1 =
+  90060`), `spell_dbc` `35395`/`90060`/`90061`, `spell_script_names` for
+  `35395`, trainer rows for `35395` (`ReqLevel=6`); rebuild/restart and test
+  trainer learn at level 6, talent replacement, stack/refresh behavior and
+  absence effect without talent.
 
 ## Cross-cutting open issues and recommendations
 
