@@ -1,0 +1,105 @@
+diff --git a/src/server/game/Entities/Unit/Unit.h b/src/server/game/Entities/Unit/Unit.h
+--- a/src/server/game/Entities/Unit/Unit.h
++++ b/src/server/game/Entities/Unit/Unit.h
+@@ -1669,6 +1669,7 @@
+     [[nodiscard]] bool IsImmunedToDamageOrSchool(SpellSchoolMask schoolMask) const;
+     [[nodiscard]] bool IsImmunedToAuraPeriodicTick(Unit const* caster, SpellInfo const* spellInfo) const;
+     virtual bool IsImmunedToSpellEffect(SpellInfo const* spellInfo, uint32 index, WorldObject const* caster = nullptr) const;
++    [[nodiscard]] static bool IsRendSpellWithMagicalRendGlyph(Unit const* caster, SpellInfo const* spellInfo);
+ 
+     // Critic chances
+     bool isBlockCritical();
+diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
+--- a/src/server/game/Entities/Unit/Unit.cpp
++++ b/src/server/game/Entities/Unit/Unit.cpp
+@@ -9912,6 +9912,19 @@
+     return false;
+ }
+ 
++bool Unit::IsRendSpellWithMagicalRendGlyph(Unit const* caster, SpellInfo const* spellInfo)
++{
++    constexpr uint32 spellGlyphOfMagicalRend = 90051;
++
++    if (!caster || !caster->IsPlayer() || !spellInfo)
++        return false;
++
++    if (spellInfo->SpellFamilyName != SPELLFAMILY_WARRIOR || !(spellInfo->SpellFamilyFlags[0] & 0x00000020))
++        return false;
++
++    return caster->HasAura(spellGlyphOfMagicalRend);
++}
++
+ bool Unit::IsImmunedToSpell(SpellInfo const* spellInfo, Unit const* caster)
+ {
+     return IsImmunedToSpell(spellInfo, caster, spellInfo ? spellInfo->GetSchoolMask() : SPELL_SCHOOL_MASK_NONE);
+@@ -9949,7 +9962,10 @@
+     // Spells that don't have effectMechanics.
+     if (uint32 mechanic = spellInfo->Mechanic)
+     {
+-        if (!spellInfo->HasAttribute(SPELL_ATTR0_CU_BYPASS_MECHANIC_IMMUNITY))
++        bool const bypassBleedImmunity = mechanic == MECHANIC_BLEED && IsCreature()
++            && IsRendSpellWithMagicalRendGlyph(caster, spellInfo);
++
++        if (!spellInfo->HasAttribute(SPELL_ATTR0_CU_BYPASS_MECHANIC_IMMUNITY) && !bypassBleedImmunity)
+         {
+             SpellImmuneContainer const& mechanicList = m_spellImmune[IMMUNITY_MECHANIC];
+             if (mechanicList.count(mechanic) > 0)
+@@ -10028,7 +10044,11 @@
+ 
+     if (uint32 mechanic = spellInfo->Effects[index].Mechanic)
+     {
+-        if (!spellInfo->HasAttribute(SPELL_ATTR0_CU_BYPASS_MECHANIC_IMMUNITY))
++        Unit const* unitCaster = caster ? caster->ToUnit() : nullptr;
++        bool const bypassBleedImmunity = mechanic == MECHANIC_BLEED && IsCreature()
++            && IsRendSpellWithMagicalRendGlyph(unitCaster, spellInfo);
++
++        if (!spellInfo->HasAttribute(SPELL_ATTR0_CU_BYPASS_MECHANIC_IMMUNITY) && !bypassBleedImmunity)
+         {
+             auto const& mechanicList = m_spellImmune[IMMUNITY_MECHANIC];
+             if (mechanicList.count(mechanic) > 0)
+diff --git a/src/server/game/Entities/Creature/Creature.cpp b/src/server/game/Entities/Creature/Creature.cpp
+--- a/src/server/game/Entities/Creature/Creature.cpp
++++ b/src/server/game/Entities/Creature/Creature.cpp
+@@ -2346,9 +2346,16 @@
+         return false;
+     }
+ 
++    Unit const* caster = nullptr;
++    if (spell && spell->GetCaster())
++        caster = spell->GetCaster()->ToUnit();
++
++    bool const bypassBleedImmunity = spellInfo->Mechanic == MECHANIC_BLEED
++        && Unit::IsRendSpellWithMagicalRendGlyph(caster, spellInfo);
++
+     // Xinef: this should exclude self casts...
+     // Spells that don't have effectMechanics.
+-    if (spellInfo->Mechanic > MECHANIC_NONE && HasMechanicTemplateImmunity(1ULL << spellInfo->Mechanic))
++    if (!bypassBleedImmunity && spellInfo->Mechanic > MECHANIC_NONE && HasMechanicTemplateImmunity(1ULL << spellInfo->Mechanic))
+         return true;
+ 
+     // The above helper uses the creature_immunities table rather than a
+@@ -2357,7 +2364,7 @@
+     // match the runtime immunity set stored in m_spellImmune.
+     bool immunedToAllEffects = true;
+     for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+-        if (spellInfo->Effects[i].IsEffect() && !IsImmunedToSpellEffect(spellInfo, i))
++        if (spellInfo->Effects[i].IsEffect() && !IsImmunedToSpellEffect(spellInfo, i, bypassBleedImmunity ? static_cast<WorldObject const*>(caster) : nullptr))
+         {
+             immunedToAllEffects = false;
+             break;
+@@ -2374,7 +2381,14 @@
+     if (spellInfo->Effects[index].Mechanic > MECHANIC_NONE
+         && !spellInfo->HasAttribute(SPELL_ATTR0_CU_BYPASS_MECHANIC_IMMUNITY)
+         && HasMechanicTemplateImmunity(1ULL << spellInfo->Effects[index].Mechanic))
+-        return true;
++    {
++        Unit const* unitCaster = caster ? caster->ToUnit() : nullptr;
++        bool const bypassBleedImmunity = spellInfo->Effects[index].Mechanic == MECHANIC_BLEED
++            && Unit::IsRendSpellWithMagicalRendGlyph(unitCaster, spellInfo);
++
++        if (!bypassBleedImmunity)
++            return true;
++    }
+ 
+     if (GetCreatureTemplate()->type == CREATURE_TYPE_MECHANICAL && spellInfo->Effects[index].Effect == SPELL_EFFECT_HEAL)
+         return true;

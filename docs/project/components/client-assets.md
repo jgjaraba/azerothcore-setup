@@ -38,9 +38,34 @@ deployed; do not infer that from the SQL alone.
 | Forsaken Paladin trainers | Current template/equipment data | Server/client DBC contract unverified |
 | Forsaken Paladin quest items | Item.dbc entries `92060`–`92064` | Present in tracked `dbc/Item.dbc` and required server-side; package into both regular and HD patch-Z archives without discarding existing custom records |
 | Orc Mage / Troll Warlock | `CharBaseInfo.dbc` rows `(2, 8)` and `(8, 9)`; `CharStartOutfit.dbc` rows `35`/`36` and `157`/`158` | Present in tracked DBCs and both patch-Z archives; server outfit supplied by `charstartoutfit_dbc` overlay |
+| Glyph of Magical Rend | `Item.dbc` entry `90050`; `GlyphProperties.dbc` entry `9000` (`SpellID=90051`, minor); `SkillLineAbility.dbc` entry `30000` (`Spell=90053`, skill `773`); localized `Spell.dbc` entries `90051`–`90053` | Tracked DBCs updated; entries added to both regular and HD root `patch-Z.mpq` and to both `patch-enUS-Z.MPQ`/`patch-esES-Z.MPQ`; server rows also supplied by `glyph_of_magical_rend.sql` DBC overlays |
 | Pending MorphSummon feature | Item DBC entries `91001`–`91079`, if retained | Unverified; not upstream behavior |
 
 Regular and HD patch parity for these contracts has not been inspected.
+The Glyph of Magical Rend change was generated in both regular/HD root
+`patch-Z.mpq` and both locale `Spell.dbc` archives; unchanged members were
+verified byte-identical after repacking. In-game client validation of that
+glyph remains a human step.
+
+## HD client patch consolidation
+
+`client_patches/hd_client/patch-Z.mpq` now carries the complete contents of the
+live HD Reforged `Data/patch-Z.mpq` (100 members, including the HD
+`CreatureModelData.dbc` and `CreatureDisplayInfo*.dbc` tables, forest troll and
+troll skin textures, GlueXML race background, login-screen assets and Dark
+Rider texture) plus the repository-owned `GlyphProperties.dbc` and
+`SkillLineAbility.dbc` rows. The two files that differ from the external patch
+are supersets rather than replacements:
+
+- `Item.dbc` is the repository version containing every external record plus
+  glyph item `90050`.
+- `Spell.dbc` is a combined bilingual enUS/esES table (49,844 records) built
+  from the external HD esES table's numeric/visual data (including its 37 HD
+  `SpellVisualID_1` overrides), the repository enUS strings and the custom
+  glyph rows `90051`–`90053` in both locale slots. Keeping it bilingual lets it
+  supersede the locale patch tables without blanking the other locale.
+
+The external `Data/patch-Z.mpq` was read only and left untouched.
 
 ## Reproducibility boundary
 

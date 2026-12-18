@@ -60,6 +60,18 @@ reusing them. A durable range-allocation policy remains undecided.
   skill availability (Guns `46` and Axes `44`). Defined by
   `cata_race_class_combos.sql`; collision-checked against the empty
   `skillraceclassinfo_dbc` table.
+- **Item template and Item.dbc record `90050`:** Glyph of Magical Rend minor
+  Warrior glyph item, defined by `glyph_of_magical_rend.sql` and tracked
+  `dbc/Item.dbc`; also present in both client root `patch-Z.mpq` archives.
+- **Spell IDs `90051`–`90053`:** Glyph of Magical Rend passive aura (`90051`),
+  `SPELL_EFFECT_APPLY_GLYPH` item spell (`90052`), and Inscription recipe
+  (`90053`), defined by `glyph_of_magical_rend.sql` and localized client
+  `Spell.dbc` archives. `90050` intentionally overlaps the item ID in a
+  different database/DBC domain.
+- **`glyphproperties_dbc` / `GlyphProperties.dbc` record `9000`:** minor glyph
+  entry with `SpellID=90051`, `GlyphSlotFlags=1`, icon `3113`.
+- **`skilllineability_dbc` / `SkillLineAbility.dbc` record `30000`:** Inscription
+  (`773`) recipe `90053` with skill thresholds `305`/`295`.
 
 The ExtendedCost values remain a set rather than an asserted contiguous
 allocation: the vendor catalog consumes specific IDs and repository inspection
@@ -82,5 +94,8 @@ does not establish their project ownership.
 `90001`–`90005`, `92060`–`92064`, display `90100`, and the raid vendor
 ExtendedCost values can cross the database/server-DBC/client-patch boundary.
 Tracked DBC and MPQ files exist, but their deployed hashes, regular/HD parity,
-and complete record availability are UNKNOWN. Consult `components/client-assets.md`
-before changing one side of these contracts.
+and complete record availability are UNKNOWN. The Glyph of Magical Rend IDs
+(`90050`, `90051`–`90053`, `9000`, `30000`) are represented in the tracked DBCs
+and both client patch sets; server deployment can use the `*_dbc` SQL overlays.
+Consult `components/client-assets.md` before changing one side of these
+contracts.
