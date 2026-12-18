@@ -25,7 +25,9 @@ My configs and scripts for AzerothCore
 
 ### 2. Install server patch
 
-Download [patch-Z.mpq (regular client)](client_patches/regular_client/patch-Z.mpq) or [patch-Z.mpq (hd client)](client_patches/hd_client/patch-Z.mpq)
+Download [patch-Z.mpq (regular client)](client_patches/regular_client/patch-Z.mpq) or [patch-Z.mpq (hd client)](client_patches/hd_client/patch-Z.mpq).
+
+For the regular client, also install [patch-enUS-Z.MPQ](client_patches/patch-enUS-Z.MPQ) or [patch-esES-Z.MPQ](client_patches/patch-esES-Z.MPQ) matching your client locale: the regular root `patch-Z.mpq` does not contain the localized `Spell.dbc` table. The HD root `patch-Z.mpq` contains the combined bilingual `Spell.dbc`, but keeping the matching locale archive alongside it is recommended if your installation uses separate locale patches.
 
 #### 2.1 (HD Client only) Classic login screen
 

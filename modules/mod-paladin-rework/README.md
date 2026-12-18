@@ -27,16 +27,26 @@ target. The core aura stacking logic handles the two stacks and refreshes the
 
 ## Installation
 
-1. Copy this directory into:
+1. Stop the old `worldserver` before applying the database migration; no
+   characters may remain online or log in during the switch.
+2. Copy this directory into:
 
        <azerothcore>/modules/mod-paladin-rework/
 
-2. Re-run the existing CMake configure step, then rebuild and install the
+3. Re-run the existing CMake configure step, then rebuild and install the
    `worldserver` binary (static modules are linked into the binary).
-3. Apply `data/sql/custom/db_world/paladin_retribution_crusader_strike.sql`
+4. Apply the `acore_characters` migration from
+   `data/sql/custom/db_characters/paladin_retribution_crusader_strike.sql`.
+   It converts existing `character_talent` rows for old spell `35395` to
+   `90060` (preventing a `Player::_LoadTalents` assertion on login) and grants
+   baseline `35395` to existing Paladins of level 6 or higher. This file is
+   not part of `apply-db-world.sh` and must be run manually against
+   `acore_characters` (see the SQL header for the exact command and checks).
+5. Apply `data/sql/custom/db_world/paladin_retribution_crusader_strike.sql`
    (or the project manifest) to `acore_world`; it installs the talent/spell
    overrides, the `spell_script_names` row and the trainer rows.
-4. Restart `worldserver`.
+6. Start the updated `worldserver` and distribute the matching client
+   patches.
 
 ## Verification
 

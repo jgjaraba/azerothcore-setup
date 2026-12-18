@@ -51,10 +51,19 @@ the safe recovery classification of its tables is unestablished.
 
 ## Project-owned custom SQL
 
-The current custom SQL inventory is entirely under
-`data/sql/custom/db_world/`. It contains world-data customizations such as
-class/race changes, riding overrides, vendor content, item and loot changes,
-quest chains, and transmog currency loot.
+The custom SQL inventory has two roots:
+
+- `data/sql/custom/db_world/` contains world-data customizations such as
+  class/race changes, riding overrides, vendor content, item and loot changes,
+  quest chains, and transmog currency loot. It is applied by
+  `scripts/apply-db-world.sh` from `manifest.txt`.
+- `data/sql/custom/db_characters/` contains mandatory manual migrations for
+  `acore_characters` that are intentionally outside the world manifest and its
+  installer. Currently this holds
+  `paladin_retribution_crusader_strike.sql`, which must be applied with the
+  worldserver stopped before starting a server whose Talent data replaces old
+  talent spell `35395`. See its feature document and SQL header for the exact
+  command, ordering and verification queries.
 
 `data/sql/custom/db_world/manifest.txt` is the authoritative ordered inventory
 of project custom world SQL — not the directory listing. `manifest.txt` must

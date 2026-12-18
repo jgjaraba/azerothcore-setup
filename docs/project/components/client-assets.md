@@ -48,6 +48,13 @@ The Glyph of Magical Rend change was generated in both regular/HD root
 verified byte-identical after repacking. In-game client validation of that
 glyph remains a human step.
 
+For the regular client, the root `patch-Z.mpq` does not contain `Spell.dbc`;
+distribute the matching locale archive (`patch-enUS-Z.MPQ` or
+`patch-esES-Z.MPQ`) together with the root patch. The HD root `patch-Z.mpq`
+contains the combined bilingual `Spell.dbc` and is self-contained for both
+locales, though the matching locale archive remains safe to distribute
+alongside it.
+
 ## HD client patch consolidation
 
 `client_patches/hd_client/patch-Z.mpq` now carries the complete contents of the

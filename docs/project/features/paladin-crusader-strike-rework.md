@@ -1,9 +1,10 @@
 # Paladin Retribution: baseline Crusader Strike and Improved Crusader Strike
 
-Status: implemented in the control repository. Server SQL, client DBC/patch
-archives and the `mod-paladin-rework` module source were generated and
-statically validated; live DB application, module build and in-game behavior
-remain human deployment steps.
+Status: implemented in the control repository. Server SQL (including the
+manual `acore_characters` migration), client DBC/patch archives and the
+`mod-paladin-rework` module source were generated and statically validated;
+live DB application, module build and in-game behavior remain human deployment
+steps.
 
 ## Design contract
 
@@ -60,6 +61,28 @@ the SQL is sufficient for server data; tracked `dbc/Spell.dbc` and
 `dbc/Talent.dbc` are not modified, matching the existing custom-talent
 pattern.
 
+### Character database migration
+
+`data/sql/custom/db_characters/paladin_retribution_crusader_strike.sql` owns
+the mandatory `acore_characters` transition and is not part of the world
+manifest or `apply-db-world.sh`. It must run against `acore_characters` while
+the old worldserver is stopped and before the updated worldserver starts:
+
+- `character_talent.spell = 35395` rows are updated to `90060`, keeping each
+  character's spent point and `specMask` in the same Retribution slot. Without
+  this conversion, the new `Talent.dbc`/`talent_dbc` no longer maps spell
+  `35395` to a talent rank and `Player::_LoadTalents` aborts the worldserver
+  on login (`ASSERT(talentPos)`).
+- Spell `35395` is inserted into `character_spell` for every existing Paladin
+  (`class = 2`) of level `6` or higher with `specMask = 255`
+  (`SPEC_MASK_ALL`), and existing rows for `35395` are normalized to `255`.
+  This preserves/gives the now-baseline ability in both dual-spec
+  specializations.
+
+The migration is transactional and idempotent. Its SQL header includes the
+pre- and post-check queries; in particular `SELECT COUNT(*) FROM
+character_talent WHERE spell = 35395` must be `0` before restart.
+
 ### Module: `mod-paladin-rework`
 
 `modules/mod-paladin-rework/` is a new AzerothCore module containing
@@ -92,27 +115,44 @@ after repacking.
 
 ## Deployment steps (human)
 
-1. Copy `modules/mod-paladin-rework/` into `<azerothcore>/modules/`, re-run
-   CMake configure, rebuild/install `worldserver`, and restart it.
-2. Apply `data/sql/custom/db_world/paladin_retribution_crusader_strike.sql`
-   (or apply the full `manifest.txt`); inspect the `mysql` output for errors
-   and verify the rows in `talent_dbc`, `spell_dbc`, `trainer_spell` and
-   `spell_script_names`.
-3. Distribute updated client patches:
+1. Stop the old `worldserver` and keep all characters offline during the
+   database transition; do not start the updated worldserver until step 3 has
+   completed.
+2. Copy `modules/mod-paladin-rework/` into `<azerothcore>/modules/`, re-run
+   CMake configure, rebuild and install the updated `worldserver` binary.
+3. Apply both database changes while the server is stopped:
+   - `acore_world`: apply
+     `data/sql/custom/db_world/paladin_retribution_crusader_strike.sql`
+     (or apply the full `manifest.txt`); inspect the `mysql` output for errors
+     and verify `talent_dbc` (`1823`), `spell_dbc` (`35395`, `90060`,
+     `90061`), `trainer_spell` (`35395`) and `spell_script_names`.
+   - `acore_characters`: apply the manual migration, which is intentionally
+     outside `apply-db-world.sh`:
+
+         mysql --login-path=azeroth-dev --database=acore_characters \
+           < data/sql/custom/db_characters/paladin_retribution_crusader_strike.sql
+
+     Run the pre/post queries documented in the SQL header and confirm
+     `SELECT COUNT(*) FROM character_talent WHERE spell = 35395` returns `0`
+     and every Paladin of level 6+ has `character_spell` row `35395` before
+     starting the new worldserver.
+4. Start the updated worldserver.
+5. Distribute updated client patches:
    - regular client: `client_patches/regular_client/patch-Z.mpq` plus
      `client_patches/patch-enUS-Z.MPQ` or `patch-esES-Z.MPQ` for the locale;
+     the root patch alone does not carry `Spell.dbc`.
    - HD client: `client_patches/hd_client/patch-Z.mpq` (combined bilingual
      Spell.dbc) and the matching locale archive if distributed separately.
-4. Existing Paladin characters that already spent a point in talent `1823`
-   under the old Crusader Strike spell may need a talent reset so the new
-   talent/spell mapping is recalculated cleanly.
 
 ## Verification
 
 Performed in the repository checkout:
 
-- SQL parsed and range-checked against the `spell_dbc` schema; full rows
+- World SQL parsed and range-checked against the `spell_dbc` schema; full rows
   `35395`, `90060`, `90061` and `talent_dbc` row `1823` are present.
+- Character migration reviewed against the core's `Player::_LoadTalents`,
+  `Player::addTalent`, `character_talent` and `character_spell` schemas;
+  application against a live `acore_characters` database was not performed.
 - Client DBCs parsed and checked: `90060`/`90061` names and descriptions in
   both locales, `CumulativeAura=2`, `EffectAura_1=87`, `EffectMiscValue_1=2`,
   `EffectBasePoints_1=4`, `DurationIndex=1`, `35395` level fields `6`, and all
@@ -127,8 +167,11 @@ tests.
 ## Maintenance considerations
 
 - If canonical Paladin spell `498`/`35395` or Talent row `1823` changes in a
-  future client/DB baseline, update the generated SQL/DBC rows and trainer
-  reference.
+  future client/DB baseline, update the generated SQL/DBC rows, trainer
+  reference and the `acore_characters` migration IDs together.
+- The `acore_characters` migration must be applied before the new server
+  loads any character; it cannot be replaced by a post-login talent reset
+  because affected characters abort during login.
 - The debuff relies on the core's aura stack/refresh implementation with
   `CumulativeAura/StackAmount=2`; recheck it if the core's aura stacking code
   changes.

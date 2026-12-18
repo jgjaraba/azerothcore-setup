@@ -108,7 +108,7 @@ the custom `spell_dbc` rows are absent. Use `-1` for those signed fields, read
 the full `mysql` output rather than only the exit status, and verify the
 `spell_dbc` rows explicitly after applying SQL.
 
-### Replacing a class talent spell touches four coordinated surfaces
+### Replacing a class talent spell touches four surfaces plus character data
 
 Changing a talent's granted spell (for example replacing Crusader Strike
 `35395` with a custom talent spell) requires: the client `Talent.dbc` row in
@@ -119,6 +119,17 @@ when the new talent needs behavior on an existing ability (such as applying a
 debuff on Crusader Strike), and update `trainer_spell` when moving an ability
 out of the talent tree into trainer-taught baseline skills. Client patches and
 server overlays must be deployed together.
+
+Existing characters also require an `acore_characters` migration before the
+new server starts: `Player::_LoadTalents` calls `addTalent` then
+`ASSERT(talentPos)` for every `character_talent.spell`, and
+`sTalentSpellPosMap` is rebuilt from the new Talent table. Any old talent
+spell removed from that table (such as `35395` replaced by `90060`) leaves an
+orphan row that aborts the worldserver on login. Rewrite those
+`character_talent` rows to the new rank spell (preserving `specMask`) while
+the old server is stopped; grant the now-baseline ability in `character_spell`
+for existing eligible characters as well. A post-login talent reset cannot
+fix this because login never completes.
 
 ### Talent-granted stackable auras use the DBC stack field, not a script counter
 
