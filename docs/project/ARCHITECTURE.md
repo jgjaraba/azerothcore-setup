@@ -75,8 +75,11 @@ Canonical home for project-owned assets such as:
   `~/azerothcore/env/dist`. Runtime configuration and module configuration
   files in that install tree are intentionally ignored by the core repository.
 - Project-owned SQL is kept separately under
-  `~/azerothcore-setup/data/sql/custom/`; the current installer applies only
-  the `db_world` subtree to the local world database.
+  `~/azerothcore-setup/data/sql/custom/`; the installer applies only the
+  `db_world` subtree to the local world database. Mandatory manual
+  `db_characters` migrations are applied separately to the character database
+  with the worldserver stopped (for example the Paladin Crusader Strike
+  migration).
 - Client customizations are distributed from the control repository as DBC
   resources and separate regular and HD client MPQ patches.
 

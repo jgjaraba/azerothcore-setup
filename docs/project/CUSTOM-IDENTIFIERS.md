@@ -81,7 +81,10 @@ reusing them. A durable range-allocation policy remains undecided.
   `paladin_retribution_crusader_strike.sql` and localized client `Spell.dbc`
   archives. Canonical Crusader Strike `35395` is additionally overridden to
   level `6` and added to Paladin `trainer_spell` rows; it is not project-owned
-  but is repurposed by this feature.
+  but is repurposed by this feature. The companion
+  `data/sql/custom/db_characters/paladin_retribution_crusader_strike.sql`
+  migrates existing `character_talent` rows `35395` → `90060` and grants
+  baseline `35395` in `character_spell` to Paladins of level 6+.
 - **Script name `spell_pal_crusader_strike_improved`:** `spell_script_names`
   binding for `35395`, implemented in `modules/mod-paladin-rework/`.
 

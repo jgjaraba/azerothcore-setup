@@ -15,6 +15,13 @@ These are project-owned data overlays, not module migrations. Run
 at all, which is the intended fail-closed behavior rather than a bug to work
 around. Known inventory drift is tracked in [`../debt/REGISTER.md`](../debt/REGISTER.md).
 
+Companion character-database migrations live under
+`data/sql/custom/db_characters/` and are **not** in this manifest or applied by
+`apply-db-world.sh`. Currently
+`paladin_retribution_crusader_strike.sql` must be applied manually to
+`acore_characters` with the worldserver stopped before starting a server that
+loads the reworked Talent data; see its entry below and the feature document.
+
 The current manifest order is:
 
 1. `ground_riding_override.sql`
@@ -384,15 +391,25 @@ repository when it matters.
   installed and compiled; client patches contain `90060`/`90061` and talent
   row `1823` targeting `90060`. The debuff stacking/refresh relies on the
   core's `CumulativeAura/StackAmount=2` aura behavior.
+- **Mandatory character DB migration:** the companion
+  `data/sql/custom/db_characters/paladin_retribution_crusader_strike.sql`
+  must be applied manually to `acore_characters` while the worldserver is
+  stopped and before the new server starts. It converts existing
+  `character_talent.spell = 35395` rows to `90060` (otherwise
+  `Player::_LoadTalents` aborts on login because `35395` is no longer a talent
+  rank) and grants baseline `35395` in `character_spell` (`specMask = 255`) to
+  existing Paladins of level 6+. It is not part of this world manifest.
 - **Rerun/update safety:** a transaction deletes/recreates only the owned
   `talent_dbc`/`spell_dbc` rows, its script mapping and `35395` trainer rows
-  (then reinserts `35395` trainer rows from `498`). Existing characters with a
-  spent point in talent `1823` may need a talent reset after applying.
+  (then reinserts `35395` trainer rows from `498`). The separate character
+  migration is idempotent; verify `SELECT COUNT(*) FROM character_talent
+  WHERE spell = 35395` is `0` before starting the new server.
 - **Verification:** apply twice; query `talent_dbc` `1823` (`SpellRank_1 =
   90060`), `spell_dbc` `35395`/`90060`/`90061`, `spell_script_names` for
-  `35395`, trainer rows for `35395` (`ReqLevel=6`); rebuild/restart and test
-  trainer learn at level 6, talent replacement, stack/refresh behavior and
-  absence effect without talent.
+  `35395`, trainer rows for `35395` (`ReqLevel=6`), and the `acore_characters`
+  pre/post checks from the migration header; rebuild/restart and test trainer
+  learn at level 6, talent replacement, stack/refresh behavior and absence
+  effect without talent.
 
 ## Cross-cutting open issues and recommendations
 
