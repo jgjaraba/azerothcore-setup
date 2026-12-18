@@ -21,6 +21,9 @@ Current features:
 - [`glyph-of-magical-rend.md`](glyph-of-magical-rend.md) — the Warrior minor
   glyph that lets Rend affect bleed-immune creature types, its Inscription
   290 recipe, identifiers, DBC/client contract and core patch.
+- [`paladin-crusader-strike-rework.md`](paladin-crusader-strike-rework.md) —
+  baseline level-6 Crusader Strike, the replacement Improved Crusader Strike
+  Retribution talent, its stacking Holy-vulnerability debuff and module.
 
 Identifier ownership for these features is recorded in
 [`../CUSTOM-IDENTIFIERS.md`](../CUSTOM-IDENTIFIERS.md); the module and database

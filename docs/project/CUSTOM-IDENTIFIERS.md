@@ -72,6 +72,18 @@ reusing them. A durable range-allocation policy remains undecided.
   entry with `SpellID=90051`, `GlyphSlotFlags=1`, icon `3113`.
 - **`skilllineability_dbc` / `SkillLineAbility.dbc` record `30000`:** Inscription
   (`773`) recipe `90053` with skill thresholds `305`/`295`.
+- **TalentID `1823`:** existing Retribution Tier 8, Column 1 talent row whose
+  `SpellRank_1` is changed from canonical Crusader Strike `35395` to custom
+  Improved Crusader Strike spell `90060` by
+  `paladin_retribution_crusader_strike.sql` and client `Talent.dbc` patches.
+- **Spell IDs `90060`–`90061`:** Improved Crusader Strike passive talent
+  marker (`90060`) and its Holy-damage-taken debuff (`90061`), defined by
+  `paladin_retribution_crusader_strike.sql` and localized client `Spell.dbc`
+  archives. Canonical Crusader Strike `35395` is additionally overridden to
+  level `6` and added to Paladin `trainer_spell` rows; it is not project-owned
+  but is repurposed by this feature.
+- **Script name `spell_pal_crusader_strike_improved`:** `spell_script_names`
+  binding for `35395`, implemented in `modules/mod-paladin-rework/`.
 
 The ExtendedCost values remain a set rather than an asserted contiguous
 allocation: the vendor catalog consumes specific IDs and repository inspection

@@ -39,6 +39,7 @@ deployed; do not infer that from the SQL alone.
 | Forsaken Paladin quest items | Item.dbc entries `92060`–`92064` | Present in tracked `dbc/Item.dbc` and required server-side; package into both regular and HD patch-Z archives without discarding existing custom records |
 | Orc Mage / Troll Warlock | `CharBaseInfo.dbc` rows `(2, 8)` and `(8, 9)`; `CharStartOutfit.dbc` rows `35`/`36` and `157`/`158` | Present in tracked DBCs and both patch-Z archives; server outfit supplied by `charstartoutfit_dbc` overlay |
 | Glyph of Magical Rend | `Item.dbc` entry `90050`; `GlyphProperties.dbc` entry `9000` (`SpellID=90051`, minor); `SkillLineAbility.dbc` entry `30000` (`Spell=90053`, skill `773`); localized `Spell.dbc` entries `90051`–`90053` | Tracked DBCs updated; entries added to both regular and HD root `patch-Z.mpq` and to both `patch-enUS-Z.MPQ`/`patch-esES-Z.MPQ`; server rows also supplied by `glyph_of_magical_rend.sql` DBC overlays |
+| Paladin Crusader Strike rework | `Talent.dbc` row `1823` `SpellRank_1=90060`; localized `Spell.dbc` entries `90060`–`90061` and `35395` level `6` | Root `patch-Z.mpq` Talent rows updated in regular and HD; Spell entries added in both locale archives and the HD combined bilingual table; server rows supplied by `paladin_retribution_crusader_strike.sql` overlays |
 | Pending MorphSummon feature | Item DBC entries `91001`–`91079`, if retained | Unverified; not upstream behavior |
 
 Regular and HD patch parity for these contracts has not been inspected.
