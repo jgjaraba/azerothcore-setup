@@ -1,10 +1,13 @@
 # Core source patches
 
-`manifest.txt` is the ordered inventory of tracked core patches. Both current
-patches are authored against the same pinned base commit
-`b4bbae96d3ff9fd8b85bede269cfba8ad28aad2a`. The generic validate/apply/rebuild
-instructions below apply to every patch in the manifest; per-patch details and
-manual checks follow.
+`manifest.txt` is the ordered inventory of tracked core patches.
+`player-owned-combo-points.patch` is pinned to base commit
+`b4bbae96d3ff9fd8b85bede269cfba8ad28aad2a`; `glyph-of-magical-rend.patch` was
+regenerated on 2026-12-18 against upstream master
+`ff8fb08e16fbf4eb858d8f07cf6082bff80be9a4` because current immunity code wraps
+the mechanic checks in `SPELL_ATTR0_CU_BYPASS_MECHANIC_IMMUNITY` guards. The
+generic validate/apply/rebuild instructions below apply to every patch in the
+manifest; per-patch details and manual checks follow.
 
 Patches:
 
@@ -254,7 +257,11 @@ Key symbols: `Unit::IsRendSpellWithMagicalRendGlyph`; the
 
 ### Base commit and companion data
 
-Base commit: `b4bbae96d3ff9fd8b85bede269cfba8ad28aad2a`.
+Base commit: `ff8fb08e16fbf4eb858d8f07cf6082bff80be9a4` (upstream master,
+2026-12-18). It includes the `SPELL_ATTR0_CU_BYPASS_MECHANIC_IMMUNITY` guards
+in `Unit::IsImmunedToSpell`, `Unit::IsImmunedToSpellEffect` and
+`Creature::IsImmunedToSpellEffect`; regenerating or adjusting this patch on an
+older tree without those guards requires the adapted hunks.
 
 The patch is only the behavior half of the feature. The spell IDs, glyph item,
 recipe, trainer rows, DBC overlays and client patch archives are owned by

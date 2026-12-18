@@ -72,9 +72,9 @@ client packaging.
 ### Core patch
 
 `patches/core/glyph-of-magical-rend.patch` is listed in
-`patches/core/manifest.txt`. It applies to the same pinned base commit
-`b4bbae96d3ff9fd8b85bede269cfba8ad28aad2a` as the existing combo-points patch
-and touches:
+`patches/core/manifest.txt`. It was regenerated on 2026-12-18 against upstream
+master `ff8fb08e16fbf4eb858d8f07cf6082bff80be9a4` (whose immunity checks carry
+the `SPELL_ATTR0_CU_BYPASS_MECHANIC_IMMUNITY` guards) and touches:
 
 - `src/server/game/Entities/Unit/Unit.h`
 - `src/server/game/Entities/Unit/Unit.cpp`
