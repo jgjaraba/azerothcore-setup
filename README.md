@@ -7,6 +7,9 @@ My configs and scripts for AzerothCore
   base for this project. Read it first; it indexes the architecture, component
   and feature documentation, ADRs, identifier registry, debt register and
   durable learnings.
+- [`docs/project/CUSTOM-CONTENT.md`](docs/project/CUSTOM-CONTENT.md) — qué
+  contenido custom existe (catálogo para jugadores) y qué identificadores están
+  ocupados por namespace (referencia técnica para agentes).
 - OpenCode runs directly from this repository: `cd ~/azerothcore-setup && opencode`.
   Its project configuration is `opencode.jsonc`, agents are in `.opencode/agents/`,
   and durable instructions are in `AGENTS.md`.

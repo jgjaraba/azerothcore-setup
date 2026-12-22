@@ -24,7 +24,9 @@ Current features:
 - [`paladin-crusader-strike-rework.md`](paladin-crusader-strike-rework.md) —
   baseline level-6 Crusader Strike, the replacement Improved Crusader Strike
   Retribution talent, its stacking Holy-vulnerability debuff and module.
+- [`gear-vendors.md`](gear-vendors.md) — raid and dungeon Dark Rider vendors,
+  currencies, catalogues, loot rules and placement validation.
 
-Identifier ownership for these features is recorded in
-[`../CUSTOM-IDENTIFIERS.md`](../CUSTOM-IDENTIFIERS.md); the module and database
-context is in [`../components/`](../components/).
+Player-facing summaries, aggregate identifier ownership and collision rules for
+these features are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md);
+the module and database context is in [`../components/`](../components/).

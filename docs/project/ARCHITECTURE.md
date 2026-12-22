@@ -58,11 +58,13 @@ Canonical home for project-owned assets such as:
   dependency chains, assumptions, and update/validation concerns.
 - `components/client-assets.md` — DBC resources, client patch distribution, and
   addon inventory.
-- `features/` — durable design contracts for custom content, such as the
-  Forsaken Paladin quest chains.
+- `features/` — durable design contracts for custom content, including the
+  race/class combinations, class reworks, glyph and gear-vendor systems.
 - `LEARNINGS.md` — verified operational and engineering gotchas.
-- `CUSTOM-IDENTIFIERS.md` — evidence-backed project identifier inventory and
-  its collision-check boundary.
+- `CUSTOM-CONTENT.md` — player-facing custom-content catalogue, aggregate
+  identifier registry and collision-check boundary.
+- `guides/` and `reference/` — authoring checklists and supporting data
+  catalogues.
 - `decisions/` — architectural decision records.
 - `debt/REGISTER.md` — durable architectural, operational, and update risks.
 

@@ -46,9 +46,9 @@ priority order and does not track task-specific open issues.
 ## DEBT-005: Custom identifiers lack a decided allocation policy
 
 - **Type:** Update/collision risk.
-- **Evidence:** `CUSTOM-IDENTIFIERS.md` records project references and limited
-  DEV checks, but no approved global allocation, retirement, or collision
-  procedure exists.
+- **Evidence:** `CUSTOM-CONTENT.md` records project references and
+  tracked-artifact evidence, but no approved global allocation, retirement, or
+  collision procedure exists.
 - **Consequence:** Future module/core/client additions can collide or overwrite
   data, especially where SQL deletes/recreates reserved entries.
 - **Action trigger:** Before allocating or reusing an ID/range.
@@ -77,8 +77,9 @@ priority order and does not track task-specific open issues.
 - **Type:** Resolved operational blocker; manifest drift remains a regression
   risk.
 - **Evidence:** Eight omissions previously caused `--validate` to fail before
-  database access. `scripts/apply-db-world.sh --validate` now passes, verifying
-  coverage and existence of all 19 SQL files exactly once. Review of the SQL
+  database access. The validator now passes, verifying coverage and existence
+  of every SQL file in the directory exactly once (24 at this review;
+  `manifest.txt` remains authoritative). Review of the SQL
   dependencies established the dungeon vendor currency → NPC → inventory → loot
   order; the other newly registered files have no ordering dependency on one
   another at the custom-SQL object level. The omissions arose when feature SQL

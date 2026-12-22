@@ -1,0 +1,289 @@
+# Contenido custom e inventario de identificadores
+
+**Revisión de fuentes versionadas:** 22 de diciembre de 2026.  
+**Ámbito:** contenido definido en este repositorio, sus contratos con DBC/cliente y los identificadores que consume o modifica. La base de conocimiento relacionada vive en [`docs/project/`](README.md).
+
+> [!IMPORTANT]
+> Este documento mezcla deliberadamente dos lecturas: un **catálogo para jugadores** y una **referencia técnica para agentes**. Un contenido descrito aquí está definido en el repositorio, pero no necesariamente desplegado o validado en partida. Las etiquetas de evidencia y el orden de fuentes están en [`README.md`](README.md#evidence-vocabulary). En esta revisión se inspeccionaron el árbol versionado y los DBC versionados; no se accedió a la base de datos DEV ni se ejecutaron pruebas en juego.
+
+## Índice
+
+- [Catálogo para jugadores](#catalogo-jugadores)
+  - [Clases y razas](#clases-razas)
+  - [Equipo, monedas y vendedores](#equipo-monedas)
+  - [Transfiguración](#transfiguracion)
+  - [Monturas y progresión](#monturas-progresion)
+  - [Botín, economía y objetos](#botin-economia)
+  - [Servicios, módulos y cliente](#servicios-modulos)
+- [Referencia técnica para agentes](#referencia-tecnica)
+  - [Reglas de lectura](#reglas-ids)
+  - [Identificadores propios](#ids-propios)
+  - [Identificadores de módulos externos](#ids-externos)
+  - [Registros existentes modificados](#registros-modificados)
+  - [Solapamientos numéricos intencionados](#solapamientos)
+  - [Huecos, reservas y política de asignación](#huecos-reservas)
+  - [Procedimiento de colisión y alta](#procedimiento-alta)
+  - [Mapa de propiedad documental](#mapa-documental)
+
+<a id="catalogo-jugadores"></a>
+## Catálogo para jugadores
+
+### <a id="clases-razas"></a>🧙 Clases y razas
+
+#### Nuevas combinaciones jugables
+
+| Combinación | Inicio | Qué aporta |
+|---|---|---|
+| **Paladín Renegado** | Tirisfal: Camposanto y Brill | Combinación completa con instructores propios y dos cadenas de clase. |
+| **Mago Orco** | Valley of Trials | Combinación jugable; las misiones de mago existentes se amplían al orco. |
+| **Brujo Troll** | Valley of Trials | Combinación jugable; la cadena de brujo orca se amplía al troll. |
+| **Guerrero Elfo de Sangre** | Sunstrider Isle | Combinación jugable con zona inicial y habilidades raciales normales. |
+| **Mago Elfo de la Noche** | Shadowglen | Combinación jugable con zona inicial y habilidades raciales normales. |
+| **Pícaro Draenei** | Ammen Vale | Combinación jugable con zona inicial y habilidades raciales normales. |
+| **Sacerdote Tauren** | Camp Narache | Combinación jugable con zona inicial y habilidades raciales normales. |
+| **Cazador Gnomo** | Coldridge Valley | Puede aprender armas de fuego y hachas; la cadena de doma de mascotas del cazador enano se amplía al gnomo. |
+
+#### Paladín Renegado: cadenas de clase
+
+- **Abraham West** (Brill) y **Pancratius Ward** (Camposanto) son los instructores de paladín propios.
+- **Redención (nivel 12):** siete misiones (`91010`–`91016`) que recorren Tirisfal y terminan enseñando Redención. No requiere contenido de expansión.
+- **Arma de Lordaeron (nivel 20):** cinco misiones (`91020`–`91024`) independientes de la anterior. Abraham West deriva a **Basil Frye** en Entrañas; se recuperan componentes de Agamand, los Putrepellejo, Thule Corvozarpa y los veladores del Sindicato de Durnholde. La recompensa final es **Vigilia de Lordaeron** (`92064`), una maza rara de dos manos.
+- Los objetos de componente (`92060`–`92063`) son objetos de misión de calidad normal; el arma final es propia y está pensada para paladines Renegados.
+
+#### Cambios de paladín
+
+- **Golpe de cruzado** (`35395`) pasa a ser una habilidad básica de paladín aprendida en el entrenador a nivel 6.
+- El talento de la rama de Reprensión que otorgaba Golpe de cruzado (`1823`) se convierte en **Golpe de cruzado mejorado** (`90060`): mientras esté activo, los golpes de Golpe de cruzado aplican un perjuicio (`90061`) que aumenta un 5 % el daño Sagrado recibido durante 10 segundos y se acumula hasta 2 veces.
+- Requiere el módulo `mod-paladin-rework` y la migración de personajes asociada.
+
+#### Cambios de guerrero
+
+- **Furia enfilada / Single-Minded Fury** (`3000`): talento de un punto en el árbol de Furia. Mientras se empuñe un arma de una mano en cada mano, el daño físico infligido aumenta un 20 %. La condición la aplica `mod-warrior-rework`.
+- **Especializaciones de arma generalizadas:** las ramas de especialización en hachas/armas de asta, mazas y espadas aceptan un conjunto más amplio de armas (hachas, mazas, espadas, armas de asta, bastones, armas de puño y dagas, de una y dos manos). Los nombres y efectos de talento se conservan.
+- **Glifo de Desgarro mágico / Glyph of Magical Rend** (`90050`): glifo menor de guerrero. Con su aura activa, Desgarro también afecta a criaturas normalmente inmunes a sangrado (elementales, no muertos, mecánicos y otros tipos inmunes), sin abrir otras inmunidades. Receta de Inscripción a partir de 290 de habilidad: 1 Tinta etérea + 1 Pergamino grueso.
+
+#### Cambios de brujo
+
+- **Fragmentos de alma** (`6265`): se apilan de 10 en 10 y el límite de inventario sube de 32 a 40.
+
+### <a id="equipo-monedas"></a>🎒 Equipo, monedas y vendedores
+
+Los **Jinetes Oscuros / Dark Rider** son vendedores neutrales con modelo propio (`90100`) que canjean monedas obtenidas en contenido clásico por equipo de encuentros. Los catálogos reutilizan objetos existentes; las monedas sí son objetos propios.
+
+#### Vendedores de bandas
+
+| Banda | Moneda | Vendedor | Entradas | Precios en curios (según DBC) |
+|---|---|---|---:|---|
+| Núcleo de Magma | Curiosidad del Núcleo de Magma (`90002`) | `90200` | 118 | 10, 50 y 100 |
+| Guarida de Alanegra | Curiosidad de la Guarida de Alanegra (`90003`) | `90201` | 129 | 5 y 10 |
+| Templo de Ahn'Qiraj | Curiosidad de Ahn'Qiraj (`90004`) | `90202` | 72 | 10 y 50 |
+| Naxxramas clásico | Curiosidad de Naxxramas (`90005`) | `90203` | 109 | 5, 10 y 50 |
+
+**Total:** 428 entradas de venta. Las curiosidades caen al 100 % de jefes seleccionados: MC incluye 9 jefes y el cofre de Mayordomo Executus; BWL, 8 jefes; AQ40 reparte dos curiosidades por encuentro (y una por emperador); Naxxramas clásico usa 14 jefes y el cofre de los Cuatro Jinetes de Individual Progression. Los catálogos cubren equipo de jefes, raros y encuentros invocados, bolsas, recetas de drop y objetos especiales; no incluyen botín genérico de trash/mundo, objetos solo de misión, llaves, munición, materiales, recetas de vendedor ni tributo de Dire Maul.
+
+#### Vendedores de mazmorras
+
+Cada ruta o ala tiene su propia curiosidad (`90010`–`90035`), su vendedor (`90300`–`90325`) y su catálogo. El jefe final concede **1 curiosidad por jugador elegible** al 100 %. El precio normal es **2 curiosidades** por artículo; las Riendas del Destrero de la Muerte cuestan **10**.
+
+| Ruta / ala | Jefe final | Moneda / vendedor | Entradas |
+|---|---|---|---:|
+| Sima Ígnea | Taragaman the Hungerer | `90010` / `90300` | 6 |
+| Cuevas de los Lamentos | Mutanus the Devourer | `90011` / `90301` | 24 |
+| Minas de la Muerte | Edwin VanCleef | `90012` / `90302` | 22 |
+| Castillo de Colmillo Oscuro | Archmage Arugal | `90013` / `90303` | 22 |
+| Cavernas de Brazanegra | Aku'mai | `90014` / `90304` | 16 |
+| Mazmorras de Ventormenta | Bazil Thredd | `90015` / `90305` | 4 |
+| Gnomeregan | Mekgineer Thermaplugg | `90016` / `90306` | 22 |
+| Horado Rajacieno | Charlga Razorflank | `90017` / `90307` | 17 |
+| Cementerio Escarlata | Bloodmage Thalnos | `90018` / `90308` | 16 |
+| Biblioteca Escarlata | Arcanist Doan | `90019` / `90309` | 6 |
+| Armería Escarlata | Herod | `90020` / `90310` | 4 |
+| Catedral Escarlata | High Inquisitor Whitemane | `90021` / `90311` | 10 |
+| Zahúrda Rajacieno | Amnennar the Coldbringer | `90022` / `90312` | 20 |
+| Uldaman | Archaedas | `90023` / `90313` | 25 |
+| Zul'Farrak | Chief Ukorz Sandscalp | `90024` / `90314` | 19 |
+| Maraudon | Princess Theradras | `90025` / `90315` | 34 |
+| Templo Sumergido | Shade of Eranikus | `90026` / `90316` | 39 |
+| Profundidades de Roca Negra | Emperor Dagran Thaurissan | `90027` / `90317` | 132 |
+| Cumbre de Roca Negra inferior | Overlord Wyrmthalak | `90028` / `90318` | 70 |
+| Cumbre de Roca Negra superior | General Drakkisath | `90029` / `90319` | 78 |
+| La Masacre Este | Alzzin the Wildshaper | `90030` / `90320` | 32 |
+| La Masacre Oeste | Prince Tortheldrin | `90031` / `90321` | 44 |
+| La Masacre Norte | King Gordok | `90032` / `90322` | 30 |
+| Scholomance | Darkmaster Gandling | `90033` / `90323` | 107 |
+| Stratholme: sector vivo | Balnazzar | `90034` / `90324` | 62 |
+| Stratholme: sector no muerto | Baron Rivendare | `90035` / `90325` | 67 |
+
+**Total:** 928 entradas que corresponden a **927 objetos distintos** (un objeto aparece en dos vendedores). Los vendedores están repartidos por mapas exteriores cerca de los accesos a las rutas; la validación visual de posiciones y el acceso con `.gm on` están descritos en [`features/gear-vendors.md`](features/gear-vendors.md).
+
+### <a id="transfiguracion"></a>✨ Transfiguración
+
+- La **Marca de Transfiguración** (`90001`) es la moneda propia del sistema de apariencias. Se obtiene al 100 % de jefes seleccionados de mazmorras de nivel alto y bandas clásicas:
+  - 1 marca por los jefes finales de BRD, LBRS, UBRS, Scholomance, Stratholme vivo/no muerto y las tres alas de La Masacre, y por los jefes normales de MC/BWL;
+  - 2 marcas por Onyxia, Hakkar y Ossirian;
+  - 3 marcas por Ragnaros, Nefarian, C'Thun y Kel'Thuzad.
+- El SQL reparte la moneda, pero **no configura el gasto**: el módulo Transmog decide cómo se consume la Marca.
+- **Salvedades de fuentes:** en MC, la marca de Mayordomo está asignada a la criatura `12018`, no al cofre `179703`; el SQL no garantiza por sí solo el total de 12 marcas del comentario y conviene comprobar que `12018` tenga un `lootid` válido. El objetivo de Kel'Thuzad `15990` no cubre por sí solo la entrada Naxxramas de Individual Progression (`351019`); esa integración sigue pendiente de revisión.
+
+### <a id="monturas-progresion"></a>🐎 Monturas y progresión
+
+- **Monturas terrestres:** Aprendiz jinete (`33388`) se aprende a nivel **30** y Oficial jinete (`33391`) a nivel **60**. Los objetos de montura lenta/rápida se ajustan a 30/60 con excepciones explícitas para monturas rápidas especiales. No cambian precios, reputación, calidad ni requisitos de vuelo (225/300).
+- **Cuatro monturas raciales desbloqueadas:** se eliminan condiciones de progresión de Individual Progression para el Lobo Negro (`46099`, vendedor `3362`), el Kodo Blanco (`46100`, vendedor `3685`), el Caballo Esquelético Negro (`46308`) y el Caballo de Guerra Esquelético Ocre (`47101`, vendedor `4731`). El SQL no añade nuevas entradas de venta.
+- Estos cambios se aplican **después** de los datos de monturas de Individual Progression; una actualización del módulo puede restaurar los requisitos originales.
+
+### <a id="botin-economia"></a>💰 Botín, economía y objetos
+
+- **Referencias BoE del mundo ×5:** se multiplican por 5 (con tope 100 %) las probabilidades de 2.512 filas de referencia anidadas en 315 tablas de botín (`reference_loot_template`). No significa multiplicar por 5 todo el botín ni crear objetos nuevos; la base de cálculo está fijada en el SQL para que reaplicarlo no acumule ×5.
+- **Pata de reptador monstruoso** (`6184`): probabilidad fijada al 70 % en la tabla de botín `1088`; el SQL no crea la fila si falta.
+- **Hacha, martillo y espada de Torbellino** (`6975`, `6976`, `6977`): añaden +11 de agilidad como tercera estadística.
+- **Talismán etéreo** (`4430`): pasa a calidad rara, nivel de objeto 48 y ajusta sus valores de estadística a 8 y 5 sin cambiar los tipos de estadística.
+
+### <a id="servicios-modulos"></a>🛠️ Servicios, módulos y cliente
+
+Estos servicios proceden de módulos instalados; el catálogo los incluye porque el jugador los percibe, aunque su código y gran parte de sus IDs no pertenezcan al proyecto.
+
+| Servicio / módulo | Qué encuentra el jugador |
+|---|---|
+| **Reagent Bank Account** + personalización propia | **Rizzik Copperstash / Rizzik Guardacobre**, banquero de componentes, con modelo goblin, nombre/título localizados y presencia en las 8 capitales de facción: Orgrimmar, Entrañas, Cima del Trueno, Lunargenta, Ventormenta, Forjaz, Darnassus y El Exodar. |
+| **Transmog** | Sistema de apariencias; el proyecto aporta la Marca de Transfiguración y su reparto. |
+| **MorphSummon** (`mod-morphsummon`) | Desbloqueo de apariencias para esbirros de brujo, caballeros de la Muerte y magos, además de armas de guardia vil. El catálogo de 79 esencias (`91001`–`91079`) y sus fuentes está en [`reference/morphsummon-essence-sources.md`](reference/morphsummon-essence-sources.md). |
+| **Individual Progression** | Progresión por expansiones, Naxxramas clásico y reglas de monturas; el proyecto añade overlays de monturas y botín de curiosidades sobre sus datos. |
+| **Character Services** | Servicios de personaje y NPC de niveles asociados. |
+| **Playerbots / MultiBot Bridge** | Bots de grupo/chat y puente de addon; no debe confundirse con personajes normales de la casa de subastas. |
+| **Dungeon Clear** | Automatización de mazmorras con bots. |
+| **Quest Loot Party** | Reparto de botín de misión en grupo. |
+| **AH Bot Plus** | Actividad configurable de la casa de subastas. |
+
+**Cliente y addons:** el cliente necesita el parche raíz (`patch-Z.mpq` regular o HD) y el parche de idioma (`patch-enUS-Z.mpq` o `patch-esES-Z.mpq`). Los parches incluyen los DBC no localizados, `Spell.dbc` bilingüe en los parches de idioma, el modelo/recurso del Jinete Oscuro y ajustes de interfaz del cliente HD. Los addons Questie y AtlasLoot tienen copias versionadas; DungeonClear, MultiBot-Chatless y PlayerbotManager se enlazan como complementarios, pero sus revisiones no están fijadas en este repositorio. Consulta [`components/client-assets.md`](components/client-assets.md) y el [`README.md`](../../README.md) de instalación.
+
+<a id="referencia-tecnica"></a>
+## Referencia técnica para agentes
+
+<a id="reglas-ids"></a>
+### Reglas de lectura
+
+- **Un namespace es una tabla, DBC o dominio de base de datos independiente.** El mismo número en dominios distintos no colisiona por sí solo; los solapamientos intencionados están listados más abajo.
+- **Este registro no es una reserva global.** Recoge identificadores evidenciados por el repositorio o por integraciones necesarias. Un ID ausente de una consulta o de esta tabla no es un ID libre.
+- `Presente en DBC versionado` significa que la fila se comprobó en el fichero de `dbc/` de este repositorio el 2026-12-22. No demuestra que la copia instalada en `env/dist/bin/dbc` ni el MPQ del cliente estén sincronizados.
+- La revisión de esta tabla se apoya en el SQL versionado, `manifest.txt`, los documentos de características y los DBC versionados. No se consultó DEV ni se validó comportamiento en partida.
+
+<a id="ids-propios"></a>
+### Identificadores propios
+
+| Dominio / tabla o DBC | IDs o rangos | Uso / propietario | Fuente | Contrato y evidencia |
+|---|---|---|---|---|
+| `item_template` / `Item.dbc` | `90001` | Marca de Transfiguración | `transmog_currency_loot.sql` | Presente en `dbc/Item.dbc`; despliegue y consumo por Transmog no verificados en esta revisión. |
+| `item_template` / `Item.dbc` | `90002`–`90005` | Curiosidades de bandas (MC, BWL, AQ40, Naxx40) | `raid_gear_vendor.sql` | Presentes en `dbc/Item.dbc`; despliegue no verificado. |
+| `item_template` / `Item.dbc` | `90010`–`90035` | Curiosidades de las 26 rutas de mazmorra | `dungeon_gear_vendor.sql` | Presentes en `dbc/Item.dbc`; despliegue no verificado. |
+| `item_template` / `item_dbc` / `Item.dbc` | `90050` | Glifo de Desgarro mágico (glifo menor de guerrero) | `glyph_of_magical_rend.sql` | Presente en `dbc/Item.dbc`; el SQL también crea el overlay `item_dbc`; contrato de parches descrito en `client-assets.md`. |
+| `item_template` / `Item.dbc` | `91001`–`91079` | 79 esencias de desbloqueo de MorphSummon | DBC y fork del módulo; el SQL fuente no está en este repositorio | Presentes en `dbc/Item.dbc`; el catálogo de fuentes está en `reference/morphsummon-essence-sources.md`. Validación de comportamiento pendiente (DEBT-006). |
+| `item_template` / `Item.dbc` | `92060`–`92064` | Componentes y Vigilia de Lordaeron de las misiones de paladín Renegado | `forsaken_paladin_quests.sql` | Plantillas de servidor definidas. **Ausentes** de `dbc/Item.dbc` y de ambos parches raíz por ADR-0007 decisión 3 (aplazada). |
+| `creature_template` | `90200`–`90203` | Jinetes Oscuros vendedores de bandas | `raid_gear_vendor_npc.sql` | Plantillas y modelos definidos; visualización depende de display `90100` y DBC/cliente. |
+| `creature_template` | `90210`–`90211` | Abraham West y Pancratius Ward, instructores de paladín Renegado | `forsaken_paladin.sql` | Modelos nativos `1583`/`1578`; usan `creature_default_trainer` 4 y 6. |
+| `creature_template` | `90300`–`90325` | Jinetes Oscuros vendedores de mazmorras | `dungeon_gear_vendor_npc.sql` | Plantillas y modelos definidos; visualización depende de display `90100`. |
+| `creature.guid` (spawns) | `900000`–`900003` | Apariciones de los cuatro vendedores de bandas | `raid_gear_vendor_npc.sql` | GUIDs fijos; colisión global con otros contenidos no demostrada. |
+| `creature.guid` (spawns) | `900010`–`900035` | Apariciones de los 26 vendedores de mazmorras | `dungeon_gear_vendor_npc.sql` | GUIDs fijos; los comandos `.go creature` de validación están en `features/gear-vendors.md`. |
+| `creature.guid` (spawns) | `5300690`–`5300691` | Apariciones de Abraham West (Brill) y Pancratius Ward (Camposanto) | `forsaken_paladin.sql` | GUIDs fijos con `creature_addon` asociado. |
+| `CreatureDisplayInfo.dbc` / `CreatureDisplayInfoExtra.dbc` / `creature_template_model` | `90100` | Modelo del Jinete Oscuro | `raid_gear_vendor_npc.sql`, `dungeon_gear_vendor_npc.sql` y DBC | Presente en los DBC versionados; `DarkRider.blp` es específico de cliente regular/HD. Despliegue no verificado. |
+| `gossip_menu`, `gossip_menu_option`, `npc_text` y locales | `92000`–`92003` | Diálogos/menús de vendedores de bandas | `raid_gear_vendor_npc.sql` | Dependencias referenciadas por el SQL; el alcance exacto por tabla debe comprobarse antes de reutilizar. |
+| `gossip_menu`, `gossip_menu_option`, `npc_text` y locales | `92100`–`92125` | Diálogos/menús de vendedores de mazmorras | `dungeon_gear_vendor_npc.sql` | Dependencias referenciadas por el SQL; el alcance exacto por tabla debe comprobarse antes de reutilizar. |
+| `quest_template` y tablas de misión | `91010`–`91016`, `91020`–`91024` | Cadena de Redención y cadena de arma de Lordaeron | `forsaken_paladin_quests.sql` | 12 misiones propias con relaciones, textos y recompensas definidos; validación humana en partida documentada para la fase 2.1. |
+| `charstartoutfit_dbc` (overlay de servidor) | `9000`–`9001`, `9002`–`9005`, `9006`–`9015` | Atuendos iniciales de Paladín Renegado, Mago Orco/Brujo Troll y las cinco combinaciones de Cataclysm | `forsaken_paladin.sql`, `orc_mage_troll_warlock.sql`, `cata_race_class_combos.sql` | Overlay de servidor. El `CharStartOutfit.dbc` versionado usa las filas fuente base, no estos IDs de overlay. |
+| `skillraceclassinfo_dbc` (overlay de servidor) | `200000`–`200001` | Cazador Gnomo: armas de fuego (`46`) y hachas (`44`) | `cata_race_class_combos.sql` | Overlay de servidor; ausentes del `SkillRaceClassInfo.dbc` versionado. No reutilizar sin comprobar el contrato de servidor. |
+| `glyphproperties_dbc` / `GlyphProperties.dbc` | `9000` | Glifo menor de Desgarro mágico; `SpellID=90051` | `glyph_of_magical_rend.sql` y DBC | Presente en `dbc/GlyphProperties.dbc` (363 registros). |
+| `skilllineability_dbc` / `SkillLineAbility.dbc` | `30000` | Receta de Inscripción `90053`, línea de habilidad `773` | `glyph_of_magical_rend.sql` y DBC | Presente en `dbc/SkillLineAbility.dbc`. |
+| `spell_dbc` / `Spell.dbc` | `90000`–`90001` | Marca del talento Furia enfilada y aura de +20 % de daño físico | `single_minded_fury.sql` y DBC | Presentes en `dbc/Spell.dbc`; el comportamiento condicional lo implementa `mod-warrior-rework`. |
+| `spell_dbc` / `Spell.dbc` | `90051`–`90053` | Aura pasiva del glifo, hechizo de aplicación y receta de Inscripción | `glyph_of_magical_rend.sql` y DBC | Presentes en `dbc/Spell.dbc`; también en los parches de idioma bilingües. |
+| `spell_dbc` / `Spell.dbc` | `90060`–`90061` | Marca pasiva de Golpe de cruzado mejorado y perjuicio de vulnerabilidad Sagrada | `paladin_retribution_crusader_strike.sql` y DBC | Presentes en `dbc/Spell.dbc`; requieren `mod-paladin-rework`. |
+| `talent_dbc` / `Talent.dbc` | `3000` | Talento Furia enfilada | `single_minded_fury.sql` y DBC | Presente en `dbc/Talent.dbc`; el árbol/columna y el rank están definidos en el SQL. |
+| `item_extended_cost` / `ItemExtendedCost.dbc` | `93010`, `93050`, `93100`, `94005`, `94010`, `95010`, `95050`, `96005`, `96010`, `96050` | Precios de los catálogos de bandas | Referenciados por `raid_gear_vendor_item.sql`; DBC | Presentes en `dbc/ItemExtendedCost.dbc`; los valores resuelven los precios de la tabla de bandas. |
+| `ItemExtendedCost.dbc` | `97010`–`97035` | Precio de 2 curiosidades para las 26 rutas de mazmorra | Referenciados por `dungeon_gear_vendor_item.sql`; DBC | Presentes en `dbc/ItemExtendedCost.dbc`; cada fila apunta a la curiosidad de su ruta. |
+| `ItemExtendedCost.dbc` | `99035` | Precio de 10 curiosidades para las Riendas del Destrero de la Muerte | Referenciado por `dungeon_gear_vendor_item.sql` (vendedor `90325`) | Presente en `dbc/ItemExtendedCost.dbc`; única excepción de precio del catálogo de mazmorras. |
+| `ItemExtendedCost.dbc` | `98010`–`98035`, `99010`–`99034` | Filas presentes en el DBC sin consumidor en el SQL propio revisado | `dbc/ItemExtendedCost.dbc` | Presentes en el DBC versionado: 5 y 10 curiosidades por ruta respectivamente, pero no usadas por los catálogos actuales. **No asumir que están libres ni reservadas.** |
+
+<a id="ids-externos"></a>
+### Identificadores de módulos externos
+
+Estos IDs pertenecen a módulos o a integraciones fuera del proyecto. El proyecto los consume o los modifica en algunos casos; no deben reasignarse como propios.
+
+| Dominio / tabla | IDs o rangos | Propietario / uso | Fuente y relación |
+|---|---|---|---|
+| `creature_template` | `390011` | Character Services | `components/playerbots-ecosystem.md`; una fila observada en DEV el 2026-09-20. |
+| `creature_template` | `190012` | Reagent Bank Account (NPC base del módulo) | `reagent_bank_npc.sql` modifica nombre, modelo, localización y añade 8 spawns de capital; no crea el NPC. Los spawns añadidos no usan GUIDs fijos propios. |
+| `creature_template` | `601072` | MorphSummon (NPC base) | `components/modules.md`; propiedad del módulo, no revisado en DEV en esta consolidación. |
+| `gossip_menu` / textos | `61072`–`61074` | MorphSummon | `components/modules.md`; datos del módulo. |
+| `quest_template` | `66001`–`66018` (estado documentado; no reverificado) | Individual Progression: estado oculto de progresión; convención `66000 + estado` | Convención en `components/playerbots-ecosystem.md`; no es una asignación del proyecto y el número de filas observadas históricamente no reserva todo el rango. |
+| `creature_template` / `gameobject_template` | `351000`–`351036`, `361000` (referencias conocidas) | Individual Progression Naxxramas 40; consumidos por `raid_gear_vendor_loot.sql` | `components/custom-world-sql.md`; la propiedad y el rango completo están en los datos del módulo. |
+| `mod_morphsummon_felguard_weapon` (tabla de personaje) | Sin IDs numéricos propios documentados | MorphSummon | `components/modules.md`; tabla de persistencia del módulo. |
+
+<a id="registros-modificados"></a>
+### Registros existentes modificados
+
+Estos IDs ya existían y no son asignaciones nuevas, pero están consumidos o alterados por SQL propio; un cambio futuro debe revisar su contrato.
+
+| Dominio | IDs | Modificación | Fuente |
+|---|---|---|---|
+| `item_template` | `6975`, `6976`, `6977` | Tercera estadística: tipo `3` (agilidad), valor `11`. | `rebalance_items.sql` |
+| `item_template` | `4430` | Calidad `3`, nivel de objeto `48`, `stat_value1=8`, `stat_value3=5`; no cambia tipos de estadística. | `rebalance_items.sql` |
+| `item_template` | `6265` | `stackable=10` y `maxcount=40` para Fragmentos de alma. | `soul_shard_stacks.sql` |
+| `item_template` / `conditions` | `46099`, `46100`, `46308`, `47101` | Se eliminan condiciones de progresión de Individual Progression para cuatro monturas raciales. | `remove_regular_mounts_ip_requisites.sql` |
+| `spell` / `trainer_spell` | `33388`, `33391` | Nivel de aprendizaje 30 y 60 para monturas terrestres. | `ground_riding_override.sql` |
+| `spell` | `12700`, `12781`, `12783`, `12784`, `12785`, `12284`, `12701`, `12702`, `12703`, `12704`, `12281`, `12812`, `12813`, `12814`, `12815` | Especializaciones de hachas/astas, mazas y espadas: `EquippedItemSubclass=42483`; textos enUS y esES actualizados. | `spells_override.sql` |
+| `spell` / `trainer_spell` / `spell_script_names` | `35395` | Golpe de cruzado pasa a nivel 6, se añade a entrenadores y se vincula al script del módulo. | `paladin_retribution_crusader_strike.sql` |
+| `talent_dbc` / `Talent.dbc` | `1823` | Fila existente del talento que otorgaba Golpe de cruzado: `SpellRank_1` cambia de `35395` a `90060`. | `paladin_retribution_crusader_strike.sql` y DBC |
+| `quest_template` | `3086`, `3090`, `1506`, `1501`, `1504`, `10790` | Máscara racial ampliada a Orco/Troll (`130`) sin crear misiones nuevas. | `orc_mage_troll_warlock.sql` |
+| `quest_template` | `3108`, `6074`, `6075`, `6076`, `6064`, `6084`, `6085`, `6086` | Máscara racial ampliada a Gnomo (`68`) para la cadena de cazador enano. | `cata_race_class_combos.sql` |
+| `item_template` / `creature_loot_template` | `6184` en tabla de botín `1088` | Probabilidad fijada al 70 %. | `rebalance_drop_rate.sql` |
+| `reference_loot_template` | 315 IDs de tabla; 2.512 filas de referencia | Probabilidades de referencias BoE multiplicadas por 5 con tope 100 %. | `increase_world_boe_drop_rate.sql` |
+
+<a id="solapamientos"></a>
+### Solapamientos numéricos intencionados
+
+Los siguientes números coinciden entre dominios distintos y no son colisiones:
+
+- **`90001`:** objeto Marca de Transfiguración y hechizo de bonificación de Furia enfilada. Son tablas/DBC distintos.
+- **`90050` y `90051`–`90053`:** objeto de glifo y hechizos de glifo/receta; la vecindad numérica es deliberada y pertenece a dominios distintos.
+- **`91001`–`91079` y `91010`–`91024`:** objetos de MorphSummon frente a misiones de paladín Renegado; tablas distintas.
+- **`92060`–`92064`:** objetos de misión; no confundir con eventuales IDs de otras tablas aunque compartan prefijo.
+
+No se debe inferir una colisión por compartir número, ni inferir que un número es libre porque no aparezca en otra tabla del mismo namespace.
+
+<a id="huecos-reservas"></a>
+### Huecos, reservas y política de asignación
+
+- **No existe una política global aprobada de asignación, rangos o retirada.** La deuda `DEBT-005` sigue abierta.
+- No hay IDs retirados documentados en las fuentes revisadas. Si se retira uno, debe registrarse aquí y no reutilizarse silenciosamente.
+- `92060`–`92064` están definidos en SQL de servidor pero **ausentes** de `dbc/Item.dbc` y de los parches raíz mientras ADR-0007 decisión 3 siga aplazada. No añadirlos al DBC/cliente sin revisar esa decisión.
+- `98010`–`98035` y `99010`–`99034` están presentes en el DBC versionado pero no son consumidos por el SQL actual; su existencia no es una reserva ni una invitación a reutilizarlos.
+- Los overlays `charstartoutfit_dbc` `9000`–`9015` y `skillraceclassinfo_dbc` `200000`–`200001` viven en tablas de overlay del servidor; no están en los DBC base versionados con esos IDs. No confundir overlay con DBC de cliente.
+- El despliegue actual (DEV/producción) y la paridad exacta de los MPQ no se han revalidado en esta revisión.
+
+<a id="procedimiento-alta"></a>
+### Procedimiento de colisión y alta
+
+Antes de asignar un ID o rango nuevo:
+
+1. Identificar el **namespace exacto** (`item_template`, una tabla DBC concreta, `creature.guid`, `quest_template`, etc.) y si necesita contrato de servidor, cliente o ambos.
+2. Buscar el número o rango en todo el SQL propio (`data/sql/custom/`), los DBC versionados, los parches de `client_patches/`, los módulos instalados y la documentación de características. El buscador debe cubrir también los rangos solapados, no solo el número exacto.
+3. Si hay DEV disponible, consultar las tablas afectadas y el `manifest.txt`; recordar que una consulta ausente no prueba disponibilidad y que los datos de módulos pueden cambiar al actualizarlos.
+4. Comprobar si el número está en la lista de solapamientos intencionados o en un rango de módulo externo antes de descartarlo.
+5. Al asignarlo, actualizar en el mismo cambio el SQL y `manifest.txt` si procede, el DBC/parche correspondiente, el documento de la característica, este inventario y las comprobaciones de `components/client-assets.md`.
+6. Aplicar `scripts/apply-db-world.sh --validate`, aplicar dos veces en DEV cuando aplique y realizar la validación humana descrita por la característica. No declarar desplegado o validado en partida sin evidencia.
+
+El checklist práctico de alta de monedas y NPC está en [`guides/adding-custom-content.md`](guides/adding-custom-content.md).
+
+<a id="mapa-documental"></a>
+### Mapa de propiedad documental
+
+| Asunto | Documento canónico |
+|---|---|
+| Catálogo de contenido, IDs agregados y reglas de colisión | Este documento |
+| Comportamiento y contratos de cada característica | [`features/README.md`](features/README.md) |
+| Vendedores de bandas y mazmorras, incluida la validación de posiciones | [`features/gear-vendors.md`](features/gear-vendors.md) |
+| Orden, dependencias y rerun del SQL world | [`components/custom-world-sql.md`](components/custom-world-sql.md) |
+| Manifiesto SQL autoritativo | `data/sql/custom/db_world/manifest.txt` |
+| Contrato de DBC, parches de cliente y addons | [`components/client-assets.md`](components/client-assets.md) |
+| Módulos instalados y relaciones de compatibilidad | [`components/modules.md`](components/modules.md) |
+| Catálogo detallado de esencias de MorphSummon | [`reference/morphsummon-essence-sources.md`](reference/morphsummon-essence-sources.md) |
+| Checklist de alta de contenido | [`guides/adding-custom-content.md`](guides/adding-custom-content.md) |
+| Riesgos y decisiones | [`debt/REGISTER.md`](debt/REGISTER.md), [`decisions/README.md`](decisions/README.md) |

@@ -16,7 +16,7 @@ The module catalog and the focused Playerbots ecosystem / custom world SQL
 documents reflect a source-level audit performed on 2026-09-19.
 
 Feature design contracts live in [`../features/`](../features/). Cross-component
-identifier ownership is documented in [`../CUSTOM-IDENTIFIERS.md`](../CUSTOM-IDENTIFIERS.md);
+identifier ownership is documented in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md);
 durable risks are recorded in [`../debt/REGISTER.md`](../debt/REGISTER.md).
 
 Do not create speculative component documentation. Update the document that

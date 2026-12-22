@@ -57,9 +57,10 @@ own rows:
 | `trainer_spell` | `35395` for TrainerIds copied from canonical level-6 Paladin spell `498` | Teaches Crusader Strike at `ReqLevel=6`, `MoneyCost=100` to all Paladin trainers (including the reused Forsaken trainer IDs) |
 
 The server uses the world DB `*_dbc` overlays (`talent_dbc`, `spell_dbc`) so
-the SQL is sufficient for server data; tracked `dbc/Spell.dbc` and
-`dbc/Talent.dbc` are not modified, matching the existing custom-talent
-pattern.
+the SQL is sufficient for server data. The tracked `dbc/Spell.dbc` and
+`dbc/Talent.dbc` resources are kept aligned for deployment and client
+packaging, as described below; the SQL overlays remain the server-side source
+at runtime.
 
 ### Character database migration
 
