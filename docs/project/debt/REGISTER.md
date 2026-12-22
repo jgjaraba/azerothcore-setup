@@ -43,15 +43,19 @@ priority order and does not track task-specific open issues.
 - **Action trigger:** Before changing DBC, display, ExtendedCost, addon protocol,
   or client patch data.
 
-## DEBT-005: Custom identifiers lack a decided allocation policy
+## DEBT-005: Custom identifiers lack a decided allocation policy — resolved
 
-- **Type:** Update/collision risk.
-- **Evidence:** `CUSTOM-CONTENT.md` records project references and
-  tracked-artifact evidence, but no approved global allocation, retirement, or
-  collision procedure exists.
-- **Consequence:** Future module/core/client additions can collide or overwrite
-  data, especially where SQL deletes/recreates reserved entries.
-- **Action trigger:** Before allocating or reusing an ID/range.
+- **Type:** Resolved update/collision risk.
+- **Evidence:** `ADR-0008` defines aligned per-namespace blocks, retirement and
+  recording rules; `CUSTOM-CONTENT.md` records reserved blocks and
+  `scripts/agent/check_custom_id.py` provides collision checks and suggestions.
+  No new block has yet been reserved under the new policy.
+- **Consequence:** Future additions still need module/upstream/DEV verification,
+  but the project now has a repeatable allocation and documentation procedure.
+- **Repair:** Completed by `ADR-0008` and the checker. Keep the reserved-block
+  table and checker evidence updated when allocating IDs.
+- **Action trigger:** Before allocating or reusing an ID/range; re-open if the
+  procedure is not followed or a collision is found.
 
 ## DEBT-006: MorphSummon unlock feature lacks behavioral validation
 

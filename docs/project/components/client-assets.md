@@ -25,8 +25,12 @@ protocols, so an archive name alone would not prove compatibility.
 
 `scripts/item_dbc_tool.py` is a local utility for safely cloning Item.dbc rows
 for custom item IDs; it validates the 3.3.5a WDBC layout and validates its
-output after writing. Client patches and DBC files are project-owned assets,
-not content maintained in the AzerothCore source checkout.
+output after writing. `scripts/dbc_tool.py` is the generic sibling for
+inspecting, listing, comparing and cloning WDBC files, with shared
+reader/writer code in `scripts/lib/wdbc.py`; see
+[`../guides/dbc-toolkit.md`](../guides/dbc-toolkit.md). Client patches and DBC
+files are project-owned assets, not content maintained in the AzerothCore
+source checkout.
 
 ## Verified SQL contracts
 

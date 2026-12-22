@@ -18,6 +18,7 @@
 - [Referencia técnica para agentes](#referencia-tecnica)
   - [Reglas de lectura](#reglas-ids)
   - [Identificadores propios](#ids-propios)
+  - [Bloques reservados](#bloques-reservados)
   - [Identificadores de módulos externos](#ids-externos)
   - [Registros existentes modificados](#registros-modificados)
   - [Solapamientos numéricos intencionados](#solapamientos)
@@ -201,6 +202,22 @@ Estos servicios proceden de módulos instalados; el catálogo los incluye porque
 | `ItemExtendedCost.dbc` | `99035` | Precio de 10 curiosidades para las Riendas del Destrero de la Muerte | Referenciado por `dungeon_gear_vendor_item.sql` (vendedor `90325`) | Presente en `dbc/ItemExtendedCost.dbc`; única excepción de precio del catálogo de mazmorras. |
 | `ItemExtendedCost.dbc` | `98010`–`98035`, `99010`–`99034` | Filas presentes en el DBC sin consumidor en el SQL propio revisado | `dbc/ItemExtendedCost.dbc` | Presentes en el DBC versionado: 5 y 10 curiosidades por ruta respectivamente, pero no usadas por los catálogos actuales. **No asumir que están libres ni reservadas.** |
 
+<a id="bloques-reservados"></a>
+### Bloques reservados (ADR-0008)
+
+La política vigente es [`ADR-0008`](decisions/ADR-0008-custom-id-allocation-policy.md): cada feature nueva reserva un bloque contiguo por namespace, alineado (por defecto 100 IDs) y documentado antes de usarlo. Los huecos históricos no se rellenan ad hoc y los IDs retirados no se reutilizan. Las asignaciones existentes siguen en la tabla anterior; esta tabla registra los bloques nuevos.
+
+| Dominio | Bloque | Propietario | Estado | Notas |
+|---|---|---|---|---|
+
+No hay bloques nuevos reservados bajo ADR-0008 en esta revisión. Usa `python3 scripts/agent/check_custom_id.py suggest --domain <dominio> --size 100` para obtener un candidato y añade aquí la fila antes de implementar. Formato de fila (sustituye los marcadores por el dominio y el bloque reales):
+
+```text
+| `<dominio>` | `<inicio>`–`<fin>` | Mi feature | reserved | Motivo o referencia |
+```
+
+Formatos de rango aceptados por el checker: `` `90010`–`90035` ``, `` `90100-90199` `` o `90100-90199` sin backticks. Una fila con dominio o rango no reconocible genera un warning y no se ignora silenciosamente.
+
 <a id="ids-externos"></a>
 ### Identificadores de módulos externos
 
@@ -251,8 +268,8 @@ No se debe inferir una colisión por compartir número, ni inferir que un númer
 <a id="huecos-reservas"></a>
 ### Huecos, reservas y política de asignación
 
-- **No existe una política global aprobada de asignación, rangos o retirada.** La deuda `DEBT-005` sigue abierta.
-- No hay IDs retirados documentados en las fuentes revisadas. Si se retira uno, debe registrarse aquí y no reutilizarse silenciosamente.
+- **La política aplicable es [`ADR-0008`](decisions/ADR-0008-custom-id-allocation-policy.md).** Los bloques nuevos se registran en [Bloques reservados](#bloques-reservados); los IDs existentes no se renumeran y los huecos históricos no se consideran libres por defecto.
+- No hay IDs retirados documentados en las fuentes revisadas. Si se retira uno, debe registrarse en la tabla de bloques con estado `retired` y no reutilizarse silenciosamente.
 - `92060`–`92064` están definidos en SQL de servidor pero **ausentes** de `dbc/Item.dbc` y de los parches raíz mientras ADR-0007 decisión 3 siga aplazada. No añadirlos al DBC/cliente sin revisar esa decisión.
 - `98010`–`98035` y `99010`–`99034` están presentes en el DBC versionado pero no son consumidos por el SQL actual; su existencia no es una reserva ni una invitación a reutilizarlos.
 - Los overlays `charstartoutfit_dbc` `9000`–`9015` y `skillraceclassinfo_dbc` `200000`–`200001` viven en tablas de overlay del servidor; no están en los DBC base versionados con esos IDs. No confundir overlay con DBC de cliente.
@@ -261,16 +278,16 @@ No se debe inferir una colisión por compartir número, ni inferir que un númer
 <a id="procedimiento-alta"></a>
 ### Procedimiento de colisión y alta
 
-Antes de asignar un ID o rango nuevo:
+Antes de asignar un ID o rango nuevo, sigue [`ADR-0008`](decisions/ADR-0008-custom-id-allocation-policy.md):
 
 1. Identificar el **namespace exacto** (`item_template`, una tabla DBC concreta, `creature.guid`, `quest_template`, etc.) y si necesita contrato de servidor, cliente o ambos.
-2. Buscar el número o rango en todo el SQL propio (`data/sql/custom/`), los DBC versionados, los parches de `client_patches/`, los módulos instalados y la documentación de características. El buscador debe cubrir también los rangos solapados, no solo el número exacto.
-3. Si hay DEV disponible, consultar las tablas afectadas y el `manifest.txt`; recordar que una consulta ausente no prueba disponibilidad y que los datos de módulos pueden cambiar al actualizarlos.
-4. Comprobar si el número está en la lista de solapamientos intencionados o en un rango de módulo externo antes de descartarlo.
-5. Al asignarlo, actualizar en el mismo cambio el SQL y `manifest.txt` si procede, el DBC/parche correspondiente, el documento de la característica, este inventario y las comprobaciones de `components/client-assets.md`.
+2. Obtener un bloque candidato con `python3 scripts/agent/check_custom_id.py suggest --domain <dominio> --size 100` y comprobarlo con `check --domain <dominio> --id <id>` o `--range <inicio>-<fin>`.
+3. Si hay DEV disponible, repetir la comprobación con `--dev` y consultar las tablas afectadas y `manifest.txt`; una consulta ausente no prueba disponibilidad y los datos de módulos pueden cambiar al actualizarlos. Revisar también las menciones SQL/textuales que el checker marca para revisión.
+4. Comprobar si el número está en la lista de solapamientos intencionados o en un rango de módulo externo antes de descartarlo. `NO EVIDENCE FOUND` no es una reserva global.
+5. Registrar el bloque en [Bloques reservados](#bloques-reservados) antes de implementar. Al asignarlo, actualizar en el mismo cambio el SQL y `manifest.txt` si procede, el DBC/parche correspondiente, el documento de la característica, este inventario y las comprobaciones de `components/client-assets.md`.
 6. Aplicar `scripts/apply-db-world.sh --validate`, aplicar dos veces en DEV cuando aplique y realizar la validación humana descrita por la característica. No declarar desplegado o validado en partida sin evidencia.
 
-El checklist práctico de alta de monedas y NPC está en [`guides/adding-custom-content.md`](guides/adding-custom-content.md).
+El checklist práctico de alta de monedas y NPC está en [`guides/adding-custom-content.md`](guides/adding-custom-content.md); las recetas completas están en [`WORKFLOW.md`](WORKFLOW.md).
 
 <a id="mapa-documental"></a>
 ### Mapa de propiedad documental
@@ -278,7 +295,12 @@ El checklist práctico de alta de monedas y NPC está en [`guides/adding-custom-
 | Asunto | Documento canónico |
 |---|---|
 | Catálogo de contenido, IDs agregados y reglas de colisión | Este documento |
+| Política de asignación y retirada de IDs | [`decisions/ADR-0008-custom-id-allocation-policy.md`](decisions/ADR-0008-custom-id-allocation-policy.md) |
+| Recetas operativas para agentes | [`WORKFLOW.md`](WORKFLOW.md) |
+| Uso del toolkit WDBC | [`guides/dbc-toolkit.md`](guides/dbc-toolkit.md) |
 | Comportamiento y contratos de cada característica | [`features/README.md`](features/README.md) |
+| Plantilla para nuevas fichas de característica | [`features/_TEMPLATE.md`](features/_TEMPLATE.md) |
+| Checklist de cierre de una feature | [`guides/definition-of-done.md`](guides/definition-of-done.md) |
 | Vendedores de bandas y mazmorras, incluida la validación de posiciones | [`features/gear-vendors.md`](features/gear-vendors.md) |
 | Orden, dependencias y rerun del SQL world | [`components/custom-world-sql.md`](components/custom-world-sql.md) |
 | Manifiesto SQL autoritativo | `data/sql/custom/db_world/manifest.txt` |

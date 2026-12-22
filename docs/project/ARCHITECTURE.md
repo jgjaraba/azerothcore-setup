@@ -63,8 +63,10 @@ Canonical home for project-owned assets such as:
 - `LEARNINGS.md` — verified operational and engineering gotchas.
 - `CUSTOM-CONTENT.md` — player-facing custom-content catalogue, aggregate
   identifier registry and collision-check boundary.
-- `guides/` and `reference/` — authoring checklists and supporting data
-  catalogues.
+- `WORKFLOW.md` — agent runbook covering start-of-task checks and common
+  implementation recipes.
+- `guides/` and `reference/` — authoring checklists, toolkit usage and
+  supporting data catalogues.
 - `decisions/` — architectural decision records.
 - `debt/REGISTER.md` — durable architectural, operational, and update risks.
 

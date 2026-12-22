@@ -6,16 +6,31 @@ schema or the specific feature contract.
 
 ## 1. Check ownership before choosing an ID
 
-1. Read the technical annex in
-   [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md#referencia-tecnica). Treat it as
-   an evidence-backed record of use, not a global reservation.
+1. Read [`../decisions/ADR-0008-custom-id-allocation-policy.md`](../decisions/ADR-0008-custom-id-allocation-policy.md)
+   and the technical annex in
+   [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md#referencia-tecnica). The
+   inventory is evidence-backed use, not a global reservation.
 2. Choose the correct namespace. An item ID, quest ID, spell ID and DBC record
    ID are independent even when the numbers are equal.
-3. Check tracked project SQL and DBC/MPQ resources, installed module SQL and
-   current DEV tables for the target ID or range. An ID absent from one table
-   is not proof that it is free.
-4. Record the allocation in the feature contract and in
-   `CUSTOM-CONTENT.md` in the same change. Never silently reuse a retired ID.
+3. Obtain a candidate block with
+   `python3 scripts/agent/check_custom_id.py suggest --domain <dominio> --size 100`
+   and check it with `check --domain <dominio> --id <id>` (or `--range`). Add
+   `--dev` on DEV when MySQL access is available and inspect any SQL/text
+   mention the tool reports for review.
+4. Record the block in `CUSTOM-CONTENT.md` (`Bloques reservados`) before
+   implementation, then record individual IDs in the feature contract and
+   inventory in the same change. Never silently reuse a retired ID.
+
+Supported checker domains are `item_template`, `spell_dbc`, `quest_template`,
+`creature_template`, `creature_guid`, `creature_display`, `gossip`,
+`item_extended_cost`, `talent_dbc`, `charstartoutfit_dbc`,
+`skillraceclassinfo_dbc`, `glyphproperties_dbc` and `skilllineability_dbc`
+(see `python3 scripts/agent/check_custom_id.py --help`). Domains without a
+single mapped world table, such as `gossip`, skip the automatic `--dev` query
+with a warning and require manual DEV inspection. To add a namespace, extend
+`DOMAINS`/`ALIASES` in `scripts/agent/check_custom_id.py`, add inventory
+domain mapping and tests, and document the new domain here and in
+`CUSTOM-CONTENT.md`.
 
 ## 2. Add a new currency
 
@@ -120,3 +135,5 @@ Use this checklist when reusing an existing model and display:
   of the MPQ inside a player's client.
 - Update the player-facing catalogue in `CUSTOM-CONTENT.md` when the change is
   visible to players, and record pending deployment or validation gaps there.
+- Finish with the checklist in
+  [`definition-of-done.md`](definition-of-done.md).

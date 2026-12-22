@@ -24,101 +24,37 @@ from __future__ import annotations
 import argparse
 import csv
 import re
-import shutil
 import struct
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
+
+from lib.wdbc import (
+    DBCError,
+    DBCHeader,
+    clone_records,
+    parse_id_spec as _parse_id_spec,
+    read_dbc as _read_dbc,
+    write_dbc as _write_dbc,
+)
 
 HEADER_SIZE = 20
 WDBC_MAGIC = b"WDBC"
 
 
-@dataclass(frozen=True)
-class DBCHeader:
-    record_count: int
-    field_count: int
-    record_size: int
-    string_block_size: int
-
-
-class DBCError(RuntimeError):
-    pass
-
-
 def read_dbc(path: Path):
-    data = path.read_bytes()
-
-    if len(data) < HEADER_SIZE:
-        raise DBCError(f"{path}: file is too small to be a DBC")
-
-    if data[:4] != WDBC_MAGIC:
-        raise DBCError(
-            f"{path}: unsupported magic {data[:4]!r}; expected {WDBC_MAGIC!r}"
-        )
-
-    header = DBCHeader(*struct.unpack_from("<4I", data, 4))
-    expected_size = (
-        HEADER_SIZE
-        + header.record_count * header.record_size
-        + header.string_block_size
+    """Read an Item.dbc and enforce the 3.3.5a 8-field/32-byte layout."""
+    dbc = _read_dbc(
+        path,
+        expected_fields=8,
+        expected_record_size=32,
+        require_unique_first_field=True,
     )
-
-    if len(data) != expected_size:
-        raise DBCError(
-            f"{path}: size mismatch: header expects {expected_size} bytes, "
-            f"file has {len(data)} bytes"
-        )
-
-    # This tool is intentionally strict for the 3.3.5a Item.dbc layout.
-    if header.field_count != 8 or header.record_size != 32:
-        raise DBCError(
-            "This does not look like a WoW 3.3.5a Item.dbc: "
-            f"field_count={header.field_count}, record_size={header.record_size}. "
-            "Expected 8 fields / 32 bytes."
-        )
-
-    records = []
-    ids = set()
-
-    pos = HEADER_SIZE
-    for _ in range(header.record_count):
-        raw = data[pos:pos + header.record_size]
-        item_id = struct.unpack_from("<I", raw, 0)[0]
-
-        if item_id in ids:
-            raise DBCError(f"Duplicate Item.dbc ID detected: {item_id}")
-
-        ids.add(item_id)
-        records.append((item_id, raw))
-        pos += header.record_size
-
-    string_block = data[pos:pos + header.string_block_size]
-
-    return header, records, string_block
+    return dbc.header, dbc.records, dbc.string_block
 
 
 def parse_id_spec(specs: Iterable[str]) -> set[int]:
-    result: set[int] = set()
-
-    for spec in specs:
-        for token in spec.split(","):
-            token = token.strip()
-            if not token:
-                continue
-
-            if "-" in token:
-                left, right = token.split("-", 1)
-                start = int(left, 0)
-                end = int(right, 0)
-                if end < start:
-                    raise ValueError(f"Invalid descending range: {token}")
-                result.update(range(start, end + 1))
-            else:
-                result.add(int(token, 0))
-
-    return result
+    return _parse_id_spec(specs)
 
 
 def ids_from_catalog_sql(path: Path) -> set[int]:
@@ -195,73 +131,25 @@ def write_dbc(
     replace_existing: bool,
     dry_run: bool,
 ):
-    header, record_list, string_block = read_dbc(source)
-    records = {item_id: raw for item_id, raw in record_list}
-
-    added = []
-    replaced = []
-    skipped = []
-
-    missing_clone_ids = sorted(
-        {clone_id for clone_id in ids_to_clone.values() if clone_id not in records}
+    dbc = _read_dbc(
+        source,
+        expected_fields=8,
+        expected_record_size=32,
+        require_unique_first_field=True,
     )
-    if missing_clone_ids:
-        raise DBCError(
-            "Clone source ID(s) not present in Item.dbc: "
-            + ", ".join(map(str, missing_clone_ids))
-        )
-
-    for item_id, clone_id in sorted(ids_to_clone.items()):
-        if item_id <= 0 or item_id > 0xFFFFFFFF:
-            raise DBCError(f"Invalid item ID: {item_id}")
-
-        if item_id in records and not replace_existing:
-            skipped.append(item_id)
-            continue
-
-        clone_raw = records[clone_id]
-        new_raw = struct.pack("<I", item_id) + clone_raw[4:]
-
-        if item_id in records:
-            replaced.append(item_id)
-        else:
-            added.append(item_id)
-
-        records[item_id] = new_raw
-
-    sorted_records = sorted(records.items())
+    result = clone_records(dbc, ids_to_clone, replace_existing=replace_existing)
 
     if dry_run:
-        return header, records, added, replaced, skipped
+        return dbc.header, result.records, result.added, result.replaced, result.skipped
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-
-    with output.open("wb") as f:
-        f.write(WDBC_MAGIC)
-        f.write(
-            struct.pack(
-                "<4I",
-                len(sorted_records),
-                header.field_count,
-                header.record_size,
-                len(string_block),
-            )
-        )
-        for _, raw in sorted_records:
-            f.write(raw)
-        f.write(string_block)
-
-    # Re-open and validate our own output.
-    new_header, new_records, new_strings = read_dbc(output)
-
-    if new_header.record_count != len(sorted_records):
-        raise DBCError("Post-write validation failed: record count")
-    if new_strings != string_block:
-        raise DBCError("Post-write validation failed: string block changed")
-    if [x[0] for x in new_records] != sorted(x[0] for x in new_records):
-        raise DBCError("Post-write validation failed: records are not sorted")
-
-    return new_header, dict(new_records), added, replaced, skipped
+    written = _write_dbc(output, dbc.header, result.records, dbc.string_block)
+    return (
+        written.header,
+        written.id_map(require_unique=True),
+        result.added,
+        result.replaced,
+        result.skipped,
+    )
 
 
 def build_parser():

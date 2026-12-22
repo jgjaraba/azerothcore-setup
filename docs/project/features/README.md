@@ -7,6 +7,11 @@ Feature documents describe the durable design and implementation contract of
 custom content. They are not task logs: progress, validation transcripts and
 intermediate design iterations belong nowhere in this knowledge base.
 
+Start new feature documents from [`_TEMPLATE.md`](_TEMPLATE.md) and complete
+the [`Definition of Done`](../guides/definition-of-done.md) before closing.
+Existing feature documents remain valid as written; normalise them only when
+their subject changes.
+
 Current features:
 
 - [`forsaken-paladin-class-quests.md`](forsaken-paladin-class-quests.md) — the

@@ -46,6 +46,17 @@ Never claim a build, test, in-game behavior or verification unless it was
 actually performed. Use `ac-review` for independent review of meaningful
 changes.
 
+Use [`docs/project/WORKFLOW.md`](docs/project/WORKFLOW.md) for task recipes and
+[`docs/project/guides/definition-of-done.md`](docs/project/guides/definition-of-done.md)
+as the completion checklist. New feature contracts start from
+[`docs/project/features/_TEMPLATE.md`](docs/project/features/_TEMPLATE.md).
+Before allocating custom IDs, follow
+[`ADR-0008`](docs/project/decisions/ADR-0008-custom-id-allocation-policy.md) and
+use `scripts/agent/check_custom_id.py`. Use `scripts/dbc_tool.py` for generic
+DBC inspection, comparison and cloning (see
+[`docs/project/guides/dbc-toolkit.md`](docs/project/guides/dbc-toolkit.md));
+run toolkit tests with `python3 -m unittest discover -s scripts/tests -v`.
+
 ## AzerothCore instructions
 
 Before substantive changes under `/home/dev/azerothcore`, read

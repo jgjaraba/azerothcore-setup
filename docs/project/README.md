@@ -56,6 +56,7 @@ only when the body of knowledge justifies it.
 |---|---|
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Repository roles, the integration chain, reproducibility and operational boundaries |
 | [`CUSTOM-CONTENT.md`](CUSTOM-CONTENT.md) | Player-facing custom-content catalogue and the evidence-backed aggregate identifier registry |
+| [`WORKFLOW.md`](WORKFLOW.md) | Agent runbook: start-of-task checks and recipes for common changes |
 | [`LEARNINGS.md`](LEARNINGS.md) | Verified gotchas, symptom → cause → check entries that are expensive to rediscover |
 
 ### Components
@@ -75,7 +76,9 @@ document and when to create one.
 ### Features
 
 [`features/README.md`](features/README.md) — feature documents are design
-contracts, not task logs.
+contracts, not task logs. New feature documents start from
+[`features/_TEMPLATE.md`](features/_TEMPLATE.md); completion is checked with
+[`guides/definition-of-done.md`](guides/definition-of-done.md).
 
 | Document | Covers |
 |---|---|
@@ -92,6 +95,8 @@ contracts, not task logs.
 |---|---|
 | [`guides/README.md`](guides/README.md) | Index of reusable authoring checklists |
 | [`guides/adding-custom-content.md`](guides/adding-custom-content.md) | Collision checks, adding a currency and creating an NPC/model safely |
+| [`guides/dbc-toolkit.md`](guides/dbc-toolkit.md) | Inspecting, comparing and cloning WDBC files with `scripts/dbc_tool.py` |
+| [`guides/definition-of-done.md`](guides/definition-of-done.md) | Completion checklist for features and behavior changes |
 | [`reference/README.md`](reference/README.md) | Index of detailed data catalogues supporting the knowledge base |
 | [`reference/morphsummon-essence-sources.md`](reference/morphsummon-essence-sources.md) | Detailed MorphSummon essence `91001`–`91079` source catalogue |
 
