@@ -104,14 +104,17 @@ reconfigured, rebuilt and installed like `mod-warrior-rework`; the SQL
 
 | Asset | Change |
 |---|---|
-| `client_patches/regular_client/patch-Z.mpq`, `hd_client/patch-Z.mpq` | `DBFilesClient\Talent.dbc` row `1823` now points to `90060`; all existing rows (including custom warrior talent `3000`) preserved |
-| `client_patches/patch-enUS-Z.MPQ` | Added enUS spells `90060`, `90061`; `35395` `BaseLevel`/`SpellLevel` set to `6` |
-| `client_patches/patch-esES-Z.MPQ` | Added esES spells `90060`, `90061`; `35395` `BaseLevel`/`SpellLevel` set to `6` |
-| `client_patches/hd_client/patch-Z.mpq` | Same Spell.dbc updates in the combined bilingual enUS/esES table; retained all existing members/HD tables/assets |
+| `dbc/Talent.dbc` | Row `1823` now points to `90060`; custom talent `3000` preserved (893 rows) |
+| `dbc/Spell.dbc` | Canonical bilingual enUS/esES table with spells `90060`, `90061`; `35395` `BaseLevel`/`SpellLevel` set to `6` |
+| `client_patches/regular_client/patch-Z.mpq`, `hd_client/patch-Z.mpq` | Both carry the same updated `Talent.dbc`; neither root patch contains `Spell.dbc` |
+| `client_patches/patch-enUS-Z.mpq`, `patch-esES-Z.mpq` | Both carry the same canonical bilingual `Spell.dbc` |
 
-The HD `patch-Z.mpq` remains a superset of the external HD live patch and the
-previous glyph changes; all unchanged members were verified byte-identical
-after repacking.
+The HD `patch-Z.mpq` carries the project custom non-locale DBCs, the shared
+login-screen UI/music assets, the HD `DarkRider.blp` variant, the HD GlueXML
+files and the Project Reforged-compatible `CreatureDisplayInfo.dbc` /
+`CreatureDisplayInfoExtra.dbc` tables needed to carry the Dark Rider rows.
+Reforged-specific textures and `CreatureModelData.dbc` remain owned by Project
+Reforged. All unchanged archive members were verified after repacking.
 
 ## Deployment steps (human)
 
@@ -138,11 +141,11 @@ after repacking.
      starting the new worldserver.
 4. Start the updated worldserver.
 5. Distribute updated client patches:
-   - regular client: `client_patches/regular_client/patch-Z.mpq` plus
-     `client_patches/patch-enUS-Z.MPQ` or `patch-esES-Z.MPQ` for the locale;
-     the root patch alone does not carry `Spell.dbc`.
-   - HD client: `client_patches/hd_client/patch-Z.mpq` (combined bilingual
-     Spell.dbc) and the matching locale archive if distributed separately.
+   - root patch: `client_patches/regular_client/patch-Z.mpq` or
+     `client_patches/hd_client/patch-Z.mpq` matching the client (neither carries
+     `Spell.dbc`);
+   - locale patch: `client_patches/patch-enUS-Z.mpq` or
+     `client_patches/patch-esES-Z.mpq` matching the locale.
 
 ## Verification
 
@@ -157,6 +160,9 @@ Performed in the repository checkout:
   both locales, `CumulativeAura=2`, `EffectAura_1=87`, `EffectMiscValue_1=2`,
   `EffectBasePoints_1=4`, `DurationIndex=1`, `35395` level fields `6`, and all
   other records preserved.
+- Consolidated root patches carry the same updated `Talent.dbc` and synced
+  `CreatureDisplayInfoExtra.dbc`; both locale patches carry the same canonical
+  bilingual `Spell.dbc`.
 - All client MPQ members verified; only the intended `Talent.dbc`/`Spell.dbc`
   members changed.
 

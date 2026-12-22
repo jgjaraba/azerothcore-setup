@@ -43,12 +43,13 @@ reusing them. A durable range-allocation policy remains undecided.
   These are quest IDs, not item-template IDs: their numeric overlap with the
   MorphSummon item namespace `91001`–`91079` is intentional and safe because
   the database tables and client records are distinct.
-- **Item templates and Item.dbc records `92060`–`92064`:** Forsaken Paladin
+- **Item templates and `Item.dbc` records `92060`–`92064`:** Forsaken Paladin
   weapon-chain components and Lordaeron's Vigil, defined by
   `forsaken_paladin_quests.sql` and mapped by
-  `dbc/forsaken_paladin_item_dbc_mapping.csv`. Observed in DEV. Their server
-  Item.dbc and both client patch-Z variants must retain existing custom records
-  and include these five IDs.
+  `dbc/forsaken_paladin_item_dbc_mapping.csv`. Observed in DEV (server item
+  templates). As of ADR-0007 decision 3 their inclusion in tracked
+  `dbc/Item.dbc` and both client patch-Z variants is deferred; they are
+  **currently absent** from those files.
 - **`charstartoutfit_dbc` records `9002`–`9015`:** Orc Mage (`9002`/`9003`),
   Troll Warlock (`9004`/`9005`), Blood Elf Warrior (`9006`/`9007`), Night Elf
   Mage (`9008`/`9009`), Draenei Rogue (`9010`/`9011`), Tauren Priest
@@ -78,8 +79,9 @@ reusing them. A durable range-allocation policy remains undecided.
   `paladin_retribution_crusader_strike.sql` and client `Talent.dbc` patches.
 - **Spell IDs `90060`–`90061`:** Improved Crusader Strike passive talent
   marker (`90060`) and its Holy-damage-taken debuff (`90061`), defined by
-  `paladin_retribution_crusader_strike.sql` and localized client `Spell.dbc`
-  archives. Canonical Crusader Strike `35395` is additionally overridden to
+  `paladin_retribution_crusader_strike.sql` and the canonical bilingual client
+  `Spell.dbc` (used by server and both locale patches); `TalentID 1823` also
+  carries the row update. Canonical Crusader Strike `35395` is additionally overridden to
   level `6` and added to Paladin `trainer_spell` rows; it is not project-owned
   but is repurposed by this feature. The companion
   `data/sql/custom/db_characters/paladin_retribution_crusader_strike.sql`
@@ -108,9 +110,8 @@ does not establish their project ownership.
 
 `90001`–`90005`, `92060`–`92064`, display `90100`, and the raid vendor
 ExtendedCost values can cross the database/server-DBC/client-patch boundary.
-Tracked DBC and MPQ files exist, but their deployed hashes, regular/HD parity,
-and complete record availability are UNKNOWN. The Glyph of Magical Rend IDs
-(`90050`, `90051`–`90053`, `9000`, `30000`) are represented in the tracked DBCs
-and both client patch sets; server deployment can use the `*_dbc` SQL overlays.
-Consult `components/client-assets.md` before changing one side of these
-contracts.
+Tracked DBC and MPQ files exist for the consolidated contracts, except that
+`92060`–`92064` remain absent from `Item.dbc` and both client root patches
+while ADR-0007 decision 3 is deferred. Deployed hashes remain live-state facts;
+server deployment can use the `*_dbc` SQL overlays. Consult
+`components/client-assets.md` before changing one side of these contracts.

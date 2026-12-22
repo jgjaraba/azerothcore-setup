@@ -100,17 +100,16 @@ binary and restarting the server (see `patches/core/README.md`).
 | `dbc/Item.dbc` | Added item `90050`, cloned from `43395` (class `16`, subclass `1`, display `58843`) |
 | `dbc/GlyphProperties.dbc` | Added row `9000` to the complete 3.3.5a table (363 records) |
 | `dbc/SkillLineAbility.dbc` | Appended row `30000` |
-| `client_patches/regular_client/patch-Z.mpq` | Replaced `DBFilesClient\Item.dbc`; added `DBFilesClient\GlyphProperties.dbc` and `DBFilesClient\SkillLineAbility.dbc` |
-| `client_patches/hd_client/patch-Z.mpq` | Integrated the complete live HD `Data/patch-Z.mpq` content (HD DBCs, forest troll/troll skins, GlueXML race background, login assets) plus repository glyph rows; `Item.dbc` is the superset with `90050`, and `Spell.dbc` is a combined bilingual enUS/esES HD table with rows `90051`–`90053` |
-| `client_patches/patch-enUS-Z.MPQ` | Replaced `DBFilesClient\Spell.dbc` with enUS rows `90051`–`90053` |
-| `client_patches/patch-esES-Z.MPQ` | Replaced `DBFilesClient\Spell.dbc` with esES rows `90051`–`90053` |
+| `dbc/Spell.dbc` | Canonical bilingual enUS/esES table including rows `90051`–`90053` |
+| `client_patches/regular_client/patch-Z.mpq` | Carries updated `Item.dbc`, `GlyphProperties.dbc` and `SkillLineAbility.dbc` (and the other consolidated non-locale DBCs) |
+| `client_patches/hd_client/patch-Z.mpq` | Same consolidated non-locale DBCs plus the HD `DarkRider.blp` and GlueXML files; no `Spell.dbc` or external HD pack |
+| `client_patches/patch-enUS-Z.mpq` | Carries the canonical bilingual `Spell.dbc` |
+| `client_patches/patch-esES-Z.mpq` | Carries the canonical bilingual `Spell.dbc` |
 
-The custom `Spell.dbc` rows are intentionally kept out of tracked
-`dbc/Spell.dbc` (matching existing custom spells `90000`/`90001`): server spell
-definitions are supplied by the `spell_dbc` SQL overlay, regular/locale clients
-use the locale patch archives, and the HD root patch carries the combined
-bilingual `Spell.dbc`. All unchanged archive members were verified
-byte-for-byte preserved.
+The custom `Spell.dbc` rows are present in tracked `dbc/Spell.dbc` and in both
+byte-identical locale patches; both root patches omit `Spell.dbc`. The server
+`spell_dbc` SQL overlay remains available for deployment. Archive members were
+verified after repacking.
 
 ## Deployment steps (human)
 
@@ -121,12 +120,11 @@ byte-for-byte preserved.
    `manifest.txt` with `scripts/apply-db-world.sh`). Run it twice to confirm
    idempotency and verify `trainer_spell` has rows for `90053`.
 3. Distribute the updated client patch archives:
-   - regular client: `client_patches/regular_client/patch-Z.mpq` and
-     `client_patches/patch-enUS-Z.MPQ` or `patch-esES-Z.MPQ` depending on locale;
-   - HD client: `client_patches/hd_client/patch-Z.mpq` (self-contained for both
-     locales via its combined bilingual `Spell.dbc`) together with the matching
-     locale `patch-enUS-Z.MPQ` / `patch-esES-Z.MPQ` if distributing the locale
-     archives separately.
+   - root patch: `client_patches/regular_client/patch-Z.mpq` or
+     `client_patches/hd_client/patch-Z.mpq` matching the client;
+   - locale patch: `client_patches/patch-enUS-Z.mpq` or
+     `client_patches/patch-esES-Z.mpq` matching the locale (both carry the
+     canonical bilingual `Spell.dbc`).
 
 ## Verification
 
@@ -135,10 +133,9 @@ Performed in this repository checkout:
 - Generated SQL, DBC files and client patch archives were parsed/round-trip
   validated; all expected rows/strings are present in both enUS and esES, and
   unchanged archive members match the original bytes.
-- The HD `patch-Z.mpq` was checked as a superset of the external live
-  `Data/patch-Z.mpq`: all 100 external members are present (98 byte-identical,
-  `Item.dbc` and `Spell.dbc` verified as supersets), plus the two repository
-  glyph DBC tables.
+- The consolidated root patches contain only the non-locale project DBCs,
+  login assets and the client-specific Dark Rider/GlueXML files; both locale
+  patches contain the same canonical bilingual `Spell.dbc`.
 - The core patch applies cleanly to the pinned base files (`git apply --check`).
 - Manifest entries were checked for exact coverage of the new SQL and core
   patch files.
