@@ -33,8 +33,9 @@ responsibility.
   their relations, locales, custom loot rows, conditions and quest-item
   registrations. It is listed in `manifest.txt` immediately after the baseline.
 - `dbc/forsaken_paladin_item_dbc_mapping.csv` records which existing Item.dbc
-  record each custom item is cloned from. `scripts/item_dbc_tool.py` generates
-  the server `Item.dbc` records; tracked `dbc/Item.dbc` is the result.
+  record each custom item is cloned from, and `scripts/item_dbc_tool.py` is the
+  utility used when generating those records. Current tracked `dbc/Item.dbc`
+  does **not** contain them while ADR-0007 decision 3 is deferred (see below).
 
 The authoritative enUS and esES quest text, rewards and relations are the SQL
 itself. This document records the design contract and intent; it deliberately
@@ -59,12 +60,13 @@ The display is a human visual choice, not a readiness blocker.
 
 | DBC | Records | Server | Regular patch-Z | HD patch-Z | Reason |
 |---|---|---|---|---|---|
-| Item.dbc | 92060–92063 cloned from 7309; 92064 from 6953 | required | required | required | client/server item identity and display contract |
+| Item.dbc | 92060–92063 cloned from 7309; 92064 from 6953 | required | deferred | deferred | client/server item identity and display contract |
 | Other DBCs | none | n/a | n/a | n/a | existing NPCs, objects, spells and display are reused |
 
-The five `Item.dbc` records must exist in the server DBC **and** in both client
-patch-Z variants, and must be added to the existing custom records rather than
-replacing them.
+**Current deferral (ADR-0007 decision 3):** the five `Item.dbc` records are
+currently absent from tracked `dbc/Item.dbc` and both client root patches; do
+not add them until a later explicit decision. The server item templates remain
+defined by `forsaken_paladin_quests.sql`.
 
 ## Technical and group-loot contract
 

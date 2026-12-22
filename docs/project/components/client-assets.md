@@ -3,12 +3,16 @@
 The project control repository owns client-facing customization resources:
 
 - `dbc/` contains the managed DBC resource set.
-- `client_patches/regular_client/patch-Z.mpq` is the regular-client patch.
-- `client_patches/hd_client/patch-Z.mpq` is the HD-client patch.
+- `client_patches/regular_client/patch-Z.mpq` is the regular-client root patch.
+- `client_patches/hd_client/patch-Z.mpq` is the Project Reforged HD-client root patch.
+- `client_patches/patch-enUS-Z.mpq` and `client_patches/patch-esES-Z.mpq` are
+  the shared locale patches (identical in content, each carrying the canonical
+  bilingual `Spell.dbc`).
 - `addons/` contains the locally distributed Questie and AtlasLoot archives.
 
-The root README directs users to install the patch matching their client. The
-NPC creation procedure documents that server DBC files are deployed to
+The root README directs users to install the root patch matching their client
+plus the locale patch matching their locale. The NPC creation procedure
+documents that server DBC files are deployed to
 `~/azerothcore/env/dist/bin/dbc` and client DBC files are packaged in an MPQ.
 
 The root README also links DungeonClear, MultiBot-Chatless, and PlayerbotManager
@@ -32,48 +36,56 @@ deployed; do not infer that from the SQL alone.
 
 | Feature | Required data contract | Deployment status |
 |---|---|---|
-| Dark Rider vendors | Display/model `90100` | Unverified server DBC/client patches |
-| Raid vendor inventory | Costs in `raid_gear_vendor_item.sql` | Unverified server DBC/client patches |
-| Raid/transmog items | Item DBC entries `90001`–`90005` | Present in tracked `dbc/Item.dbc`; deployment unverified |
+| Dark Rider vendors | Display/model `90100` | Present in tracked `dbc/CreatureDisplayInfo.dbc`/`CreatureDisplayInfoExtra.dbc` and both root patches; deployment unverified |
+| Raid vendor inventory | Costs in `raid_gear_vendor_item.sql` | Present in tracked `dbc/ItemExtendedCost.dbc` and both root patches; deployment unverified |
+| Raid/transmog items | Item DBC entries `90001`–`90005` | Present in tracked `dbc/Item.dbc` and both root patches; deployment unverified |
 | Forsaken Paladin trainers | Current template/equipment data | Server/client DBC contract unverified |
-| Forsaken Paladin quest items | Item.dbc entries `92060`–`92064` | Present in tracked `dbc/Item.dbc` and required server-side; package into both regular and HD patch-Z archives without discarding existing custom records |
-| Orc Mage / Troll Warlock | `CharBaseInfo.dbc` rows `(2, 8)` and `(8, 9)`; `CharStartOutfit.dbc` rows `35`/`36` and `157`/`158` | Present in tracked DBCs and both patch-Z archives; server outfit supplied by `charstartoutfit_dbc` overlay |
-| Glyph of Magical Rend | `Item.dbc` entry `90050`; `GlyphProperties.dbc` entry `9000` (`SpellID=90051`, minor); `SkillLineAbility.dbc` entry `30000` (`Spell=90053`, skill `773`); localized `Spell.dbc` entries `90051`–`90053` | Tracked DBCs updated; entries added to both regular and HD root `patch-Z.mpq` and to both `patch-enUS-Z.MPQ`/`patch-esES-Z.MPQ`; server rows also supplied by `glyph_of_magical_rend.sql` DBC overlays |
-| Paladin Crusader Strike rework | `Talent.dbc` row `1823` `SpellRank_1=90060`; localized `Spell.dbc` entries `90060`–`90061` and `35395` level `6` | Root `patch-Z.mpq` Talent rows updated in regular and HD; Spell entries added in both locale archives and the HD combined bilingual table; server rows supplied by `paladin_retribution_crusader_strike.sql` overlays |
-| Pending MorphSummon feature | Item DBC entries `91001`–`91079`, if retained | Unverified; not upstream behavior |
+| Forsaken Paladin quest items | Item.dbc entries `92060`–`92064` | **Absent** from tracked `dbc/Item.dbc` and both root patches; inclusion deferred by ADR-0007 decision 3 |
+| Orc Mage / Troll Warlock | `CharBaseInfo.dbc` rows `(2, 8)` and `(8, 9)`; `CharStartOutfit.dbc` rows `35`/`36` and `157`/`158` | Present in tracked DBCs and both root patches; server outfit supplied by `charstartoutfit_dbc` overlay |
+| Glyph of Magical Rend | `Item.dbc` entry `90050`; `GlyphProperties.dbc` entry `9000` (`SpellID=90051`, minor); `SkillLineAbility.dbc` entry `30000` (`Spell=90053`, skill `773`); `Spell.dbc` entries `90051`–`90053` | Present in tracked DBCs, both root patches and the canonical bilingual `Spell.dbc`/locale patches; server rows also supplied by `glyph_of_magical_rend.sql` overlays |
+| Paladin Crusader Strike rework | `Talent.dbc` row `1823` `SpellRank_1=90060`; `Spell.dbc` entries `90060`–`90061` and `35395` level `6` | Present in tracked DBCs, both root patches and the canonical bilingual `Spell.dbc`/locale patches; server rows supplied by `paladin_retribution_crusader_strike.sql` overlays |
+| MorphSummon | Item DBC entries `91001`–`91079` | Retained in tracked `dbc/Item.dbc` and both root patches (ADR-0007 decision 6); gameplay contract unverified |
 
-Regular and HD patch parity for these contracts has not been inspected.
-The Glyph of Magical Rend change was generated in both regular/HD root
-`patch-Z.mpq` and both locale `Spell.dbc` archives; unchanged members were
-verified byte-identical after repacking. In-game client validation of that
-glyph remains a human step.
+## Consolidated client patch layout
 
-For the regular client, the root `patch-Z.mpq` does not contain `Spell.dbc`;
-distribute the matching locale archive (`patch-enUS-Z.MPQ` or
-`patch-esES-Z.MPQ`) together with the root patch. The HD root `patch-Z.mpq`
-contains the combined bilingual `Spell.dbc` and is self-contained for both
-locales, though the matching locale archive remains safe to distribute
-alongside it.
+`regular_client/patch-Z.mpq` and `hd_client/patch-Z.mpq` contain the same
+project non-locale DBC set (`CharBaseInfo`, `CharStartOutfit`, `GlyphProperties`,
+`Item`, `ItemExtendedCost`, `SkillLineAbility`, `Talent`) and the same
+login-screen UI/music assets. They differ in:
 
-## HD client patch consolidation
+- `Textures\BakedNpcTextures\DarkRider.blp`: different texture variant per
+  client because the human model differs between regular and Project Reforged.
+- `Interface\GlueXML\GlueXML.toc` and
+  `Interface\GlueXML\zz_race_background.lua`: HD only, because the Project
+  Reforged character creation screen differs.
+- `CreatureDisplayInfo.dbc` and `CreatureDisplayInfoExtra.dbc`: HD uses the
+  current Project Reforged tables (sourced from client `patch-C.mpq` and
+  `patch-A.mpq`, refreshed on Project Reforged updates) with project Dark Rider
+  row `90100` merged and no empty `90101`; regular uses the baseline tables
+  (also with Dark Rider row `90100`, no `90101`). The HD tables must not be
+  replaced with baseline tables or stale Reforged snapshots: overriding them
+  makes Project Reforged NPCs such as forest trolls render untextured when
+  model/texture mappings change.
 
-`client_patches/hd_client/patch-Z.mpq` now carries the complete contents of the
-live HD Reforged `Data/patch-Z.mpq` (100 members, including the HD
-`CreatureModelData.dbc` and `CreatureDisplayInfo*.dbc` tables, forest troll and
-troll skin textures, GlueXML race background, login-screen assets and Dark
-Rider texture) plus the repository-owned `GlyphProperties.dbc` and
-`SkillLineAbility.dbc` rows. The two files that differ from the external patch
-are supersets rather than replacements:
+Both root patches omit `Spell.dbc`, and the HD root does not carry
+`CreatureModelData.dbc` or forest troll textures: those are Project Reforged
+assets managed by its own patch/client content, not project custom content.
+Do not attempt to revert Project Reforged's forest troll model replacement at
+this time.
 
-- `Item.dbc` is the repository version containing every external record plus
-  glyph item `90050`.
-- `Spell.dbc` is a combined bilingual enUS/esES table (49,844 records) built
-  from the external HD esES table's numeric/visual data (including its 37 HD
-  `SpellVisualID_1` overrides), the repository enUS strings and the custom
-  glyph rows `90051`–`90053` in both locale slots. Keeping it bilingual lets it
-  supersede the locale patch tables without blanking the other locale.
+`patch-enUS-Z.mpq` and `patch-esES-Z.mpq` are byte-identical copies of the
+canonical bilingual `Spell.dbc`: all 49,846 records with enUS and esES locale
+slots populated and other locale slots empty, project custom spells/overrides,
+base spell visuals (the 37 HD `SpellVisualID_1` overrides were removed),
+`Death Touch` row 5 restored in both locales, and the 15 weapon-specialization
+names/descriptions aligned with `spells_override.sql` (`mele` corrected to
+`melee`). The same file is tracked as `dbc/Spell.dbc` for the server.
 
-The external `Data/patch-Z.mpq` was read only and left untouched.
+Tracked `dbc/Talent.dbc` (893 rows, including talent `3000` and row `1823`
+pointing to `90060`) and `dbc/CreatureDisplayInfoExtra.dbc` (row `90100`
+pointing to `DarkRider.blp`, empty row `90101` removed) are synchronized with
+the root patches. `dbc/Item.dbc` remains without `92060`–`92064` pending
+ADR-0007 decision 3.
 
 ## Reproducibility boundary
 
@@ -81,10 +93,12 @@ Tracked DBC/MPQ assets prove files are retained in the setup repository, not
 their source inputs, build procedure, checksums, deployed server copy, or client
 installation. Before changing an item/display/cost/addon contract, record the
 server DBC and client artifact relationship and validate the applicable client
-variant. See `../CUSTOM-IDENTIFIERS.md` for project identifier evidence.
+variant. See `../CUSTOM-IDENTIFIERS.md` for project identifier evidence and
+`../decisions/ADR-0007-client-patch-consolidation.md` for the consolidation
+decisions.
 
-**Observed server-DBC discrepancy (2026-09-20).** The tracked `dbc/Item.dbc`
-contains item IDs `90001`–`90005`; the installed server copy contains neither
-those IDs nor `91001`–`91079`. Their SHA-256 hashes differ, while matching world
-item-template rows were observed. Client MPQ contents and client installation
-remain UNKNOWN. Do not treat this as a client parity result or gameplay test.
+**Historical server-DBC discrepancy (2026-09-20).** An earlier read-only audit
+observed that the tracked `dbc/Item.dbc` and the installed DEV server copy
+differed, including the absence of `90001`–`90005` and `91001`–`91079` on the
+server copy. Tracked DBCs were later regenerated/consolidated; server deployment
+and in-game client validation remain human steps and must be revalidated.

@@ -1,3 +1,8 @@
 # Python generated files
 __pycache__/
 *.py[cod]
+
+# Client patcher patch masters (large local assets, not versioned)
+client_patcher/**/*.mpq
+client_patcher/**/*.MPQ
+client_patcher/.patcher_cache.json

@@ -27,13 +27,9 @@ My configs and scripts for AzerothCore
 
 Download [patch-Z.mpq (regular client)](client_patches/regular_client/patch-Z.mpq) or [patch-Z.mpq (hd client)](client_patches/hd_client/patch-Z.mpq).
 
-For the regular client, also install [patch-enUS-Z.MPQ](client_patches/patch-enUS-Z.MPQ) or [patch-esES-Z.MPQ](client_patches/patch-esES-Z.MPQ) matching your client locale: the regular root `patch-Z.mpq` does not contain the localized `Spell.dbc` table. The HD root `patch-Z.mpq` contains the combined bilingual `Spell.dbc`, but keeping the matching locale archive alongside it is recommended if your installation uses separate locale patches.
+For either client, also install [patch-enUS-Z.mpq](client_patches/patch-enUS-Z.mpq) or [patch-esES-Z.mpq](client_patches/patch-esES-Z.mpq) matching your client locale. The root `patch-Z.mpq` does not contain `Spell.dbc`; the locale patches share the same canonical bilingual enUS/esES `Spell.dbc`.
 
-#### 2.1 (HD Client only) Classic login screen
-
-If you use HD client and want to see always the classic login screen, copy [loginui.lua](client_patches/loginui.lua) into your client `Interface` directory.
-
-#### 2.2. Optional patchs
+#### 2.1. Optional patchs
 * [Classic Dungeon Maps](https://github.com/Trimitor/WDM-patch)
 
 ### 3. Addons
