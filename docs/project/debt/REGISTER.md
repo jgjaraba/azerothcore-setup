@@ -43,15 +43,19 @@ priority order and does not track task-specific open issues.
 - **Action trigger:** Before changing DBC, display, ExtendedCost, addon protocol,
   or client patch data.
 
-## DEBT-005: Custom identifiers lack a decided allocation policy
+## DEBT-005: Custom identifiers lack a decided allocation policy — resolved
 
-- **Type:** Update/collision risk.
-- **Evidence:** `CUSTOM-IDENTIFIERS.md` records project references and limited
-  DEV checks, but no approved global allocation, retirement, or collision
-  procedure exists.
-- **Consequence:** Future module/core/client additions can collide or overwrite
-  data, especially where SQL deletes/recreates reserved entries.
-- **Action trigger:** Before allocating or reusing an ID/range.
+- **Type:** Resolved update/collision risk.
+- **Evidence:** `ADR-0008` defines aligned per-namespace blocks, retirement and
+  recording rules; `CUSTOM-CONTENT.md` records reserved blocks and
+  `scripts/agent/check_custom_id.py` provides collision checks and suggestions.
+  No new block has yet been reserved under the new policy.
+- **Consequence:** Future additions still need module/upstream/DEV verification,
+  but the project now has a repeatable allocation and documentation procedure.
+- **Repair:** Completed by `ADR-0008` and the checker. Keep the reserved-block
+  table and checker evidence updated when allocating IDs.
+- **Action trigger:** Before allocating or reusing an ID/range; re-open if the
+  procedure is not followed or a collision is found.
 
 ## DEBT-006: MorphSummon unlock feature lacks behavioral validation
 
@@ -77,8 +81,9 @@ priority order and does not track task-specific open issues.
 - **Type:** Resolved operational blocker; manifest drift remains a regression
   risk.
 - **Evidence:** Eight omissions previously caused `--validate` to fail before
-  database access. `scripts/apply-db-world.sh --validate` now passes, verifying
-  coverage and existence of all 19 SQL files exactly once. Review of the SQL
+  database access. The validator now passes, verifying coverage and existence
+  of every SQL file in the directory exactly once (24 at this review;
+  `manifest.txt` remains authoritative). Review of the SQL
   dependencies established the dungeon vendor currency → NPC → inventory → loot
   order; the other newly registered files have no ordering dependency on one
   another at the custom-SQL object level. The omissions arose when feature SQL

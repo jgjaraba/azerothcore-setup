@@ -254,7 +254,7 @@ repository when it matters.
 
 - **Verified purpose/tables:** populates vendors `90200`–`90203` in `npc_vendor`
   with raid gear and the specific ExtendedCost IDs recorded in
-  `../CUSTOM-IDENTIFIERS.md`.
+  `../CUSTOM-CONTENT.md#ids-propios`.
 - **Dependencies/assumptions:** vendor entries, all item templates and
   client/server extended-cost records exist; entries are reserved for this
   catalog.
@@ -280,6 +280,66 @@ repository when it matters.
 - **Verification:** run missing-boss queries and exact loot/count checks, then
   group-test bosses and both special chests.
 
+### `dungeon_gear_vendor.sql`
+
+- **Verified purpose/tables:** creates dungeon currencies `90010`–`90035` and
+  their locales by cloning item `29434` through a temporary table; affects
+  `item_template` and `item_template_locale`.
+- **Dependencies/assumptions:** source item and display IDs, unused target IDs
+  and current item schema compatible with `SELECT *`; the 26 routes map to the
+  currency IDs listed in `../CUSTOM-CONTENT.md`.
+- **Rerun/update safety:** transactionally deletes and recreates only the owned
+  currency templates; reapplying restores the intended custom values. Currencies
+  must exist before the NPC inventory and loot files reference them.
+- **Verification:** apply twice; query all 26 currency rows, flags, stack size,
+  locales and display IDs; pair with the vendor purchase checks below.
+
+### `dungeon_gear_vendor_npc.sql`
+
+- **Verified purpose/tables:** creates the 26 Dark Rider templates
+  `90300`–`90325`, model records, localized names/titles and dialogue/menu IDs
+  `92100`–`92125`, and fixed spawns `900010`–`900035` on exterior maps near the
+  dungeon entrances.
+- **Dependencies/assumptions:** client/server display `90100` and valid
+  server/client `ItemExtendedCost` data for purchases. NPC IDs, spawn GUIDs,
+  text IDs and positions are project-owned; see
+  [`../features/gear-vendors.md`](../features/gear-vendors.md).
+- **Rerun/update safety:** deletes only its owned NPC/text/spawn rows before
+  recreation. Position edits must be kept deliberate because reapplying the
+  SQL restores the positions declared in the file.
+- **Verification:** collision/DBC checks; query templates, models, menus and
+  spawns; complete the `.go creature` placement and interaction checklist in
+  `../features/gear-vendors.md`.
+
+### `dungeon_gear_vendor_item.sql`
+
+- **Verified purpose/tables:** replaces the `npc_vendor` catalogs for
+  `90300`–`90325` with 928 rows, using dungeon currencies and
+  `ItemExtendedCost` records `97010`–`97035` plus `99035` for the Deathcharger's
+  Reins exception.
+- **Dependencies/assumptions:** currencies, NPC templates and matching
+  DBC/client cost records exist; the SQL creates inventories only and does not
+  create DBC rows. The 150-item vendor display limit is respected per catalog.
+- **Rerun/update safety:** transactional full delete/reinsert is idempotent for
+  the project catalogs but removes any other inventory added to those vendor
+  entries. Reapplying can overwrite manual catalog edits.
+- **Verification:** validate slots, item/cost IDs and row counts per vendor;
+  test representative purchases with correct and incorrect currencies.
+
+### `dungeon_gear_vendor_loot.sql`
+
+- **Verified purpose/tables:** sets item flag `2048` and adds one dungeon curio
+  per eligible player from the designated final boss of each of the 26 routes
+  at 100 % with fixed quantity 1.
+- **Dependencies/assumptions:** currency definitions, ordinary boss loot IDs
+  and shared loot tables are present. Missing loot tables/IDs cause the reward
+  query to skip that route and report a diagnostic; the file does not create
+  creature templates or loot IDs.
+- **Rerun/update safety:** replaces only project curio drops and is idempotent;
+  re-check after core/Individual Progression updates or loot-table changes.
+- **Verification:** inspect missing-boss diagnostics, exact loot rows and counts,
+  then group-test final-boss loot and representative vendor purchases.
+
 ### `increase_world_boe_drop_rate.sql`
 
 - **Verified purpose/tables:** multiplies selected Vanilla/TBC/WotLK green/blue/
@@ -297,7 +357,9 @@ repository when it matters.
 ### `rebalance_items.sql`
 
 - **Verified purpose/tables:** assigns `stat_type3 = 3`, `stat_value3 = 11` to
-  item IDs `6975`–`6977` in `item_template`.
+  item IDs `6975`–`6977`, and sets quality `3`, item level `48`,
+  `stat_value1 = 8` and `stat_value3 = 5` on Ethereal Talisman `4430` in
+  `item_template`.
 - **Dependencies/assumptions:** target rows exist and stat type `3` is still the
   intended stat. It has no module dependency.
 - **Rerun/update safety:** absolute value assignments are idempotent but
@@ -305,6 +367,62 @@ repository when it matters.
   selection an operational hazard.
 - **Verification:** resolve current item names/stats, query all fields before/
   after, and inspect/equip in game if the change is player-visible.
+
+### `spells_override.sql`
+
+- **Verified purpose/tables:** inserts/updates 15 weapon-specialization spell
+  rows in `spell_dbc`, setting `EquippedItemSubclass = 42483` and updating the
+  enUS and esES names/descriptions for axes/polearms, maces and swords.
+- **Dependencies/assumptions:** canonical spell rows exist; the broad weapon
+  mask and the intended proc/conditions remain compatible with the current core.
+- **Rerun/update safety:** `INSERT IGNORE` preserves a pre-existing row and the
+  explicit updates do not restore every field; recheck after upstream spell
+  data changes. The explicit field updates cover both enUS and esES names and
+  descriptions, but not every column of a pre-existing row.
+- **Verification:** query all 15 rows and the subclass mask; test weapon
+  combinations and procs in game.
+
+### `single_minded_fury.sql`
+
+- **Verified purpose/tables:** defines talent `3000` in `talent_dbc`, passive
+  marker spell `90000`, hidden +20 % physical-damage aura `90001` in `spell_dbc`
+  and their enUS/esES strings.
+- **Dependencies/assumptions:** `mod-warrior-rework` implements the dual
+  one-handed weapon condition and aura application; matching client DBC rows
+  must be present. The SQL does not enforce the condition or mutually exclude
+  Titan's Grip by itself.
+- **Rerun/update safety:** transactional delete/recreate of the owned talent and
+  spell rows is idempotent; revalidate the module and DBC rows together.
+- **Verification:** query talent `3000` and spells `90000`/`90001`; test with
+  dual one-handed weapons, two-handed weapons and no talent in game.
+
+### `reagent_bank_npc.sql`
+
+- **Verified purpose/tables:** customizes module-owned NPC template `190012`
+  as Rizzik Copperstash / Rizzik Guardacobre, copies the goblin model from
+  `2625`, adds esES/esMX locale rows and inserts project spawns in eight faction
+  capitals while preserving existing module spawns.
+- **Dependencies/assumptions:** the Reagent Bank Account module and NPC
+  `190012` plus source model `2625` exist; the current creature template schema
+  is used. Project spawns use auto-generated GUIDs and are identified by their
+  `Comment` values.
+- **Rerun/update safety:** deletes only project spawns whose comments match its
+  eight names, then reinserts them; module spawns are preserved. Reapplying
+  overwrites name/model/localization changes on `190012`.
+- **Verification:** query template, locale and model rows and the eight project
+  spawns; verify in-game interaction in both regular and HD clients.
+
+### `rebalance_drop_rate.sql`
+
+- **Verified purpose/tables:** sets the chance of item `6184` in loot table
+  `1088` to `70.0`.
+- **Dependencies/assumptions:** the target row already exists and the loot
+  table is still the intended one; the file neither creates a missing row nor
+  resolves a creature loot ID dynamically.
+- **Rerun/update safety:** absolute assignment is value-idempotent but can
+  overwrite later balancing; no transaction or `USE`.
+- **Verification:** query the exact loot row and confirm the 70 % value;
+  validate only with a statistically meaningful sample if testing in game.
 
 ### `transmog_currency_loot.sql`
 
@@ -413,8 +531,9 @@ repository when it matters.
 
 ## Cross-cutting open issues and recommendations
 
-- Maintain `../CUSTOM-IDENTIFIERS.md`; its current project IDs require broader
-  collision checks and its DBC/client contracts remain unverified.
+- Maintain `../CUSTOM-CONTENT.md`; its aggregate identifier tables require
+  collision checks before new allocations and its DBC/client contracts remain
+  unverified at deployment time.
 - Keep `manifest.txt` complete and update its explicit post-module overlay order
   whenever SQL is added, removed, or gains a dependency.
 - Resolve the curio `BagFamily` contradiction and live Transmog token usability.

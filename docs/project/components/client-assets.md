@@ -11,9 +11,11 @@ The project control repository owns client-facing customization resources:
 - `addons/` contains the locally distributed Questie and AtlasLoot archives.
 
 The root README directs users to install the root patch matching their client
-plus the locale patch matching their locale. The NPC creation procedure
+plus the locale patch matching their locale. The content-authoring guide
+([`../guides/adding-custom-content.md`](../guides/adding-custom-content.md))
 documents that server DBC files are deployed to
-`~/azerothcore/env/dist/bin/dbc` and client DBC files are packaged in an MPQ.
+`~/azerothcore/env/dist/bin/dbc`, client DBC files are packaged in an MPQ
+under `DBFilesClient`, and custom textures under `Textures\BakedNpcTextures`.
 
 The root README also links DungeonClear, MultiBot-Chatless, and PlayerbotManager
 as companion addons, but only Questie and AtlasLoot archives are tracked here.
@@ -23,8 +25,12 @@ protocols, so an archive name alone would not prove compatibility.
 
 `scripts/item_dbc_tool.py` is a local utility for safely cloning Item.dbc rows
 for custom item IDs; it validates the 3.3.5a WDBC layout and validates its
-output after writing. Client patches and DBC files are project-owned assets,
-not content maintained in the AzerothCore source checkout.
+output after writing. `scripts/dbc_tool.py` is the generic sibling for
+inspecting, listing, comparing and cloning WDBC files, with shared
+reader/writer code in `scripts/lib/wdbc.py`; see
+[`../guides/dbc-toolkit.md`](../guides/dbc-toolkit.md). Client patches and DBC
+files are project-owned assets, not content maintained in the AzerothCore
+source checkout.
 
 ## Verified SQL contracts
 
@@ -39,6 +45,7 @@ deployed; do not infer that from the SQL alone.
 | Dark Rider vendors | Display/model `90100` | Present in tracked `dbc/CreatureDisplayInfo.dbc`/`CreatureDisplayInfoExtra.dbc` and both root patches; deployment unverified |
 | Raid vendor inventory | Costs in `raid_gear_vendor_item.sql` | Present in tracked `dbc/ItemExtendedCost.dbc` and both root patches; deployment unverified |
 | Raid/transmog items | Item DBC entries `90001`–`90005` | Present in tracked `dbc/Item.dbc` and both root patches; deployment unverified |
+| Dungeon currencies and vendor costs | `Item.dbc` entries `90010`–`90035`; `ItemExtendedCost.dbc` rows `97010`–`97035`, the unused `98010`–`98035`/`99010`–`99034` rows and the Reins row `99035` | Present in tracked `dbc/Item.dbc` and `dbc/ItemExtendedCost.dbc`; root-patch parity was not re-audited during the inventory consolidation; deployment unverified |
 | Forsaken Paladin trainers | Current template/equipment data | Server/client DBC contract unverified |
 | Forsaken Paladin quest items | Item.dbc entries `92060`–`92064` | **Absent** from tracked `dbc/Item.dbc` and both root patches; inclusion deferred by ADR-0007 decision 3 |
 | Orc Mage / Troll Warlock | `CharBaseInfo.dbc` rows `(2, 8)` and `(8, 9)`; `CharStartOutfit.dbc` rows `35`/`36` and `157`/`158` | Present in tracked DBCs and both root patches; server outfit supplied by `charstartoutfit_dbc` overlay |
@@ -93,7 +100,7 @@ Tracked DBC/MPQ assets prove files are retained in the setup repository, not
 their source inputs, build procedure, checksums, deployed server copy, or client
 installation. Before changing an item/display/cost/addon contract, record the
 server DBC and client artifact relationship and validate the applicable client
-variant. See `../CUSTOM-IDENTIFIERS.md` for project identifier evidence and
+variant. See `../CUSTOM-CONTENT.md` for project identifier evidence and
 `../decisions/ADR-0007-client-patch-consolidation.md` for the consolidation
 decisions.
 

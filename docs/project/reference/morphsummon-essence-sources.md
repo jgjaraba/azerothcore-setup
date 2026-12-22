@@ -47,10 +47,10 @@ Las fuentes sin ubicación estática se conservan en el documento porque siguen 
 
 - [Diablillo](#diablillo)
 - [Abisario](#abisario)
-- [Súcubo](#sucubo)
-- [Manáfago](#manafago)
+- [Súcubo](#súcubo)
+- [Manáfago](#manáfago)
 - [Guardia vil](#guardia-vil)
-- [Necrófago](#necrofago)
+- [Necrófago](#necrófago)
 - [Elemental de agua](#elemental-de-agua)
 - [Armas del guardia vil](#armas-del-guardia-vil)
 

@@ -123,7 +123,7 @@ Verified current state relevant to these decisions:
 ## References
 
 - `docs/project/components/client-assets.md`
-- `docs/project/CUSTOM-IDENTIFIERS.md`
+- `docs/project/CUSTOM-CONTENT.md` (aggregate identifier registry; previously `CUSTOM-IDENTIFIERS.md`)
 - `dbc/forsaken_paladin_item_dbc_mapping.csv`
 - `data/sql/custom/db_world/forsaken_paladin_quests.sql`
 - `client_patches/`

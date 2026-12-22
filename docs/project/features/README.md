@@ -7,6 +7,11 @@ Feature documents describe the durable design and implementation contract of
 custom content. They are not task logs: progress, validation transcripts and
 intermediate design iterations belong nowhere in this knowledge base.
 
+Start new feature documents from [`_TEMPLATE.md`](_TEMPLATE.md) and complete
+the [`Definition of Done`](../guides/definition-of-done.md) before closing.
+Existing feature documents remain valid as written; normalise them only when
+their subject changes.
+
 Current features:
 
 - [`forsaken-paladin-class-quests.md`](forsaken-paladin-class-quests.md) — the
@@ -24,7 +29,9 @@ Current features:
 - [`paladin-crusader-strike-rework.md`](paladin-crusader-strike-rework.md) —
   baseline level-6 Crusader Strike, the replacement Improved Crusader Strike
   Retribution talent, its stacking Holy-vulnerability debuff and module.
+- [`gear-vendors.md`](gear-vendors.md) — raid and dungeon Dark Rider vendors,
+  currencies, catalogues, loot rules and placement validation.
 
-Identifier ownership for these features is recorded in
-[`../CUSTOM-IDENTIFIERS.md`](../CUSTOM-IDENTIFIERS.md); the module and database
-context is in [`../components/`](../components/).
+Player-facing summaries, aggregate identifier ownership and collision rules for
+these features are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md);
+the module and database context is in [`../components/`](../components/).
