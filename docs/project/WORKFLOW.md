@@ -29,6 +29,9 @@ changing custom content.
 | Inspect a DBC | `python3 scripts/dbc_tool.py` (`info`, `list`, `show`) |
 | Compare two DBCs | `python3 scripts/dbc_tool.py compare <left> <right> [--ids ...]` |
 | Clone DBC rows | `python3 scripts/dbc_tool.py clone <file> --ids ... --clone ... --output ...` |
+| Inspect/validate/extract/update/compare MPQ | `python3 scripts/mpq_tool.py` (`info`, `list`, `validate`, `extract`, `update`, `compare`) |
+| Validate a profession recipe feature | `python3 scripts/agent/validate_profession_feature.py --spec <spec>` |
+| DBC locale slot/label helpers | `scripts/lib/dbc_locales.py` |
 | Validate world SQL manifest | `scripts/apply-db-world.sh --validate` |
 | Validate core patches | `scripts/apply-core-patches.sh --validate` |
 | Run toolkit tests | `python3 -m unittest discover -s scripts/tests -v` |
@@ -83,15 +86,36 @@ Character migrations live outside the world manifest and are not applied by
 4. Run the documented pre/post checks and resolve failures before starting the
    new worldserver.
 
+## Recipe: profession recipes or temporary enhancements
+
+1. Read [`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md)
+   and the relevant feature contract.
+2. Verify the skill line and trainer IDs from live DEV/module data; record them
+   in a spec under `scripts/agent/profession_specs/` and record reserved ID
+   blocks in `CUSTOM-CONTENT.md`.
+3. Generate coordinated SQL/DBC changes; keep existing-row adjustments in a
+   separate absolute-update SQL file with rollback/restore documentation.
+4. Apply the locale rules with `scripts/lib/dbc_locales.py`: tracked DBC files
+   use real slots (enUS +0, esES +6); SQL overlays duplicate Spanish into the
+   positional slot and the `*_Lang_esES` column (+9).
+5. Update client patches with `scripts/mpq_tool.py update`; run `validate` on all
+   four archives and `compare --byte-identical --fail-on-diff` on locale patches.
+6. Run `scripts/agent/validate_profession_feature.py --spec <spec>`,
+   `scripts/apply-db-world.sh --validate`, then apply twice in DEV and complete
+   the in-game acceptance matrix in `enUS` and `esES`.
+
 ## Recipe: DBC or client-asset change
 
 1. Check the ID namespace and the server/client contract in
    `components/client-assets.md` and the relevant ADR.
 2. Inspect/clone/compare with `scripts/dbc_tool.py`; use the guide
    [`guides/dbc-toolkit.md`](guides/dbc-toolkit.md) for examples and layout
-   limits.
+   limits, and `scripts/lib/dbc_locales.py` for locale field positions.
 3. Keep tracked `dbc/`, server/client DBC requirements, `client_patches/` and
-   SQL overlay tables aligned according to the feature contract.
+   SQL overlay tables aligned according to the feature contract. Rebuild/edit
+   archives only with `scripts/mpq_tool.py` (`TABLE_OFFSET` hash start,
+   unchanged raw blocks/hash slots preserved) and validate all members,
+   including `(listfile)`.
 4. Validate the DBC/archive contents and record whether actual client/server
    deployment was verified or remains a human step.
 5. Update `components/client-assets.md`, the feature contract and

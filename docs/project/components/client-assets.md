@@ -32,6 +32,22 @@ reader/writer code in `scripts/lib/wdbc.py`; see
 files are project-owned assets, not content maintained in the AzerothCore
 source checkout.
 
+Locale handling has dedicated helpers in `scripts/lib/dbc_locales.py`: 3.3.5a
+client DBC blocks use enUS at offset 0 and esES at offset 6 (`Spell.dbc` Name
+136/142, Description 170/176, AuraDescription 187/193;
+`SpellItemEnchantment.dbc` Name 14/20), while SQL `*_Lang_esES` columns are
+offset 9 in the schema label order. Tracked DBC files carry Spanish only in the
+real client slot; SQL overlays duplicate it into both the positional slot and
+the `*_Lang_esES` column.
+
+Client archives are edited and checked with `scripts/mpq_tool.py` and
+`scripts/lib/mpq.py`, which start hash probing at `TABLE_OFFSET` (not
+`HASH_A`), preserve unchanged raw members/hash slots, and validate every listed
+member including `(listfile)`. Profession recipe features are validated with
+`scripts/agent/validate_profession_feature.py` and a spec under
+`scripts/agent/profession_specs/`; see
+[`../reference/profession-recipe-contract.md`](../reference/profession-recipe-contract.md).
+
 ## Verified SQL contracts
 
 Project custom world SQL requires server/client DBC and patch alignment for the
@@ -51,13 +67,14 @@ deployed; do not infer that from the SQL alone.
 | Orc Mage / Troll Warlock | `CharBaseInfo.dbc` rows `(2, 8)` and `(8, 9)`; `CharStartOutfit.dbc` rows `35`/`36` and `157`/`158` | Present in tracked DBCs and both root patches; server outfit supplied by `charstartoutfit_dbc` overlay |
 | Glyph of Magical Rend | `Item.dbc` entry `90050`; `GlyphProperties.dbc` entry `9000` (`SpellID=90051`, minor); `SkillLineAbility.dbc` entry `30000` (`Spell=90053`, skill `773`); `Spell.dbc` entries `90051`–`90053` | Present in tracked DBCs, both root patches and the canonical bilingual `Spell.dbc`/locale patches; server rows also supplied by `glyph_of_magical_rend.sql` overlays |
 | Paladin Crusader Strike rework | `Talent.dbc` row `1823` `SpellRank_1=90060`; `Spell.dbc` entries `90060`–`90061` and `35395` level `6` | Present in tracked DBCs, both root patches and the canonical bilingual `Spell.dbc`/locale patches; server rows supplied by `paladin_retribution_crusader_strike.sql` overlays |
+| Classic Blacksmithing 1–300 | `Item.dbc` entries `92200`–`92311`; `SkillLineAbility.dbc` entries `30200`–`30311`; `SpellItemEnchantment.dbc` entries `3900`–`3909`; `Spell.dbc` entries `90200`–`90324` (new) and 98 existing recipe rows with updated reagents | Present in tracked DBCs, both root patches (non-locale DBCs including full `SpellItemEnchantment.dbc`) and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by `classic_blacksmithing_recipes.sql` and `classic_blacksmithing_rebalance.sql`; deployment unverified |
 | MorphSummon | Item DBC entries `91001`–`91079` | Retained in tracked `dbc/Item.dbc` and both root patches (ADR-0007 decision 6); gameplay contract unverified |
 
 ## Consolidated client patch layout
 
 `regular_client/patch-Z.mpq` and `hd_client/patch-Z.mpq` contain the same
 project non-locale DBC set (`CharBaseInfo`, `CharStartOutfit`, `GlyphProperties`,
-`Item`, `ItemExtendedCost`, `SkillLineAbility`, `Talent`) and the same
+`Item`, `ItemExtendedCost`, `SkillLineAbility`, `SpellItemEnchantment`, `Talent`) and the same
 login-screen UI/music assets. They differ in:
 
 - `Textures\BakedNpcTextures\DarkRider.blp`: different texture variant per
@@ -81,7 +98,7 @@ Do not attempt to revert Project Reforged's forest troll model replacement at
 this time.
 
 `patch-enUS-Z.mpq` and `patch-esES-Z.mpq` are byte-identical copies of the
-canonical bilingual `Spell.dbc`: all 49,846 records with enUS and esES locale
+canonical bilingual `Spell.dbc`: all 49,971 records with enUS and esES locale
 slots populated and other locale slots empty, project custom spells/overrides,
 base spell visuals (the 37 HD `SpellVisualID_1` overrides were removed),
 `Death Touch` row 5 restored in both locales, and the 15 weapon-specialization

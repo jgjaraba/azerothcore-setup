@@ -94,6 +94,16 @@ class CheckCustomIdTests(unittest.TestCase):
             self.assertEqual(payload["status"], "OCCUPIED")
             self.assertTrue(payload["strong_occupied"])
 
+    def test_spellitemenchantment_dbc_domain(self) -> None:
+        write_minimal_dbc(self.root / "dbc" / "SpellItemEnchantment.dbc", [3900])
+        result = self.run_cli(
+            "check", "--domain", "spellitemenchantment_dbc", "--id", "3900", "--json"
+        )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "OCCUPIED")
+        self.assertTrue(payload["strong_occupied"])
+
     def test_sql_only_mention_is_review_status(self) -> None:
         result = self.run_cli("check", "--domain", "item_template", "--id", "90500", "--json")
         self.assertEqual(result.returncode, 1, result.stderr)

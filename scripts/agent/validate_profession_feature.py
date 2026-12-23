@@ -1,0 +1,1213 @@
+#!/usr/bin/env python3
+"""Validate a profession recipe feature contract from tracked repository assets.
+
+The validator is intentionally data-driven via a JSON spec so future
+professions (Cooking, Engineering, Tailoring, ...) can reuse the checks without
+copying a bespoke test script.  It verifies only tracked source/SQL/DBC/MPQ
+assets; live database application, server deployment and in-game behavior
+remain human steps.
+
+Checks include:
+- SQL manifest registration, transaction/idempotent owned-range cleanup;
+- new recipe/item/localization/trainer/SLA/enchantment IDs and row counts;
+- ``EffectItemType_1`` recipe -> item bijection and item metadata mapping;
+- reagent array coherence;
+- ``trainer_spell`` rows for the configured trainers;
+- ``DisenchantID``/``RequiredDisenchantSkill`` coherence for q1-q3 items;
+- SQL overlay vs tracked DBC equality, including the real 3.3.5a esES locale
+  slot and the duplicated SQL ``*_Lang_esES`` labeled column;
+- existing-update scope, value verification, and rollback documentation;
+- client MPQ member lookup/content parity and locale patch parity.
+
+Examples:
+    python3 scripts/agent/validate_profession_feature.py \\
+        --spec scripts/agent/profession_specs/classic-blacksmithing-1-300.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import struct
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any, Mapping
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT_DEFAULT = SCRIPT_DIR.parents[1]
+sys.path.insert(0, str(SCRIPT_DIR.parent))
+
+from lib.dbc_locales import (  # noqa: E402
+    DBC_LOCALE_SLOTS,
+    SPELL_ITEM_ENCHANTMENT_LOCALE_GROUPS,
+    SPELL_LOCALE_GROUPS,
+    SQL_LOCALE_LABEL_SLOTS,
+    read_dbc_string,
+)
+from lib.mpq import MPQArchive, MPQError  # noqa: E402
+from lib.sql_dump import (  # noqa: E402
+    SQLFile,
+    SQLParseError,
+    condition_matches,
+    parse_sql_file,
+)
+from lib.wdbc import DBCError, DBCFile, read_dbc, unpack_record  # noqa: E402
+
+ID_COLUMN = {
+    "item_template": "entry",
+    "item_template_locale": "ID",
+    "item_dbc": "ID",
+    "spell_dbc": "ID",
+    "skilllineability_dbc": "ID",
+    "spellitemenchantment_dbc": "ID",
+}
+
+TABLE_DBC = {
+    "item_dbc": "Item.dbc",
+    "spell_dbc": "Spell.dbc",
+    "skilllineability_dbc": "SkillLineAbility.dbc",
+    "spellitemenchantment_dbc": "SpellItemEnchantment.dbc",
+}
+
+TABLE_LOCALE_GROUPS: dict[str, dict[str, int]] = {
+    "spell_dbc": SPELL_LOCALE_GROUPS,
+    "spellitemenchantment_dbc": SPELL_ITEM_ENCHANTMENT_LOCALE_GROUPS,
+}
+
+ROOT_PATCH_DBC_TABLES = (
+    "item_dbc",
+    "skilllineability_dbc",
+    "spellitemenchantment_dbc",
+)
+
+TRAINER_REAGENT_COLUMNS = {
+    *[f"Reagent_{index}" for index in range(1, 9)],
+    *[f"ReagentCount_{index}" for index in range(1, 9)],
+}
+
+
+def _range_ids(value: Any, label: str) -> set[int]:
+    if (
+        not isinstance(value, list)
+        or len(value) != 2
+        or not all(isinstance(item, int) for item in value)
+        or value[0] > value[1]
+    ):
+        raise ValueError(f"{label} must be [start, end] integers")
+    return set(range(value[0], value[1] + 1))
+
+
+def expected_disenchant(
+    quality: int, item_level: int, item_class: int, subclass: int
+) -> tuple[int, int]:
+    """Return the verified project 3.3.5a disenchant pair for quality 1-3."""
+
+    if quality not in (2, 3):
+        return 0, -1
+    is_weapon_or_shield = item_class == 2 or (item_class == 4 and subclass == 6)
+    if quality == 2:
+        if item_level <= 15:
+            tier, required = 1, 1
+        else:
+            tier = min(11, (item_level - 16) // 5 + 2)
+            required = max(1, (tier - 2) * 25)
+        disenchant_id = tier + (20 if is_weapon_or_shield else 0)
+        return disenchant_id, required
+    tiers = [
+        (17, 32, 25),
+        (25, 41, 25),
+        (30, 42, 50),
+        (35, 43, 75),
+        (40, 44, 100),
+        (45, 45, 125),
+        (50, 46, 150),
+        (55, 47, 175),
+        (60, 48, 200),
+    ]
+    for upper, disenchant_id, required in tiers:
+        if item_level <= upper:
+            return disenchant_id, required
+    return 48, 225
+
+
+def _numeric_matches(sql_value: Any, dbc_value: int) -> bool:
+    if isinstance(sql_value, bool):
+        sql_value = int(sql_value)
+    if isinstance(sql_value, int):
+        return (sql_value & 0xFFFFFFFF) == dbc_value
+    if isinstance(sql_value, float):
+        return (
+            struct.unpack("<I", struct.pack("<f", sql_value))[0] == dbc_value
+        )
+    return False
+
+
+def _single_equality_target(where: str, column: str) -> int | None:
+    pattern = rf"^`?{re.escape(column)}`?\s*=\s*(-?\d+)\s*$"
+    match = re.match(pattern, where.strip())
+    if not match:
+        return None
+    return int(match.group(1))
+
+
+class ProfessionValidator:
+    def __init__(self, repo_root: Path, spec_path: Path):
+        self.repo_root = repo_root
+        self.spec_path = spec_path
+        self.spec = json.loads(spec_path.read_text(encoding="utf-8"))
+        self.failures: list[str] = []
+        self.summary: dict[str, Any] = {}
+        self._dbc_cache: dict[str, DBCFile] = {}
+        self._dbc_map_cache: dict[str, dict[int, bytes]] = {}
+        self.new_sql: SQLFile | None = None
+        self.table_rows: dict[str, list[dict[str, Any]]] = {}
+        self.table_columns: dict[str, tuple[str, ...]] = {}
+        self.ranges: dict[str, set[int]] = {}
+        self.recipe_ids: set[int] = set()
+        self.items: dict[int, dict[str, Any]] = {}
+        self.item_locales: dict[int, dict[str, Any]] = {}
+        self.spells: dict[int, dict[str, Any]] = {}
+        self.slas_by_spell: dict[int, dict[str, Any]] = {}
+
+    def fail(self, message: str) -> None:
+        self.failures.append(message)
+
+    def path(self, relative: str) -> Path:
+        return self.repo_root / relative
+
+    def load_dbc(self, name: str) -> DBCFile | None:
+        if name in self._dbc_cache:
+            return self._dbc_cache[name]
+        path = self.path(self.spec.get("dbc_dir", "dbc")) / name
+        if not path.is_file():
+            self.fail(f"missing DBC file: {path}")
+            return None
+        try:
+            dbc = read_dbc(path)
+        except DBCError as exc:
+            self.fail(f"invalid DBC {name}: {exc}")
+            return None
+        self._dbc_cache[name] = dbc
+        try:
+            self._dbc_map_cache[name] = dbc.id_map()
+        except DBCError as exc:
+            self.fail(f"duplicate IDs in {name}: {exc}")
+            self._dbc_map_cache[name] = {}
+        return dbc
+
+    def run(self) -> None:
+        if not isinstance(self.spec, dict):
+            raise ValueError("spec must be a JSON object")
+        self._validate_spec_basics()
+        self._check_manifest()
+        self._validate_new_sql()
+        if self.new_sql is not None:
+            self._validate_new_items()
+            self._validate_recipes_and_trainers()
+            self._validate_skilllineability()
+            self._validate_enchantments()
+            self._validate_dbc_overlays()
+            self._validate_existing_updates()
+            self._validate_client_patches()
+            self._validate_rollback_documentation()
+        self._fill_summary()
+
+    # ---------- spec / manifest ----------
+
+    def _validate_spec_basics(self) -> None:
+        spec = self.spec
+        for key in ("feature", "feature_doc", "skill_line_id", "trainer_ids", "ranges", "recipe_spell_range", "sql"):
+            if key not in spec:
+                raise ValueError(f"spec missing required key {key!r}")
+        if not isinstance(spec["ranges"], dict) or not spec["ranges"]:
+            raise ValueError("spec ranges must be a non-empty object")
+        self.ranges = {
+            table: _range_ids(value, f"ranges.{table}")
+            for table, value in spec["ranges"].items()
+        }
+        self.recipe_ids = _range_ids(spec["recipe_spell_range"], "recipe_spell_range")
+        spell_ids = self.ranges.get("spell_dbc")
+        if spell_ids is None:
+            raise ValueError("spec ranges must include spell_dbc")
+        if not self.recipe_ids <= spell_ids:
+            self.fail("recipe_spell_range is not contained in spell_dbc range")
+        trainer_ids = spec["trainer_ids"]
+        if (
+            not isinstance(trainer_ids, list)
+            or not trainer_ids
+            or not all(isinstance(value, int) and value > 0 for value in trainer_ids)
+        ):
+            raise ValueError("trainer_ids must be a non-empty list of positive integers")
+        self.trainer_ids = sorted(set(trainer_ids))
+        if len(self.trainer_ids) != len(trainer_ids):
+            self.fail("trainer_ids contains duplicates")
+        new_sql_rel = spec["sql"].get("new_content")
+        if not isinstance(new_sql_rel, str):
+            raise ValueError("sql.new_content path is required")
+        self.new_sql_path = new_sql_rel
+        feature_doc = self.path(spec["feature_doc"])
+        if not feature_doc.is_file():
+            self.fail(f"missing feature document: {feature_doc}")
+
+    def _check_manifest(self) -> None:
+        manifest_rel = self.spec.get("manifest")
+        if not manifest_rel:
+            return
+        path = self.path(manifest_rel)
+        if not path.is_file():
+            self.fail(f"missing SQL manifest: {path}")
+            return
+        lines = [
+            line.strip()
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        sql_paths = [self.new_sql_path]
+        existing = self.spec.get("existing_updates")
+        if existing and existing.get("sql"):
+            sql_paths.append(existing["sql"])
+        positions: list[int] = []
+        for relative in sql_paths:
+            name = Path(relative).name
+            if name not in lines:
+                self.fail(f"manifest {manifest_rel} does not list {name}")
+            else:
+                positions.append(lines.index(name))
+        if positions != sorted(positions):
+            self.fail(
+                "manifest order is wrong: new_content SQL must precede existing-updates SQL"
+            )
+
+    # ---------- new content SQL ----------
+
+    def _validate_new_sql(self) -> None:
+        path = self.path(self.new_sql_path)
+        if not path.is_file():
+            self.fail(f"missing new-content SQL file: {path}")
+            return
+        try:
+            sql = parse_sql_file(path)
+        except (SQLParseError, OSError) as exc:
+            self.fail(f"failed to parse new-content SQL: {exc}")
+            return
+        self.new_sql = sql
+        if not re.search(r"\bSTART\s+TRANSACTION\b", sql.text, re.IGNORECASE):
+            self.fail(f"{self.new_sql_path}: missing START TRANSACTION")
+        if not re.search(r"\bCOMMIT\b", sql.text, re.IGNORECASE):
+            self.fail(f"{self.new_sql_path}: missing COMMIT")
+
+        for insert in sql.inserts:
+            if insert.ignore:
+                self.fail(
+                    f"{self.new_sql_path}:{insert.line}: owned new-content INSERT {insert.table} must not use IGNORE"
+                )
+            columns = self.table_columns.setdefault(insert.table, insert.columns)
+            if columns != insert.columns:
+                self.fail(
+                    f"{self.new_sql_path}:{insert.line}: inconsistent INSERT columns for {insert.table}"
+                )
+            self.table_rows.setdefault(insert.table, []).extend(insert.rows)
+            # Owned-range idempotency: every inserted row must be removed by an
+            # earlier DELETE for the same table.
+            uncovered = []
+            for row in insert.rows:
+                covered = False
+                for delete in sql.deletes:
+                    if delete.table != insert.table or delete.line >= insert.line:
+                        continue
+                    try:
+                        if condition_matches(
+                            delete.where, row, line=delete.line, path=sql.path
+                        ):
+                            covered = True
+                            break
+                    except SQLParseError as exc:
+                        self.fail(f"invalid DELETE condition: {exc}")
+                        covered = True
+                        break
+                if not covered and len(uncovered) < 3:
+                    uncovered.append(row)
+            if uncovered:
+                self.fail(
+                    f"{self.new_sql_path}:{insert.line}: {insert.table} INSERT rows are not covered by an earlier DELETE (examples: {uncovered})"
+                )
+
+        expected_tables = set(self.spec["ranges"]) | {"trainer_spell"}
+        unexpected = set(self.table_rows) - expected_tables
+        for table in sorted(unexpected):
+            self.fail(f"unexpected table in new-content SQL: {table}")
+        for table in sorted(expected_tables):
+            if table not in self.table_rows:
+                self.fail(f"new-content SQL is missing INSERT rows for {table}")
+
+        expected_counts = self.spec.get("expected_counts", {})
+        for table, expected_count in expected_counts.items():
+            actual = len(self.table_rows.get(table, []))
+            if actual != expected_count:
+                self.fail(
+                    f"new-content SQL {table} row count {actual} != expected {expected_count}"
+                )
+
+        id_columns = {
+            "item_template": "entry",
+            "item_template_locale": "ID",
+            "item_dbc": "ID",
+            "spell_dbc": "ID",
+            "skilllineability_dbc": "ID",
+            "spellitemenchantment_dbc": "ID",
+        }
+        for table, expected_ids in self.ranges.items():
+            rows = self.table_rows.get(table, [])
+            id_column = id_columns.get(table)
+            if id_column is None:
+                self.fail(f"no ID column mapping configured for range table {table}")
+                continue
+            columns = self.table_columns.get(table, ())
+            if id_column not in columns:
+                self.fail(f"new-content SQL {table} missing ID column {id_column}")
+                continue
+            actual_ids = [row[id_column] for row in rows]
+            if len(actual_ids) != len(set(actual_ids)):
+                self.fail(f"duplicate IDs in new-content SQL {table}")
+            actual_set = set(actual_ids)
+            missing = expected_ids - actual_set
+            extra = actual_set - expected_ids
+            if missing:
+                self.fail(
+                    f"new-content SQL {table} missing {len(missing)} ID(s) from range: {sorted(missing)[:8]}"
+                )
+            if extra:
+                self.fail(
+                    f"new-content SQL {table} has ID(s) outside range: {sorted(extra)[:8]}"
+                )
+
+        self.items = {row["entry"]: row for row in self.table_rows.get("item_template", [])}
+        self.item_locales = {
+            row["ID"]: row for row in self.table_rows.get("item_template_locale", [])
+        }
+        for locale_row in self.table_rows.get("item_template_locale", []):
+            if locale_row.get("locale") != "esES":
+                self.fail(
+                    f"item_template_locale {locale_row.get('ID')}: expected locale esES, got {locale_row.get('locale')!r}"
+                )
+            if not isinstance(locale_row.get("Name"), str) or not locale_row["Name"].strip():
+                self.fail(
+                    f"item_template_locale {locale_row.get('ID')}: empty esES Name"
+                )
+        self.spells = {row["ID"]: row for row in self.table_rows.get("spell_dbc", [])}
+
+    # ---------- item and disenchant checks ----------
+
+    def _validate_new_items(self) -> None:
+        item_column_sets = {
+            table: set(self.table_columns.get(table, ()))
+            for table in ("item_template", "item_dbc")
+        }
+        required_item_fields = {
+            "entry",
+            "class",
+            "subclass",
+            "SoundOverrideSubclass",
+            "Material",
+            "displayid",
+            "InventoryType",
+            "sheath",
+            "Quality",
+            "ItemLevel",
+            "DisenchantID",
+            "RequiredDisenchantSkill",
+            "name",
+        }
+        for field in sorted(required_item_fields - item_column_sets["item_template"]):
+            self.fail(f"item_template INSERT is missing required column {field}")
+        item_dbc_rows = {
+            row["ID"]: row for row in self.table_rows.get("item_dbc", [])
+        }
+        if set(self.items) != set(item_dbc_rows):
+            self.fail("item_template IDs and SQL item_dbc IDs are not identical")
+        for item_id, item_row in sorted(self.items.items()):
+            if item_id not in self.item_locales:
+                self.fail(f"item {item_id}: missing item_template_locale esES row")
+            dbc_row = item_dbc_rows.get(item_id)
+            if dbc_row is None:
+                continue
+            mappings = [
+                ("class", "ClassID"),
+                ("subclass", "SubclassID"),
+                ("SoundOverrideSubclass", "Sound_Override_Subclassid"),
+                ("Material", "Material"),
+                ("displayid", "DisplayInfoID"),
+                ("InventoryType", "InventoryType"),
+                ("sheath", "SheatheType"),
+            ]
+            for item_col, dbc_col in mappings:
+                if (item_row.get(item_col) & 0xFFFFFFFF) != (
+                    dbc_row.get(dbc_col) & 0xFFFFFFFF
+                ):
+                    self.fail(
+                        f"item {item_id}: item_template.{item_col}={item_row.get(item_col)!r} "
+                        f"does not match item_dbc.{dbc_col}={dbc_row.get(dbc_col)!r}"
+                    )
+            if self.spec.get("check_disenchant_tiers"):
+                quality = item_row.get("Quality")
+                if not isinstance(quality, int) or quality not in (1, 2, 3):
+                    self.fail(
+                        f"item {item_id}: unsupported Quality {quality!r} for disenchant tier check"
+                    )
+                else:
+                    expected_pair = expected_disenchant(
+                        quality,
+                        int(item_row.get("ItemLevel", 0)),
+                        int(item_row.get("class", 0)),
+                        int(item_row.get("subclass", 0)),
+                    )
+                    actual_pair = (
+                        item_row.get("DisenchantID"),
+                        item_row.get("RequiredDisenchantSkill"),
+                    )
+                    if actual_pair != expected_pair:
+                        self.fail(
+                            f"item {item_id}: DisenchantID/RequiredDisenchantSkill {actual_pair} != expected {expected_pair} for quality={quality} ilvl={item_row.get('ItemLevel')}"
+                        )
+
+    # ---------- recipes, materials and trainers ----------
+
+    def _validate_recipes_and_trainers(self) -> None:
+        recipe_items: list[int] = []
+        for recipe_id in sorted(self.recipe_ids):
+            row = self.spells.get(recipe_id)
+            if row is None:
+                self.fail(f"recipe spell {recipe_id}: missing spell_dbc row")
+                continue
+            expected_effect = int(self.spec.get("recipe_effect", 24))
+            if row.get("Effect_1") != expected_effect:
+                self.fail(
+                    f"recipe spell {recipe_id}: Effect_1={row.get('Effect_1')!r}, expected recipe effect {expected_effect}"
+                )
+            item_id = row.get("EffectItemType_1")
+            if item_id not in self.items:
+                self.fail(
+                    f"recipe spell {recipe_id}: EffectItemType_1={item_id!r} is not a new item"
+                )
+            else:
+                recipe_items.append(item_id)
+                item = self.items[item_id]
+                if self.spec.get("item_name_matches_recipe", True):
+                    if item.get("name") != row.get("Name_Lang_enUS"):
+                        self.fail(
+                            f"recipe spell {recipe_id}: enUS name {row.get('Name_Lang_enUS')!r} != item name {item.get('name')!r}"
+                        )
+                if self.spec.get("item_locale_matches_recipe_name", True):
+                    locale_row = self.item_locales.get(item_id)
+                    if locale_row is not None and locale_row.get("Name") != row.get(
+                        "Name_Lang_esES"
+                    ):
+                        self.fail(
+                            f"recipe spell {recipe_id}: esES name {row.get('Name_Lang_esES')!r} != item locale name {locale_row.get('Name')!r}"
+                        )
+            self._validate_recipe_reagents(recipe_id, row)
+
+        if self.spec.get("recipe_item_one_to_one", True):
+            if len(recipe_items) != len(set(recipe_items)):
+                self.fail("multiple recipe spells create the same item")
+            if set(recipe_items) != set(self.items):
+                missing = sorted(set(self.items) - set(recipe_items))
+                self.fail(
+                    f"new items not produced by any recipe: {missing[:8]}"
+                )
+
+        # Trainer rows must be the exact recipe x trainer cartesian product.
+        trainer_rows = self.table_rows.get("trainer_spell", [])
+        expected_keys = {
+            (trainer_id, recipe_id)
+            for trainer_id in self.trainer_ids
+            for recipe_id in self.recipe_ids
+        }
+        keys = [(row.get("TrainerId"), row.get("SpellId")) for row in trainer_rows]
+        if len(keys) != len(set(keys)):
+            self.fail("duplicate (TrainerId, SpellId) rows in trainer_spell")
+        actual_keys = set(keys)
+        missing = expected_keys - actual_keys
+        extra = actual_keys - expected_keys
+        if missing:
+            self.fail(
+                f"trainer_spell missing {len(missing)} expected row(s): {sorted(missing)[:6]}"
+            )
+        if extra:
+            self.fail(
+                f"trainer_spell has {len(extra)} unexpected row(s): {sorted(extra)[:6]}"
+            )
+        slug_by_spell = {
+            row.get("Spell"): row.get("MinSkillLineRank")
+            for row in self.table_rows.get("skilllineability_dbc", [])
+        }
+        for trainer_id, recipe_id in keys:
+            row = next(
+                (
+                    candidate
+                    for candidate in trainer_rows
+                    if candidate.get("TrainerId") == trainer_id
+                    and candidate.get("SpellId") == recipe_id
+                ),
+                None,
+            )
+            if row is None:
+                continue
+            if row.get("ReqSkillLine") != self.spec["skill_line_id"]:
+                self.fail(
+                    f"trainer_spell ({trainer_id}, {recipe_id}): ReqSkillLine={row.get('ReqSkillLine')!r}, expected {self.spec['skill_line_id']}"
+                )
+            if not isinstance(row.get("MoneyCost"), int) or row["MoneyCost"] <= 0:
+                self.fail(
+                    f"trainer_spell ({trainer_id}, {recipe_id}): MoneyCost must be positive, got {row.get('MoneyCost')!r}"
+                )
+            required_rank = slug_by_spell.get(recipe_id)
+            if required_rank is not None and row.get("ReqSkillRank") != required_rank:
+                self.fail(
+                    f"trainer_spell ({trainer_id}, {recipe_id}): ReqSkillRank={row.get('ReqSkillRank')!r} != SLA MinSkillLineRank={required_rank!r}"
+                )
+
+    def _validate_recipe_reagents(
+        self, recipe_id: int, row: Mapping[str, Any]
+    ) -> None:
+        reagents: list[tuple[int, int]] = []
+        seen_zero = False
+        for index in range(1, 9):
+            reagent = row.get(f"Reagent_{index}")
+            count = row.get(f"ReagentCount_{index}")
+            if not isinstance(reagent, int) or not isinstance(count, int):
+                self.fail(
+                    f"recipe spell {recipe_id}: Reagent_{index}/ReagentCount_{index} must be integers"
+                )
+                continue
+            if reagent == 0:
+                if count != 0:
+                    self.fail(
+                        f"recipe spell {recipe_id}: Reagent_{index}=0 but ReagentCount_{index}={count}"
+                    )
+                seen_zero = True
+                continue
+            if seen_zero:
+                self.fail(
+                    f"recipe spell {recipe_id}: Reagent_{index}={reagent} follows an empty slot"
+                )
+            if reagent <= 0:
+                self.fail(
+                    f"recipe spell {recipe_id}: invalid Reagent_{index}={reagent}"
+                )
+            if count <= 0:
+                self.fail(
+                    f"recipe spell {recipe_id}: Reagent_{index}={reagent} has non-positive count {count}"
+                )
+            reagents.append((reagent, count))
+        if not reagents:
+            self.fail(f"recipe spell {recipe_id}: no reagents configured")
+        reagent_ids = [reagent for reagent, _ in reagents]
+        if len(reagent_ids) != len(set(reagent_ids)):
+            self.fail(f"recipe spell {recipe_id}: duplicate reagent IDs {reagent_ids}")
+
+    # ---------- skilllineability ----------
+
+    def _validate_skilllineability(self) -> None:
+        rows = self.table_rows.get("skilllineability_dbc", [])
+        if not rows:
+            return
+        seen_spells: set[int] = set()
+        for row in rows:
+            sla_id = row.get("ID")
+            spell_id = row.get("Spell")
+            if row.get("SkillLine") != self.spec["skill_line_id"]:
+                self.fail(
+                    f"skilllineability_dbc {sla_id}: SkillLine={row.get('SkillLine')!r}, expected {self.spec['skill_line_id']}"
+                )
+            if spell_id not in self.recipe_ids:
+                self.fail(
+                    f"skilllineability_dbc {sla_id}: Spell={spell_id!r} is not a recipe spell"
+                )
+            if spell_id in seen_spells:
+                self.fail(
+                    f"skilllineability_dbc {sla_id}: duplicate SLA for recipe spell {spell_id}"
+                )
+            seen_spells.add(spell_id)
+            for field in ("MinSkillLineRank", "TrivialSkillLineRankLow", "TrivialSkillLineRankHigh"):
+                if not isinstance(row.get(field), int):
+                    self.fail(f"skilllineability_dbc {sla_id}: {field} must be an integer")
+            if (
+                isinstance(row.get("MinSkillLineRank"), int)
+                and row["MinSkillLineRank"] <= 0
+            ):
+                self.fail(
+                    f"skilllineability_dbc {sla_id}: MinSkillLineRank must be positive"
+                )
+            low = row.get("TrivialSkillLineRankLow")
+            high = row.get("TrivialSkillLineRankHigh")
+            if isinstance(low, int) and isinstance(high, int) and high <= low:
+                self.fail(
+                    f"skilllineability_dbc {sla_id}: TrivialSkillLineRankHigh={high} must exceed Low={low}"
+                )
+            self.slas_by_spell[spell_id] = row
+        missing = self.recipe_ids - seen_spells
+        if missing:
+            self.fail(
+                f"skilllineability_dbc missing SLA rows for recipe spell(s): {sorted(missing)[:8]}"
+            )
+
+    # ---------- enchantments / item-use spell references ----------
+
+    def _validate_enchantments(self) -> None:
+        enchant_ids = self.ranges.get("spellitemenchantment_dbc")
+        use_spells: dict[int, list[int]] = {}
+        effect54_ids: set[int] = set()
+        for spell_id, row in sorted(self.spells.items()):
+            if row.get("Effect_1") == 54:
+                effect54_ids.add(spell_id)
+                enchant_id = row.get("EffectMiscValue_1")
+                if enchant_ids is None:
+                    self.fail(
+                        f"spell {spell_id}: temporary enchant effect present but no spellitemenchantment_dbc range configured"
+                    )
+                elif enchant_id not in enchant_ids:
+                    self.fail(
+                        f"spell {spell_id}: EffectMiscValue_1={enchant_id!r} is not in spellitemenchantment range"
+                    )
+                else:
+                    use_spells.setdefault(enchant_id, []).append(spell_id)
+        if enchant_ids is None:
+            return
+        missing = enchant_ids - set(use_spells)
+        if missing:
+            self.fail(
+                f"unreferenced new spellitemenchantment ID(s): {sorted(missing)[:8]}"
+            )
+        # Item use spell references must exist for new items.
+        referenced_use_spells: set[int] = set()
+        for item_id, item in sorted(self.items.items()):
+            use_spell_id = item.get("spellid_1")
+            if use_spell_id in effect54_ids:
+                referenced_use_spells.add(use_spell_id)
+        missing_use = effect54_ids - referenced_use_spells
+        if missing_use:
+            self.fail(
+                f"temporary-enchant spell(s) not referenced by any new item: {sorted(missing_use)[:8]}"
+            )
+        for item_id, item in sorted(self.items.items()):
+            for slot in range(1, 6):
+                field = f"spellid_{slot}"
+                spell_id = item.get(field)
+                if isinstance(spell_id, int) and spell_id != 0:
+                    if spell_id in self.spells:
+                        # New spell references are covered above for effect 54.
+                        if self.spells[spell_id].get("Effect_1") == 54:
+                            if self.spells[spell_id].get("EffectMiscValue_1") not in enchant_ids:
+                                self.fail(
+                                    f"item {item_id}: {field}={spell_id} references an invalid enchantment"
+                                )
+                    # Base-game spells are allowed and not cross-checked here.
+
+    # ---------- DBC overlay and locale checks ----------
+
+    def _table_columns(self, table: str) -> tuple[str, ...] | None:
+        columns = self.table_columns.get(table)
+        if columns is None:
+            self.fail(f"no INSERT column list available for overlay table {table}")
+            return None
+        return columns
+
+    def _validate_dbc_overlays(self) -> None:
+        for table in ("item_dbc", "spell_dbc", "skilllineability_dbc", "spellitemenchantment_dbc"):
+            if table not in self.ranges:
+                continue
+            dbc_name = TABLE_DBC[table]
+            dbc = self.load_dbc(dbc_name)
+            if dbc is None:
+                continue
+            columns = self._table_columns(table)
+            if columns is None:
+                continue
+            self._check_overlay_columns(table, dbc, columns)
+            dbc_map = self._dbc_map_cache.get(dbc_name, {})
+            expected_ids = self.ranges[table]
+            missing = expected_ids - set(dbc_map)
+            if missing:
+                self.fail(
+                    f"{dbc_name}: missing {len(missing)} expected ID(s): {sorted(missing)[:8]}"
+                )
+            rows = self.table_rows.get(table, [])
+            for row in rows:
+                record_id = row.get(ID_COLUMN[table])
+                if record_id not in expected_ids:
+                    continue
+                raw = dbc_map.get(record_id)
+                if raw is None:
+                    continue
+                self._compare_overlay_row(
+                    table,
+                    dbc,
+                    columns,
+                    row,
+                    record_id,
+                    is_new=table in TABLE_LOCALE_GROUPS,
+                )
+            if table in ("spell_dbc", "spellitemenchantment_dbc"):
+                ids = {row.get("ID") for row in rows}
+                self.summary[f"{table}_overlay_rows_checked"] = len(ids)
+
+    def _check_overlay_columns(
+        self, table: str, dbc: DBCFile, columns: tuple[str, ...]
+    ) -> None:
+        if len(columns) != dbc.header.field_count:
+            self.fail(
+                f"{table}: SQL column count {len(columns)} != {dbc.path.name} field count {dbc.header.field_count}"
+            )
+            return
+        groups = TABLE_LOCALE_GROUPS.get(table, {})
+        for group, start in groups.items():
+            if columns[start] != f"{group}_Lang_enUS":
+                self.fail(
+                    f"{table}: column {start} is {columns[start]!r}, expected {group}_Lang_enUS"
+                )
+            label_index = start + SQL_LOCALE_LABEL_SLOTS["esES"]
+            if columns[label_index] != f"{group}_Lang_esES":
+                self.fail(
+                    f"{table}: column {label_index} is {columns[label_index]!r}, expected {group}_Lang_esES"
+                )
+
+    def _compare_overlay_row(
+        self,
+        table: str,
+        dbc: DBCFile,
+        columns: tuple[str, ...],
+        row: Mapping[str, Any],
+        record_id: int,
+        *,
+        is_new: bool,
+    ) -> None:
+        raw = self._dbc_map_cache.get(dbc.path.name, {}).get(record_id)
+        if raw is None:
+            return
+        fields = unpack_record(raw)
+        if len(columns) != len(fields):
+            return
+        groups = TABLE_LOCALE_GROUPS.get(table, {})
+        locale_index: dict[int, tuple[str, int, int]] = {}
+        for group, start in groups.items():
+            for offset in range(16):
+                locale_index[start + offset] = (group, start, offset)
+        for index in range(len(fields)):
+            column = columns[index]
+            sql_value = row.get(column)
+            if index in locale_index:
+                _group, start, offset = locale_index[index]
+                dbc_text = read_dbc_string(dbc.string_block, int(fields[index]))
+                actual_es = read_dbc_string(
+                    dbc.string_block,
+                    int(fields[start + DBC_LOCALE_SLOTS["esES"]]),
+                )
+                if offset == SQL_LOCALE_LABEL_SLOTS["esES"]:
+                    expected_text = actual_es
+                else:
+                    expected_text = dbc_text
+                text_value = "" if sql_value is None else str(sql_value)
+                if text_value != expected_text:
+                    self.fail(
+                        f"{table} ID {record_id}: column {column} (field {index}) is {text_value!r}, expected {expected_text!r}"
+                    )
+            else:
+                if not _numeric_matches(sql_value, int(fields[index])):
+                    self.fail(
+                        f"{table} ID {record_id}: column {column} (field {index}) is {sql_value!r}, expected DBC value {int(fields[index])}"
+                    )
+        if is_new:
+            self._check_new_locale_layout(table, dbc, columns, row, record_id, fields)
+
+    def _check_new_locale_layout(
+        self,
+        table: str,
+        dbc: DBCFile,
+        columns: tuple[str, ...],
+        row: Mapping[str, Any],
+        record_id: int,
+        fields: tuple[int, ...],
+    ) -> None:
+        groups = TABLE_LOCALE_GROUPS.get(table, {})
+        for group, start in groups.items():
+            decoded = [
+                read_dbc_string(dbc.string_block, int(fields[start + slot]))
+                for slot in range(16)
+            ]
+            unexpected = [
+                slot for slot in range(16) if slot not in (0, 6) and decoded[slot]
+            ]
+            if unexpected:
+                self.fail(
+                    f"{table} ID {record_id}: new DBC row {group} has text in unexpected locale slot(s) {unexpected} (3.3.5a enUS=0, esES=6)"
+                )
+            sql_slots = []
+            for slot in range(16):
+                value = row.get(columns[start + slot])
+                sql_slots.append("" if value is None else str(value))
+            for slot in range(16):
+                if slot not in (0, 6, 9) and sql_slots[slot]:
+                    self.fail(
+                        f"{table} ID {record_id}: new SQL row {group} has stray text in locale slot offset {slot} ({columns[start + slot]})"
+                    )
+            en_text = decoded[0]
+            es_text = decoded[6]
+            if sql_slots[0] != en_text or sql_slots[6] != es_text:
+                self.fail(
+                    f"{table} ID {record_id}: new SQL row {group} must contain the DBC enUS text at offset 0 and esES text at offset 6"
+                )
+            if sql_slots[9] != es_text:
+                self.fail(
+                    f"{table} ID {record_id}: new SQL row {group} labeled {group}_Lang_esES (offset 9) must mirror the DBC esES text"
+                )
+            if group == "Name":
+                if not en_text.strip() or not es_text.strip():
+                    self.fail(
+                        f"{table} ID {record_id}: new row {group} requires both enUS and esES text"
+                    )
+            elif bool(en_text) != bool(es_text):
+                self.fail(
+                    f"{table} ID {record_id}: new row {group} must have both enUS and esES text or both empty"
+                )
+
+    # ---------- existing row updates ----------
+
+    def _validate_existing_updates(self) -> None:
+        existing = self.spec.get("existing_updates")
+        if not existing:
+            return
+        relative = existing.get("sql")
+        if not relative:
+            return
+        path = self.path(relative)
+        if not path.is_file():
+            self.fail(f"missing existing-updates SQL file: {path}")
+            return
+        try:
+            sql = parse_sql_file(path)
+        except (SQLParseError, OSError) as exc:
+            self.fail(f"failed to parse existing-updates SQL: {exc}")
+            return
+        if not re.search(r"\bSTART\s+TRANSACTION\b", sql.text, re.IGNORECASE):
+            self.fail(f"{relative}: missing START TRANSACTION")
+        if not re.search(r"\bCOMMIT\b", sql.text, re.IGNORECASE):
+            self.fail(f"{relative}: missing COMMIT")
+        if sql.deletes:
+            self.fail(
+                f"{relative}: existing-updates SQL must not DELETE base rows; restore/inverse SQL belongs in deployment docs"
+            )
+
+        inserted_ids_by_table: dict[str, set[int]] = {}
+        for insert in sql.inserts:
+            if not insert.ignore:
+                self.fail(
+                    f"{relative}:{insert.line}: existing-updates INSERT into {insert.table} must use INSERT IGNORE"
+                )
+            if insert.table not in TABLE_DBC:
+                self.fail(
+                    f"{relative}:{insert.line}: unsupported existing-updates INSERT table {insert.table}"
+                )
+                continue
+            dbc_name = TABLE_DBC[insert.table]
+            dbc = self.load_dbc(dbc_name)
+            if dbc is None:
+                continue
+            columns = self._table_columns(insert.table)
+            if columns is None:
+                continue
+            if columns != insert.columns:
+                self.fail(
+                    f"{relative}:{insert.line}: existing-updates INSERT {insert.table} column list differs from new-content schema"
+                )
+                continue
+            self._check_overlay_columns(insert.table, dbc, columns)
+            expected_ids = self.ranges.get(insert.table, set())
+            dbc_map = self._dbc_map_cache.get(dbc_name, {})
+            for row in insert.rows:
+                record_id = row.get("ID")
+                if record_id in expected_ids:
+                    self.fail(
+                        f"{relative}: existing-updates INSERT {insert.table} ID {record_id} is inside the owned new range"
+                    )
+                if record_id not in dbc_map:
+                    self.fail(
+                        f"{relative}: existing-updates INSERT {insert.table} ID {record_id} is not present in {dbc_name}"
+                    )
+                    continue
+                inserted_ids_by_table.setdefault(insert.table, set()).add(record_id)
+                self._compare_overlay_row(
+                    insert.table,
+                    dbc,
+                    columns,
+                    row,
+                    record_id,
+                    is_new=False,
+                )
+
+        update_counter = Counter(update.table for update in sql.updates)
+        configured_tables = {
+            key: value
+            for key, value in existing.items()
+            if key != "sql" and isinstance(value, dict)
+        }
+        for table, config in configured_tables.items():
+            expected_count = config.get("count")
+            actual_count = update_counter.get(table, 0)
+            if expected_count is not None and actual_count != expected_count:
+                self.fail(
+                    f"{relative}: {table} UPDATE count {actual_count} != expected {expected_count}"
+                )
+            allowed = set(config.get("allowed_columns", ()))
+            if not allowed:
+                self.fail(
+                    f"{relative}: existing_updates.{table} must declare allowed_columns"
+                )
+            targets: list[int] = []
+            id_column = "entry" if table == "item_template" else "ID"
+            for update in (candidate for candidate in sql.updates if candidate.table == table):
+                target = _single_equality_target(update.where, id_column)
+                if target is None:
+                    self.fail(
+                        f"{relative}:{update.line}: {table} UPDATE must target a single {id_column} = <id>"
+                    )
+                    continue
+                targets.append(target)
+                if target in self.ranges.get(table, set()):
+                    self.fail(
+                        f"{relative}:{update.line}: {table} UPDATE modifies owned new ID {target}"
+                    )
+                bad_columns = sorted(set(update.assignments) - allowed)
+                if bad_columns:
+                    self.fail(
+                        f"{relative}:{update.line}: {table} UPDATE ID {target} modifies disallowed column(s) {bad_columns}"
+                    )
+                if not update.assignments:
+                    self.fail(f"{relative}:{update.line}: {table} UPDATE has no assignments")
+                if table == "spell_dbc":
+                    self._validate_existing_spell_update(update, target)
+            if len(targets) != len(set(targets)):
+                self.fail(f"{relative}: duplicate {table} UPDATE targets")
+            if table == "spell_dbc" and targets:
+                missing_insert = sorted(set(targets) - inserted_ids_by_table.get("spell_dbc", set()))
+                if missing_insert:
+                    self.fail(
+                        f"{relative}: spell_dbc UPDATE targets without an INSERT IGNORE overlay row: {missing_insert[:8]}"
+                    )
+        unexpected_updates = set(update_counter) - set(configured_tables)
+        if unexpected_updates:
+            self.fail(
+                f"{relative}: unexpected UPDATE table(s): {sorted(unexpected_updates)}"
+            )
+        self.summary["existing_item_updates"] = update_counter.get("item_template", 0)
+        self.summary["existing_spell_updates"] = update_counter.get("spell_dbc", 0)
+
+    def _validate_existing_spell_update(
+        self,
+        update: Any,
+        target: int,
+    ) -> None:
+        dbc_name = "Spell.dbc"
+        dbc = self.load_dbc(dbc_name)
+        if dbc is None:
+            return
+        columns = self._table_columns("spell_dbc")
+        if columns is None:
+            return
+        column_indices = {name: index for index, name in enumerate(columns)}
+        raw = self._dbc_map_cache.get(dbc_name, {}).get(target)
+        if raw is None:
+            self.fail(
+                f"existing spell_dbc UPDATE target {target} is not present in {dbc_name}"
+            )
+            return
+        fields = unpack_record(raw)
+        for column, value in sorted(update.assignments.items()):
+            if column not in column_indices:
+                self.fail(f"spell_dbc UPDATE target {target}: unknown column {column!r}")
+                continue
+            field_index = column_indices[column]
+            if not _numeric_matches(value, int(fields[field_index])):
+                self.fail(
+                    f"spell_dbc UPDATE target {target}: {column}={value!r} does not match tracked DBC value {int(fields[field_index])}"
+                )
+
+    # ---------- rollback docs ----------
+
+    def _validate_rollback_documentation(self) -> None:
+        existing = self.spec.get("existing_updates")
+        if not existing:
+            return
+        doc_path = self.path(self.spec["feature_doc"])
+        if not doc_path.is_file():
+            return
+        text = doc_path.read_text(encoding="utf-8")
+        lower = text.lower()
+        if not re.search(r"\b(rollback|roll\s*back|revert|restaur)", lower):
+            self.fail(
+                f"{self.spec['feature_doc']}: missing rollback/removal documentation for modified existing rows"
+            )
+        if not re.search(r"\b(restore|revert|backup|inverse sql|restaur)", lower):
+            self.fail(
+                f"{self.spec['feature_doc']}: rollback documentation must state how to restore existing rows"
+            )
+        for table, config in existing.items():
+            if not isinstance(config, dict):
+                continue
+            if table.lower() not in lower:
+                self.fail(
+                    f"{self.spec['feature_doc']}: rollback documentation does not mention modified table {table}"
+                )
+            count = config.get("count")
+            if isinstance(count, int) and str(count) not in text:
+                self.fail(
+                    f"{self.spec['feature_doc']}: rollback documentation does not mention affected count {count} for {table}"
+                )
+
+    # ---------- client patches ----------
+
+    def _validate_client_patches(self) -> None:
+        patches = self.spec.get("client_patches") or {}
+        root_paths = patches.get("root") or []
+        locale_paths = patches.get("locale") or []
+        required_root_members = [
+            f"DBFilesClient\\{TABLE_DBC[table]}"
+            for table in ROOT_PATCH_DBC_TABLES
+            if table in self.ranges
+        ]
+        required_locale_members = ["DBFilesClient\\Spell.dbc"]
+
+        def check_archive(
+            relative: str, required_members: list[str], tracked_tables: dict[str, str]
+        ) -> MPQArchive | None:
+            path = self.path(relative)
+            if not path.is_file():
+                self.fail(f"missing client patch: {path}")
+                return None
+            try:
+                archive = MPQArchive(path)
+            except (MPQError, OSError) as exc:
+                self.fail(f"cannot read client patch {relative}: {exc}")
+                return None
+            for error in archive.validate():
+                self.fail(f"{relative}: {error}")
+            for member in required_members:
+                if archive.lookup(member) is None:
+                    self.fail(f"{relative}: missing required member {member}")
+                    continue
+                dbc_name = tracked_tables.get(member)
+                if dbc_name is not None:
+                    tracked_path = self.path(self.spec.get("dbc_dir", "dbc")) / dbc_name
+                    if tracked_path.is_file():
+                        if archive.read_file(member) != tracked_path.read_bytes():
+                            self.fail(
+                                f"{relative}: member {member} does not match tracked {tracked_path}"
+                            )
+            return archive
+
+        root_tracked = {
+            f"DBFilesClient\\{TABLE_DBC[table]}": TABLE_DBC[table]
+            for table in ROOT_PATCH_DBC_TABLES
+            if table in self.ranges
+        }
+        locale_tracked = {"DBFilesClient\\Spell.dbc": "Spell.dbc"}
+        for relative in root_paths:
+            check_archive(relative, required_root_members, root_tracked)
+        locale_archives: list[tuple[str, bytes]] = []
+        for relative in locale_paths:
+            check_archive(relative, required_locale_members, locale_tracked)
+            path = self.path(relative)
+            if path.is_file():
+                locale_archives.append((relative, path.read_bytes()))
+        if len(locale_archives) >= 2 and patches.get(
+            "locale_patches_byte_identical", True
+        ):
+            first_name, first_bytes = locale_archives[0]
+            for relative, data in locale_archives[1:]:
+                if data != first_bytes:
+                    self.fail(
+                        f"locale patches differ: {first_name} and {relative} must be byte-identical"
+                    )
+
+    def _fill_summary(self) -> None:
+        self.summary.update(
+            {
+                "new_items": len(self.items),
+                "new_item_locales": len(self.item_locales),
+                "new_spells": len(self.spells),
+                "recipe_spells": len(self.recipe_ids),
+                "skilllineability_rows": len(
+                    self.table_rows.get("skilllineability_dbc", [])
+                ),
+                "enchantment_rows": len(
+                    self.table_rows.get("spellitemenchantment_dbc", [])
+                ),
+                "trainer_rows": len(self.table_rows.get("trainer_spell", [])),
+            }
+        )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--spec",
+        required=True,
+        help="path to profession feature JSON spec",
+    )
+    parser.add_argument(
+        "--repo-root",
+        default=str(REPO_ROOT_DEFAULT),
+        help="repository root (defaults to this checkout)",
+    )
+    parser.add_argument("--json", action="store_true", help="emit JSON")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    repo_root = Path(args.repo_root).resolve()
+    spec_path = Path(args.spec)
+    if not spec_path.is_absolute():
+        candidate = repo_root / spec_path
+        spec_path = candidate if candidate.exists() else spec_path.resolve()
+    try:
+        validator = ProfessionValidator(repo_root, spec_path)
+        validator.run()
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        if args.json:
+            print(
+                json.dumps(
+                    {"valid": False, "spec": str(spec_path), "error": str(exc)},
+                    indent=2,
+                    ensure_ascii=False,
+                )
+            )
+        else:
+            print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    payload = {
+        "spec": str(spec_path),
+        "feature": validator.spec.get("feature"),
+        "valid": not validator.failures,
+        "summary": validator.summary,
+        "failure_count": len(validator.failures),
+        "failures": validator.failures,
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+    else:
+        if payload["valid"]:
+            print(f"OK {payload['feature']}: {validator.summary}")
+        else:
+            print(
+                f"FAILED {payload['feature']}: {len(validator.failures)} issue(s)"
+            )
+            for failure in validator.failures:
+                print(f"  - {failure}")
+    return 0 if payload["valid"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

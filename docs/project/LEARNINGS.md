@@ -139,6 +139,90 @@ the core's normal `_TryStackingOrRefreshingExistingAura` path add a second
 stack and refresh the aura duration when the same caster reapplies it at the
 cap; no custom stack counter is needed in the module script.
 
+## DBC, SQL overlays and client patches
+
+### DBC locale slots do not match SQL `*_Lang_*` column order
+
+Symptom: a new trainer recipe appears in the Blacksmithing trainer list, but
+its name and description are blank in a Spanish (`esES`) client.
+
+Cause: 3.3.5a DBC localized blocks have 16 slots ordered `enUS` at offset 0,
+... `esES` at offset 6, ..., while AzerothCore's `*_dbc` SQL schema labels the
+same 16 columns in a different order (`*_Lang_esES` is offset 9). Writing
+Spanish only to the schema-labelled `*_Lang_esES` column leaves the real client
+slot empty; writing only to offset 6 is not enough for server SQL overlays.
+
+Verified field indices:
+
+- `Spell.dbc`: `Name` starts 136, `NameSubtext` 153, `Description` 170,
+  `AuraDescription` 187; enUS = start, real client esES = start + 6, SQL
+  labelled `*_Lang_esES` = start + 9 (142 vs 145, 176 vs 179, 193 vs 196).
+- `SpellItemEnchantment.dbc`: `Name` starts 14; enUS = 14, client esES = 20,
+  SQL labelled esES = 23.
+
+Check: use `scripts/lib/dbc_locales.py`, run
+`scripts/agent/validate_profession_feature.py`, and compare against working
+existing rows (`Spell.dbc` 90051/90060/90061). In tracked DBC files write only
+the actual client slots (`+0` and `+6`); in SQL overlays duplicate Spanish into
+both the positional client slot (`+6`) and the column labelled esES (`+9`).
+Full contract: [`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md).
+
+### An MPQ hash lookup starts at `TABLE_OFFSET`, not `HASH_A`
+
+Symptom: an edited `patch-Z.mpq` can be read by `mpyq`, yet the client loses
+previous custom content or cannot find members.
+
+Cause: the initial hash-table slot is
+`hashString(name, MPQ_HASH_TABLE_OFFSET) % table_size` followed by linear
+probing. `HASH_A` and `HASH_B` are stored and compared in the entry; they are
+not the probe start.
+
+Check: validate with `scripts/mpq_tool.py validate` (uses
+`scripts/lib/mpq.py` with client-semantics lookup) for every member including
+`(listfile)`, compare members byte-for-byte with the tracked DBC, verify
+unchanged raw blocks and hash slots, and require locale patches
+(`patch-enUS-Z.mpq`/`patch-esES-Z.mpq`) to be byte-identical via
+`mpq_tool.py compare --byte-identical --fail-on-diff`.
+
+### Profession/recipe SQL and DBC must stay aligned on every layer
+
+Symptom: content exists in SQL or DBC but an item, recipe or trainer row is
+unusable or blank.
+
+Cause: the data spans coordinated layers: `item_template` +
+`item_template_locale` (`esES`) ↔ `Item.dbc`/`item_dbc`; recipe `spell_dbc`
+(`Effect_1=24`, `EffectItemType_1=item`) ↔ `Spell.dbc`; one
+`skilllineability_dbc` row per recipe ↔ `SkillLineAbility.dbc`;
+`trainer_spell` rows for the exact trainer IDs; and for temporary enhancements
+a use spell with `Effect_1=54` ↔ `SpellItemEnchantment.dbc`/overlay. New items
+also need `DisenchantID`/`RequiredDisenchantSkill` derived from quality, item
+level and weapon/shield vs armor rather than blindly cloned from the model item.
+
+Check: run `python3 scripts/agent/validate_profession_feature.py --spec
+scripts/agent/profession_specs/<feature>.json`; it verifies counts, ranges,
+localized slots, overlay equality, reagent coherence, trainer rows,
+disenchant tiers and client patch membership. Spec and contract example:
+[`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md).
+
+### Adjusting existing content needs explicit rollback, not just new IDs
+
+Symptom: removing or deleting a feature's new ID range leaves existing items
+or recipes still rebalanced/modified.
+
+Cause: `UPDATE`s to base `item_template` rows or existing recipe `spell_dbc`
+rows are not reverted by deleting newly added rows. The feature contract must
+document restoring affected base rows from backup or inverse SQL (and the
+validator checks the existing-update allowlist, counts and rollback doc).
+
+### Native temporary enhancements have fixed limits
+
+`SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY` (`54`) uses AzerothCore's hardcoded
+3600-second default; a different duration requires a core/module change.
+Native exclusivity is per item piece (the temporary enchant slot), not per
+character; weapon temporary enhancements compete with poisons, sharpening
+stones, oils and imbues. Document non-default rules as explicit deviations in
+the feature contract.
+
 ## AzerothCore internals worth knowing
 
 ### Combo points are target-bound in upstream AzerothCore
