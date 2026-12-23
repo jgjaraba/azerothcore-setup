@@ -114,6 +114,12 @@ DOMAINS: dict[str, Domain] = {
         ("SkillLineAbility.dbc",),
         ("skilllineability_dbc", "ID"),
     ),
+    "spellitemenchantment_dbc": Domain(
+        "spellitemenchantment_dbc",
+        "spellitemenchantment_dbc / SpellItemEnchantment.dbc",
+        ("SpellItemEnchantment.dbc",),
+        ("spellitemenchantment_dbc", "ID"),
+    ),
 }
 
 ALIASES = {
@@ -135,6 +141,9 @@ ALIASES = {
     "gossip_menu": "gossip",
     "extended_cost": "item_extended_cost",
     "item_extended_cost": "item_extended_cost",
+    "item_enchantment": "spellitemenchantment_dbc",
+    "spell_item_enchantment_dbc": "spellitemenchantment_dbc",
+    "spellitemenchantment": "spellitemenchantment_dbc",
 }
 
 
@@ -277,6 +286,8 @@ def domains_for_cell(domain_cell: str) -> set[str]:
             result.add("glyphproperties_dbc")
         elif token == "skilllineability_dbc":
             result.add("skilllineability_dbc")
+        elif token in {"spellitemenchantment_dbc", "spellitemenchantment.dbc", "spell_item_enchantment_dbc"}:
+            result.add("spellitemenchantment_dbc")
         elif token in {"talent_dbc", "talent.dbc"}:
             result.add("talent_dbc")
         elif token.startswith("item_extended_cost") or token == "itemextendedcost.dbc":

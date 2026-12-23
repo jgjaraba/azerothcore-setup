@@ -48,6 +48,8 @@ The current manifest order is:
 22. `cata_race_class_combos.sql`
 23. `glyph_of_magical_rend.sql`
 24. `paladin_retribution_crusader_strike.sql`
+25. `classic_blacksmithing_recipes.sql`
+26. `classic_blacksmithing_rebalance.sql`
 
 The raid group is ordered by its verified object dependencies: curio item
 definitions, vendor templates/spawns, vendor inventory, then curio loot.
@@ -119,6 +121,11 @@ repository when it matters.
   `35395` to script `spell_pal_crusader_strike_improved` from
   `modules/mod-paladin-rework/`; the SQL installs talent/spell/script/trainer
   data but the debuff behavior requires that module built into the server.
+- **Classic Blacksmithing 1–300:** `classic_blacksmithing_recipes.sql` owns
+  new item/recipe/trainer/enhancement data, and
+  `classic_blacksmithing_rebalance.sql` owns 76 existing item updates and 98
+  existing recipe reagent updates. They have no ordering dependency on earlier
+  custom SQL files and require no module or core patch.
 
 ## Per-file manifest
 
@@ -528,6 +535,60 @@ repository when it matters.
   pre/post checks from the migration header; rebuild/restart and test trainer
   learn at level 6, talent replacement, stack/refresh behavior and absence
   effect without talent.
+
+### `classic_blacksmithing_recipes.sql`
+
+- **Verified purpose/tables:** creates 112 new items `92200`–`92311` in
+  `item_template`, esES names in `item_template_locale`, 112 `item_dbc`
+  overlay rows, 125 new `spell_dbc` rows `90200`–`90324` (112 Blacksmithing
+  recipes `90200`–`90311`, 10 temporary-enhancement use spells `90312`–`90321`,
+  2 shield block proc auras `90322`–`90323`, and 1 movement-speed equip aura
+  `90324`), 112 `skilllineability_dbc` rows `30200`–`30311` (skill line `164`),
+  10 `spellitemenchantment_dbc` rows `3900`–`3909`, and 336 `trainer_spell`
+  rows for standard Blacksmithing trainers `58`, `59` and `60`.
+- **Dependencies/assumptions:** runtime dependencies are the base world tables
+  (`item_template`, `item_template_locale`, `item_dbc`, `spell_dbc`,
+  `skilllineability_dbc`, `spellitemenchantment_dbc`, `trainer_spell`), the
+  referenced base material item IDs and trainer IDs `58`/`59`/`60`. The rows
+  were designed by cloning/consulting canonical base rows (`2662`, `2828`,
+  `9784`, `13889` and item models) and canonical trainer costs, but this SQL
+  hardcodes full rows and literal costs and does not query those base rows at
+  runtime. `Spell.dbc`/`Item.dbc`/`SkillLineAbility.dbc`/
+  `SpellItemEnchantment.dbc` contract rows are kept aligned in tracked DBC and
+  client patches. Temporary enhancements use native
+  `SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY`; AzerothCore's default 3600-second
+  duration is used for all ten (workbook 30-minute values are intentionally
+  normalized to 60 minutes). No module or core patch and no
+  `spell_script_names` rows are used; per-character exclusivity is relaxed.
+- **Rerun/update safety:** transactional delete/recreate of only its owned ID
+  ranges and its Trainer 58/59/60 recipe rows. It does not delete other
+  custom SQL rows. The hardcoded cloned values can drift from canonical base
+  data after upstream updates and should then be reviewed.
+- **Verification:** apply twice; query all item/locale/item_dbc/spell_dbc/
+  skilllineability_dbc/spellitemenchantment_dbc/trainer_spell counts and
+  sample rows; test trainer learning, crafting, temporary-slot behavior,
+  weapon competition, shield block procs and speed non-stacking in game.
+
+### `classic_blacksmithing_rebalance.sql`
+
+- **Verified purpose/tables:** updates 76 existing `item_template` entries
+  with armor, damage/speed, resistance and normalized stat slots from the
+  feature workbook; inserts/updates 98 existing recipe `spell_dbc` rows with
+  final reagent arrays and counts. Existing item spell effects, names, levels,
+  quality, models, binding and requirements are left untouched; item `block`
+  is not changed by this file (block is only assigned to new shields).
+- **Dependencies/assumptions:** all 76 item entries must exist for the updates
+  to affect rows; the 98 recipe spells must exist in base `Spell.dbc` for the
+  client contract and the `INSERT IGNORE` row seed (the targeted `UPDATE` also
+  works if a `spell_dbc` row already exists). Client `Spell.dbc` rows are
+  updated to match.
+- **Rerun/update safety:** absolute idempotent `UPDATE`s on item fields and
+  reagent fields; `INSERT IGNORE` full `spell_dbc` rows followed by targeted
+  reagent `UPDATE`s. Reapplying restores workbook values and can overwrite
+  later manual edits to those fields.
+- **Verification:** apply twice; verify 76 item updates, 98 recipe reagent
+  rows, zero modifications to existing item spell effects, and matching
+  tracked `Spell.dbc` reagent arrays; test representative recipe costs in game.
 
 ## Cross-cutting open issues and recommendations
 

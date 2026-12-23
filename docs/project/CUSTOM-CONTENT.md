@@ -117,6 +117,13 @@ Cada ruta o ala tiene su propia curiosidad (`90010`–`90035`), su vendedor (`90
 
 **Total:** 928 entradas que corresponden a **927 objetos distintos** (un objeto aparece en dos vendedores). Los vendedores están repartidos por mapas exteriores cerca de los accesos a las rutas; la validación visual de posiciones y el acceso con `.gm on` están descritos en [`features/gear-vendors.md`](features/gear-vendors.md).
 
+#### ⚒️ Herrería clásica 1–300
+
+- **112 recetas nuevas** de Herrería para habilidad 1–300 y nivel de uso 5–60, enseñadas por instructor sin especialización. Incluyen armas, escudos, malla, placas, auxiliares y **10 mejoras temporales**; cada receta fabrica una unidad.
+- **104 recetas clásicas ajustadas** (76 cambian equipo, 98 cambian coste; 70 cambian ambos) y 155 revisadas se conservan sin cambios. Los ajustes conservan nombre, nivel de objeto, calidad, modelo, vinculación, requisitos y efectos existentes; solo actualizan estadísticas, daño, armadura, resistencias o materiales (el bloqueo solo se asigna a escudos nuevos).
+- **Mejoras temporales:** `Remaches de cobre blando`, `Guarda de nudillos de cobre`, `Grapas de bronce dentadas`, `Contrapeso de marcha`, `Abrazadera de hierro frío`, `Espolón de acero templado`, `Broche de mitril bruñido`, `Placa de mitril estriada`, `Sello de torio imantado` y `Remache de corazón ígneo`. Duran **60 minutos** (las entradas de 30 min del libro de diseño se normalizan a 60 min), consumen una unidad, no sustituyen encantamientos permanentes y usan el espacio temporal de la pieza; las de arma compiten con venenos, piedras, aceites e imbuidos temporales, las de escudo solo actúan al bloquear con daño plano y la de velocidad no se acumula con otros aumentos pasivos. La regla de “solo una de estas diez por personaje” queda relajada: piezas distintas pueden llevar su propia mejora temporal y no se requiere módulo ni parche de core.
+- **Contrato técnico, desviaciones y matriz de validación:** [`features/classic-blacksmithing-1-300.md`](features/classic-blacksmithing-1-300.md).
+
 ### <a id="transfiguracion"></a>✨ Transfiguración
 
 - La **Marca de Transfiguración** (`90001`) es la moneda propia del sistema de apariencias. Se obtiene al 100 % de jefes seleccionados de mazmorras de nivel alto y bandas clásicas:
@@ -179,6 +186,11 @@ Estos servicios proceden de módulos instalados; el catálogo los incluye porque
 | `item_template` / `item_dbc` / `Item.dbc` | `90050` | Glifo de Desgarro mágico (glifo menor de guerrero) | `glyph_of_magical_rend.sql` | Presente en `dbc/Item.dbc`; el SQL también crea el overlay `item_dbc`; contrato de parches descrito en `client-assets.md`. |
 | `item_template` / `Item.dbc` | `91001`–`91079` | 79 esencias de desbloqueo de MorphSummon | DBC y fork del módulo; el SQL fuente no está en este repositorio | Presentes en `dbc/Item.dbc`; el catálogo de fuentes está en `reference/morphsummon-essence-sources.md`. Validación de comportamiento pendiente (DEBT-006). |
 | `item_template` / `Item.dbc` | `92060`–`92064` | Componentes y Vigilia de Lordaeron de las misiones de paladín Renegado | `forsaken_paladin_quests.sql` | Plantillas de servidor definidas. **Ausentes** de `dbc/Item.dbc` y de ambos parches raíz por ADR-0007 decisión 3 (aplazada). |
+| `item_template` / `item_dbc` / `Item.dbc` | `92200`–`92311` | 112 objetos nuevos de Herrería clásica 1–300 | `classic_blacksmithing_recipes.sql` y DBC | Presentes en `dbc/Item.dbc` y en ambos parches raíz; el SQL también crea `item_dbc` y `item_template_locale` esES. Despliegue no verificado. |
+| `spell_dbc` / `Spell.dbc` | `90200`–`90311` | 112 recetas nuevas de Herrería | `classic_blacksmithing_recipes.sql` y DBC | Presentes en `dbc/Spell.dbc` y en ambos parches de idioma; nombres en `enUS` y `esES`. Despliegue no verificado. |
+| `spell_dbc` / `Spell.dbc` | `90312`–`90321`, `90322`–`90324` | 10 hechizos de uso temporal, 2 auras de daño al bloquear y 1 aura de velocidad | `classic_blacksmithing_recipes.sql` y DBC | Presentes en `dbc/Spell.dbc` y en ambos parches de idioma; las mejoras usan el espacio temporal nativo de 60 min. Despliegue no verificado. |
+| `skilllineability_dbc` / `SkillLineAbility.dbc` | `30200`–`30311` | 112 filas de recetas de Herrería (línea `164`) | `classic_blacksmithing_recipes.sql` y DBC | Presentes en `dbc/SkillLineAbility.dbc` y en ambos parches raíz. Despliegue no verificado. |
+| `spellitemenchantment_dbc` / `SpellItemEnchantment.dbc` | `3900`–`3909` | 10 definiciones de mejoras temporales de Herrería | `classic_blacksmithing_recipes.sql` y DBC | Presentes en `dbc/SpellItemEnchantment.dbc` y en ambos parches raíz; overlay de servidor en el SQL. Despliegue no verificado. |
 | `creature_template` | `90200`–`90203` | Jinetes Oscuros vendedores de bandas | `raid_gear_vendor_npc.sql` | Plantillas y modelos definidos; visualización depende de display `90100` y DBC/cliente. |
 | `creature_template` | `90210`–`90211` | Abraham West y Pancratius Ward, instructores de paladín Renegado | `forsaken_paladin.sql` | Modelos nativos `1583`/`1578`; usan `creature_default_trainer` 4 y 6. |
 | `creature_template` | `90300`–`90325` | Jinetes Oscuros vendedores de mazmorras | `dungeon_gear_vendor_npc.sql` | Plantillas y modelos definidos; visualización depende de display `90100`. |
@@ -209,8 +221,12 @@ La política vigente es [`ADR-0008`](decisions/ADR-0008-custom-id-allocation-pol
 
 | Dominio | Bloque | Propietario | Estado | Notas |
 |---|---|---|---|---|
+| `item_template` / `Item.dbc` | `92200-92399` | Classic Blacksmithing 1-300 | active | 112 IDs usados (`92200`–`92311`); cola `92312`–`92399` reservada para la feature. |
+| `spell_dbc` / `Spell.dbc` | `90200-90399` | Classic Blacksmithing 1-300 | active | 125 IDs usados (`90200`–`90324`); cola `90325`–`90399` reservada para la feature. |
+| `skilllineability_dbc` / `SkillLineAbility.dbc` | `30200-30399` | Classic Blacksmithing 1-300 | active | 112 IDs usados (`30200`–`30311`); cola `30312`–`30399` reservada para la feature. |
+| `spellitemenchantment_dbc` / `SpellItemEnchantment.dbc` | `3900-3999` | Classic Blacksmithing 1-300 | active | 10 IDs usados (`3900`–`3909`); cola `3910`–`3999` reservada para la feature. |
 
-No hay bloques nuevos reservados bajo ADR-0008 en esta revisión. Usa `python3 scripts/agent/check_custom_id.py suggest --domain <dominio> --size 100` para obtener un candidato y añade aquí la fila antes de implementar. Formato de fila (sustituye los marcadores por el dominio y el bloque reales):
+Usa `python3 scripts/agent/check_custom_id.py suggest --domain <dominio> --size 100` para obtener un candidato y añade aquí la fila antes de implementar. Formato de fila (sustituye los marcadores por el dominio y el bloque reales):
 
 ```text
 | `<dominio>` | `<inicio>`–`<fin>` | Mi feature | reserved | Motivo o referencia |
@@ -252,6 +268,8 @@ Estos IDs ya existían y no son asignaciones nuevas, pero están consumidos o al
 | `quest_template` | `3108`, `6074`, `6075`, `6076`, `6064`, `6084`, `6085`, `6086` | Máscara racial ampliada a Gnomo (`68`) para la cadena de cazador enano. | `cata_race_class_combos.sql` |
 | `item_template` / `creature_loot_template` | `6184` en tabla de botín `1088` | Probabilidad fijada al 70 %. | `rebalance_drop_rate.sql` |
 | `reference_loot_template` | 315 IDs de tabla; 2.512 filas de referencia | Probabilidades de referencias BoE multiplicadas por 5 con tope 100 %. | `increase_world_boe_drop_rate.sql` |
+| `item_template` | `2844`, `2845`, `2847`, `7166`, `7955`, `3488`, `3471`, `33791`, `3474`, `3489`, `6730`, `2854`, `3487`, `2867`, `6731`, `3848`, `2848`, `5540`, `2849`, `2850`, `3490`, `3491`, `6733`, `3492`, `3851`, `3849`, `7914`, `3835`, `3852`, `3850`, `3844`, `3846`, `7917`, `12260`, `17704`, `3847`, `7963`, `7919`, `7921`, `7941`, `7925`, `7927`, `7942`, `7928`, `7945`, `7933`, `7935`, `7944`, `7936`, `7937`, `7946`, `7947`, `12416`, `11606`, `12415`, `12624`, `12772`, `12773`, `11605`, `12775`, `12418`, `12628`, `12779`, `12631`, `12419`, `12625`, `12792`, `12417`, `12610`, `12611`, `12420`, `12612`, `12636`, `12613`, `12614`, `12783` | 76 objetos existentes: estadísticas, daño/velocidad, armadura y/o resistencias ajustados; efectos de hechizo existentes conservados. | `classic_blacksmithing_rebalance.sql` |
+| `spell_dbc` / `Spell.dbc` | `2662`, `2663`, `12260`, `2737`, `2738`, `3319`, `2739`, `8880`, `9983`, `2661`, `3293`, `3321`, `43549`, `3323`, `3324`, `3325`, `3294`, `8366`, `2664`, `3292`, `7817`, `8367`, `3491`, `2740`, `6517`, `2741`, `2742`, `3295`, `3296`, `9987`, `8368`, `2675`, `3297`, `3494`, `3492`, `9813`, `3495`, `3493`, `3508`, `3498`, `9820`, `15973`, `21913`, `3515`, `9916`, `9926`, `9993`, `9942`, `9950`, `9995`, `9952`, `9954`, `9997`, `10001`, `9968`, `10003`, `9972`, `10005`, `9974`, `9979`, `9980`, `10007`, `10009`, `10011`, `10013`, `10015`, `16645`, `15293`, `16648`, `16650`, `16967`, `16969`, `16970`, `16971`, `16654`, `16667`, `16980`, `16655`, `16656`, `16660`, `16984`, `16659`, `16664`, `16665`, `16725`, `16726`, `16728`, `16731`, `16732`, `16742`, `16744`, `16745`, `16988`, `16990`, `16992`, `16993`, `16994`, `16995` | 98 recetas existentes: array final de materiales y cantidades actualizado. | `classic_blacksmithing_rebalance.sql` y DBC |
 
 <a id="solapamientos"></a>
 ### Solapamientos numéricos intencionados
@@ -262,6 +280,7 @@ Los siguientes números coinciden entre dominios distintos y no son colisiones:
 - **`90050` y `90051`–`90053`:** objeto de glifo y hechizos de glifo/receta; la vecindad numérica es deliberada y pertenece a dominios distintos.
 - **`91001`–`91079` y `91010`–`91024`:** objetos de MorphSummon frente a misiones de paladín Renegado; tablas distintas.
 - **`92060`–`92064`:** objetos de misión; no confundir con eventuales IDs de otras tablas aunque compartan prefijo.
+- **`90200`–`90324`:** hechizos nuevos de Herrería clásica frente a IDs de `creature_template` `90200`–`90325` (vendedores Dark Rider); son dominios distintos y el solapamiento numérico es intencionado.
 
 No se debe inferir una colisión por compartir número, ni inferir que un número es libre porque no aparezca en otra tabla del mismo namespace.
 

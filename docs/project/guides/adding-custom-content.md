@@ -24,8 +24,8 @@ schema or the specific feature contract.
 Supported checker domains are `item_template`, `spell_dbc`, `quest_template`,
 `creature_template`, `creature_guid`, `creature_display`, `gossip`,
 `item_extended_cost`, `talent_dbc`, `charstartoutfit_dbc`,
-`skillraceclassinfo_dbc`, `glyphproperties_dbc` and `skilllineability_dbc`
-(see `python3 scripts/agent/check_custom_id.py --help`). Domains without a
+`skillraceclassinfo_dbc`, `glyphproperties_dbc`, `skilllineability_dbc` and
+`spellitemenchantment_dbc` (see `python3 scripts/agent/check_custom_id.py --help`). Domains without a
 single mapped world table, such as `gossip`, skip the automatic `--dev` query
 with a warning and require manual DEV inspection. To add a namespace, extend
 `DOMAINS`/`ALIASES` in `scripts/agent/check_custom_id.py`, add inventory

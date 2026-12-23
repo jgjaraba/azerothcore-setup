@@ -31,6 +31,9 @@ Current features:
   Retribution talent, its stacking Holy-vulnerability debuff and module.
 - [`gear-vendors.md`](gear-vendors.md) — raid and dungeon Dark Rider vendors,
   currencies, catalogues, loot rules and placement validation.
+- [`classic-blacksmithing-1-300.md`](classic-blacksmithing-1-300.md) —
+  classic Blacksmithing 1–300 recipes, existing item/recipe adjustments,
+  temporary enhancements and their SQL/DBC/client contract.
 
 Player-facing summaries, aggregate identifier ownership and collision rules for
 these features are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md);

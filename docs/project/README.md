@@ -88,6 +88,7 @@ contracts, not task logs. New feature documents start from
 | [`features/glyph-of-magical-rend.md`](features/glyph-of-magical-rend.md) | The Warrior minor glyph, its Inscription recipe, DBC/client contract and core patch |
 | [`features/paladin-crusader-strike-rework.md`](features/paladin-crusader-strike-rework.md) | Baseline Crusader Strike, Improved Crusader Strike and its module/character migration |
 | [`features/gear-vendors.md`](features/gear-vendors.md) | Raid and dungeon Dark Rider vendors, currencies, catalogues, loot and placement validation |
+| [`features/classic-blacksmithing-1-300.md`](features/classic-blacksmithing-1-300.md) | Classic Blacksmithing 1–300 recipes, item adjustments, temporary enhancements and DBC/client contract |
 
 ### Guides and reference
 
