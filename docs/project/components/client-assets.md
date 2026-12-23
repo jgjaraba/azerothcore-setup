@@ -32,6 +32,22 @@ reader/writer code in `scripts/lib/wdbc.py`; see
 files are project-owned assets, not content maintained in the AzerothCore
 source checkout.
 
+Locale handling has dedicated helpers in `scripts/lib/dbc_locales.py`: 3.3.5a
+client DBC blocks use enUS at offset 0 and esES at offset 6 (`Spell.dbc` Name
+136/142, Description 170/176, AuraDescription 187/193;
+`SpellItemEnchantment.dbc` Name 14/20), while SQL `*_Lang_esES` columns are
+offset 9 in the schema label order. Tracked DBC files carry Spanish only in the
+real client slot; SQL overlays duplicate it into both the positional slot and
+the `*_Lang_esES` column.
+
+Client archives are edited and checked with `scripts/mpq_tool.py` and
+`scripts/lib/mpq.py`, which start hash probing at `TABLE_OFFSET` (not
+`HASH_A`), preserve unchanged raw members/hash slots, and validate every listed
+member including `(listfile)`. Profession recipe features are validated with
+`scripts/agent/validate_profession_feature.py` and a spec under
+`scripts/agent/profession_specs/`; see
+[`../reference/profession-recipe-contract.md`](../reference/profession-recipe-contract.md).
+
 ## Verified SQL contracts
 
 Project custom world SQL requires server/client DBC and patch alignment for the

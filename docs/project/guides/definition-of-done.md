@@ -42,8 +42,22 @@ or left as explicit pending validation—not silently omitted.
 
 - [ ] DBC changes were inspected/compared/cloned with the appropriate tooling
   (for example `scripts/dbc_tool.py`); any named layout matches the record size.
+- [ ] Localized strings were verified in real 3.3.5a client DBC slots (enUS +0,
+  esES +6 within each 16-slot block); SQL overlays duplicate Spanish into both
+  the positional slot and the `*_Lang_esES` column; no locale text sits in
+  unexpected DBC/SQL slots for new rows.
 - [ ] Tracked `dbc/`, server DBC requirements, client patch members, SQL
   overlays and locale coverage stay aligned when the change crosses boundaries.
+- [ ] Client patches were updated/validated with `scripts/mpq_tool.py`
+  (`TABLE_OFFSET` lookup for every member including `(listfile)`, unchanged raw
+  blocks preserved, matching locale patches byte-identical).
+- [ ] Profession recipe features pass
+  `scripts/agent/validate_profession_feature.py --spec <spec>` (counts, ID
+  ranges, reagent coherence, trainers/SLA, disenchant tiers, overlays, rollback
+  docs and client patch parity).
+- [ ] Existing base rows modified by SQL have explicit rollback/restore notes
+  (backup or inverse SQL) in the feature contract; deleting only new ID ranges
+  is not treated as rollback.
 - [ ] Deployment/parity limits are recorded; tracked assets are not presented
   as proof of an installed server copy or client MPQ.
 - [ ] Core/module changes note rebuild, static-link and restart requirements.

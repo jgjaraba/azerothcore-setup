@@ -96,9 +96,10 @@ contracts, not task logs. New feature documents start from
 |---|---|
 | [`guides/README.md`](guides/README.md) | Index of reusable authoring checklists |
 | [`guides/adding-custom-content.md`](guides/adding-custom-content.md) | Collision checks, adding a currency and creating an NPC/model safely |
-| [`guides/dbc-toolkit.md`](guides/dbc-toolkit.md) | Inspecting, comparing and cloning WDBC files with `scripts/dbc_tool.py` |
+| [`guides/dbc-toolkit.md`](guides/dbc-toolkit.md) | Inspecting, comparing and cloning WDBC files with `scripts/dbc_tool.py`, locale helpers, `mpq_tool.py` and the profession validator |
 | [`guides/definition-of-done.md`](guides/definition-of-done.md) | Completion checklist for features and behavior changes |
 | [`reference/README.md`](reference/README.md) | Index of detailed data catalogues supporting the knowledge base |
+| [`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md) | Reusable profession recipe contract: data model, DBC locale slots, SQL overlays, MPQ rules and validator spec |
 | [`reference/morphsummon-essence-sources.md`](reference/morphsummon-essence-sources.md) | Detailed MorphSummon essence `91001`–`91079` source catalogue |
 
 ### Decisions and risk

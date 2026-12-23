@@ -1,0 +1,104 @@
+{
+  "feature": "Classic Blacksmithing 1-300",
+  "feature_doc": "docs/project/features/classic-blacksmithing-1-300.md",
+  "skill_line_id": 164,
+  "trainer_ids": [58, 59, 60],
+  "ranges": {
+    "item_template": [92200, 92311],
+    "item_template_locale": [92200, 92311],
+    "item_dbc": [92200, 92311],
+    "spell_dbc": [90200, 90324],
+    "skilllineability_dbc": [30200, 30311],
+    "spellitemenchantment_dbc": [3900, 3909]
+  },
+  "recipe_spell_range": [90200, 90311],
+  "recipe_effect": 24,
+  "item_name_matches_recipe": true,
+  "item_locale_matches_recipe_name": true,
+  "recipe_item_one_to_one": true,
+  "check_disenchant_tiers": true,
+  "existing_updates": {
+    "sql": "data/sql/custom/db_world/classic_blacksmithing_rebalance.sql",
+    "item_template": {
+      "count": 76,
+      "allowed_columns": [
+        "armor",
+        "delay",
+        "dmg_min1",
+        "dmg_max1",
+        "dmg_type1",
+        "holy_res",
+        "fire_res",
+        "nature_res",
+        "frost_res",
+        "shadow_res",
+        "arcane_res",
+        "stat_type1",
+        "stat_type2",
+        "stat_type3",
+        "stat_type4",
+        "stat_type5",
+        "stat_type6",
+        "stat_type7",
+        "stat_type8",
+        "stat_type9",
+        "stat_type10",
+        "stat_value1",
+        "stat_value2",
+        "stat_value3",
+        "stat_value4",
+        "stat_value5",
+        "stat_value6",
+        "stat_value7",
+        "stat_value8",
+        "stat_value9",
+        "stat_value10"
+      ]
+    },
+    "spell_dbc": {
+      "count": 98,
+      "allowed_columns": [
+        "Reagent_1",
+        "Reagent_2",
+        "Reagent_3",
+        "Reagent_4",
+        "Reagent_5",
+        "Reagent_6",
+        "Reagent_7",
+        "Reagent_8",
+        "ReagentCount_1",
+        "ReagentCount_2",
+        "ReagentCount_3",
+        "ReagentCount_4",
+        "ReagentCount_5",
+        "ReagentCount_6",
+        "ReagentCount_7",
+        "ReagentCount_8"
+      ]
+    }
+  },
+  "sql": {
+    "new_content": "data/sql/custom/db_world/classic_blacksmithing_recipes.sql"
+  },
+  "manifest": "data/sql/custom/db_world/manifest.txt",
+  "dbc_dir": "dbc",
+  "client_patches": {
+    "root": [
+      "client_patches/regular_client/patch-Z.mpq",
+      "client_patches/hd_client/patch-Z.mpq"
+    ],
+    "locale": [
+      "client_patches/patch-enUS-Z.mpq",
+      "client_patches/patch-esES-Z.mpq"
+    ]
+  },
+  "expected_counts": {
+    "item_template": 112,
+    "item_template_locale": 112,
+    "item_dbc": 112,
+    "spell_dbc": 125,
+    "skilllineability_dbc": 112,
+    "spellitemenchantment_dbc": 10,
+    "trainer_spell": 336
+  }
+}

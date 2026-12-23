@@ -589,6 +589,10 @@ repository when it matters.
 - **Verification:** apply twice; verify 76 item updates, 98 recipe reagent
   rows, zero modifications to existing item spell effects, and matching
   tracked `Spell.dbc` reagent arrays; test representative recipe costs in game.
+  Static contract checked with
+  `scripts/agent/validate_profession_feature.py --spec
+  scripts/agent/profession_specs/classic-blacksmithing-1-300.json`; rollback
+  notes live in [`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md).
 
 ## Cross-cutting open issues and recommendations
 

@@ -127,7 +127,43 @@ Use this checklist when reusing an existing model and display:
    server and perform the appropriate in-game check. Do not claim deployment or
    in-game validation that was not performed.
 
-## 4. Player-facing and client-facing checks
+## 4. Add profession recipes, items or temporary enhancements
+
+Follow [`../reference/profession-recipe-contract.md`](../reference/profession-recipe-contract.md).
+
+1. Verify the profession's skill line and trainer IDs from live DEV or module
+   data; do not infer them from the profession name. Record the spec in
+   `scripts/agent/profession_specs/<feature>.json`.
+2. Allocate/record blocks in `CUSTOM-CONTENT.md` for items, `Spell.dbc`,
+   `SkillLineAbility.dbc` and `SpellItemEnchantment.dbc` if used.
+3. Generate one coordinated set: `item_template`, `item_template_locale`
+   (`esES`), `item_dbc`/`Item.dbc`, recipe and use `spell_dbc`/`Spell.dbc`,
+   `skilllineability_dbc`/`SkillLineAbility.dbc`, optional
+   `spellitemenchantment_dbc`/`SpellItemEnchantment.dbc`, and `trainer_spell`
+   rows. Keep new-content SQL transactional, idempotent with owned-range
+   `DELETE`s before `INSERT`s, and put existing-row updates in a separate
+   absolute-update SQL file with documented rollback.
+4. Localization: write Spanish only to the real client DBC slot (esES offset 6
+   in each 16-slot block: `Spell.dbc` 136/142, 153/159, 170/176, 187/193;
+   `SpellItemEnchantment.dbc` 14/20). In `spell_dbc` and
+   `spellitemenchantment_dbc` SQL overlays duplicate the Spanish string into
+   both the positional slot and the `*_Lang_esES` column (offset 9: 145/162/
+   179/196 or 23). Use `scripts/lib/dbc_locales.py`; never assume SQL column
+   labels match DBC slots.
+5. Update the root `patch-Z.mpq` archives (non-locale DBCs) and both locale
+   patches (canonical bilingual `Spell.dbc`, byte-identical) with
+   `scripts/mpq_tool.py update`, then validate every archive with
+   `scripts/mpq_tool.py validate` and `compare --byte-identical --fail-on-diff`
+   between locale patches. The hash lookup starts at `TABLE_OFFSET`, not
+   `HASH_A`; unchanged raw blocks/hash slots must be preserved.
+6. For temporary enhancements, without a core patch/module use the native
+   temporary enchant slot (`Effect_1=54`, 60-minute default duration, per-piece
+   exclusivity) and document any deviation from the design workbook.
+7. Run `python3 scripts/agent/validate_profession_feature.py --spec <spec>` and
+   `scripts/apply-db-world.sh --validate`, then apply twice in DEV and complete
+   the in-game matrix in both `enUS` and `esES`.
+
+## 5. Player-facing and client-facing checks
 
 - Confirm any item, spell, display, glyph, talent or currency that crosses the
   database/DBC boundary on both server and client assets.

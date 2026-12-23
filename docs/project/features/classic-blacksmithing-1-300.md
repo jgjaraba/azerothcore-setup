@@ -72,7 +72,7 @@ Paths are relative to the repository root unless explicitly noted.
 | DBC / client assets | `dbc/Item.dbc`, `dbc/Spell.dbc`, `dbc/SkillLineAbility.dbc`, `dbc/SpellItemEnchantment.dbc` | Tracked server/client DBC resources aligned with SQL overlays |
 | Client patches | `client_patches/regular_client/patch-Z.mpq`, `client_patches/hd_client/patch-Z.mpq` | Carry updated `Item.dbc`, `SkillLineAbility.dbc` and new `SpellItemEnchantment.dbc` |
 | Client patches | `client_patches/patch-enUS-Z.mpq`, `client_patches/patch-esES-Z.mpq` | Carry the canonical bilingual `Spell.dbc` with new and modified spell rows |
-| Tooling | `scripts/agent/check_custom_id.py`, `scripts/tests/test_check_custom_id.py` | Adds the `spellitemenchantment_dbc` collision domain |
+| Tooling | `scripts/agent/check_custom_id.py`, `scripts/tests/test_check_custom_id.py`, `scripts/agent/validate_profession_feature.py`, `scripts/agent/profession_specs/classic-blacksmithing-1-300.json`, `scripts/lib/dbc_locales.py`, `scripts/lib/mpq.py`, `scripts/mpq_tool.py` | Adds the `spellitemenchantment_dbc` collision domain, reusable locale/MPQ helpers and profession-feature validator |
 | Documentation | `docs/project/features/classic-blacksmithing-1-300.md`, `docs/project/CUSTOM-CONTENT.md`, `docs/project/components/*.md`, feature indexes | Design, IDs, contracts and evidence |
 
 ## Identifier allocation
@@ -167,10 +167,24 @@ Performed in this repository checkout:
   rows, 336 trainer rows, 76 item updates and 98 recipe cost rows.
 - [x] DBC round-trip checks: record counts, headers, string blocks, unchanged
   row preservation and expected new/modified IDs in `Item.dbc`, `Spell.dbc`,
-  `SkillLineAbility.dbc` and `SpellItemEnchantment.dbc`.
+  `SkillLineAbility.dbc` and `SpellItemEnchantment.dbc`; localized new spell
+  strings verified in actual 3.3.5a DBC slots (`enUS`/`esES` at
+  `136/142`, `170/176` and `187/193`) and enchantment names at `14/20`, with
+  the SQL overlay carrying Spanish in the matching positional and named
+  `esES` columns.
 - [x] Client patch member checks: all new members decompress to the tracked
-  DBC bytes, every unchanged member matches the original extracted bytes, and
-  both locale patches remain byte-identical.
+  DBC bytes, every unchanged member matches the original extracted bytes,
+  both locale patches remain byte-identical, and standard MPQ lookup starting
+  from the `TABLE_OFFSET` hash resolves every member (including `(listfile)`)
+  with preserved hash placements for unchanged files.
+- [x] Reusable validator and archive checks:
+  `python scripts/agent/validate_profession_feature.py --spec
+  scripts/agent/profession_specs/classic-blacksmithing-1-300.json` passed
+  (ranges/counts, recipes/items, reagents, trainers/SLA, disenchant tiers,
+  DBC locale slots and SQL overlay duplication, existing-update scope/values
+  and rollback docs, client patch parity), and
+  `python scripts/mpq_tool.py validate` passed for all four client patch
+  archives with locale patch `compare --byte-identical` passing.
 
 Pending human/live checks:
 

@@ -304,7 +304,8 @@ Antes de asignar un ID o rango nuevo, sigue [`ADR-0008`](decisions/ADR-0008-cust
 3. Si hay DEV disponible, repetir la comprobación con `--dev` y consultar las tablas afectadas y `manifest.txt`; una consulta ausente no prueba disponibilidad y los datos de módulos pueden cambiar al actualizarlos. Revisar también las menciones SQL/textuales que el checker marca para revisión.
 4. Comprobar si el número está en la lista de solapamientos intencionados o en un rango de módulo externo antes de descartarlo. `NO EVIDENCE FOUND` no es una reserva global.
 5. Registrar el bloque en [Bloques reservados](#bloques-reservados) antes de implementar. Al asignarlo, actualizar en el mismo cambio el SQL y `manifest.txt` si procede, el DBC/parche correspondiente, el documento de la característica, este inventario y las comprobaciones de `components/client-assets.md`.
-6. Aplicar `scripts/apply-db-world.sh --validate`, aplicar dos veces en DEV cuando aplique y realizar la validación humana descrita por la característica. No declarar desplegado o validado en partida sin evidencia.
+6. Para recetas de profesión, usar el contrato de [`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md), validar con `scripts/agent/validate_profession_feature.py --spec scripts/agent/profession_specs/<feature>.json` y comprobar los MPQ con `scripts/mpq_tool.py` (`TABLE_OFFSET`, bloques sin cambios preservados, parches de idioma idénticos). Los solapamientos SQL/DBC y las columnas localizadas deben escribirse en el slot cliente real (`+6`) y en la columna etiquetada `*_Lang_esES` (`+9`).
+7. Aplicar `scripts/apply-db-world.sh --validate`, aplicar dos veces en DEV cuando aplique y realizar la validación humana descrita por la característica. No declarar desplegado o validado en partida sin evidencia.
 
 El checklist práctico de alta de monedas y NPC está en [`guides/adding-custom-content.md`](guides/adding-custom-content.md); las recetas completas están en [`WORKFLOW.md`](WORKFLOW.md).
 
@@ -317,6 +318,7 @@ El checklist práctico de alta de monedas y NPC está en [`guides/adding-custom-
 | Política de asignación y retirada de IDs | [`decisions/ADR-0008-custom-id-allocation-policy.md`](decisions/ADR-0008-custom-id-allocation-policy.md) |
 | Recetas operativas para agentes | [`WORKFLOW.md`](WORKFLOW.md) |
 | Uso del toolkit WDBC | [`guides/dbc-toolkit.md`](guides/dbc-toolkit.md) |
+| Contrato reutilizable de recetas de profesión y parches MPQ | [`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md) |
 | Comportamiento y contratos de cada característica | [`features/README.md`](features/README.md) |
 | Plantilla para nuevas fichas de característica | [`features/_TEMPLATE.md`](features/_TEMPLATE.md) |
 | Checklist de cierre de una feature | [`guides/definition-of-done.md`](guides/definition-of-done.md) |
