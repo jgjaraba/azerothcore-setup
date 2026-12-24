@@ -370,7 +370,10 @@ class ProfessionValidatorTests(unittest.TestCase):
         self.assertEqual(expected_disenchant(2, 10, 4, 1), (1, 1))
         self.assertEqual(expected_disenchant(3, 30, 2, 7), (42, 50))
         self.assertEqual(expected_disenchant(4, 66, 4, 0), (65, 225))
+        self.assertEqual(expected_disenchant(4, 80, 4, 2), (65, 225))
         self.assertEqual(expected_disenchant(4, 60, 4, 0), (0, -1))
+        self.assertEqual(expected_disenchant(4, 90, 4, 2), (0, -1))
+        self.assertEqual(expected_disenchant(2, 20, 0, 6), (0, -1))
         self.assertEqual(expected_disenchant(1, 10, 2, 7), (0, -1))
 
     def test_valid_synthetic_fixture_passes(self) -> None:
@@ -426,6 +429,32 @@ class ProfessionValidatorTests(unittest.TestCase):
         self.assertEqual(validator.summary["trainer_rows"], 159)
         self.assertEqual(validator.summary["existing_item_updates"], 28)
         self.assertEqual(validator.summary["existing_spell_updates"], 38)
+
+    def test_catches_trivial_skill_above_classic_cap(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            spec_path = build_fixture(root)
+            spec = json.loads(spec_path.read_text(encoding="utf-8"))
+            spec["classic_skill_cap"] = 20
+            spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
+            validator = ProfessionValidator(root, spec_path)
+            validator.run()
+            self.assertTrue(
+                any("exceeds classic skill cap" in failure for failure in validator.failures),
+                validator.failures,
+            )
+
+    def test_repository_leatherworking_spec_passes(self) -> None:
+        spec_path = ROOT / "scripts" / "agent" / "profession_specs" / "classic-leatherworking-1-300.json"
+        validator = ProfessionValidator(ROOT, spec_path)
+        validator.run()
+        self.assertEqual(validator.failures, [])
+        self.assertEqual(validator.summary["new_items"], 96)
+        self.assertEqual(validator.summary["new_spells"], 82)
+        self.assertEqual(validator.summary["trainer_rows"], 156)
+        self.assertEqual(validator.summary["enchantment_rows"], 8)
+        self.assertEqual(validator.summary["existing_item_updates"], 80)
+        self.assertEqual(validator.summary["existing_spell_updates"], 37)
 
 
 if __name__ == "__main__":

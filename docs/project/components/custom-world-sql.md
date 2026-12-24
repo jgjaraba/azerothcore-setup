@@ -52,6 +52,8 @@ The current manifest order is:
 26. `classic_blacksmithing_rebalance.sql`
 27. `classic_jewelry_recipes.sql`
 28. `classic_jewelry_rebalance.sql`
+29. `classic_leatherworking_recipes.sql`
+30. `classic_leatherworking_rebalance.sql`
 
 The raid group is ordered by its verified object dependencies: curio item
 definitions, vendor templates/spawns, vendor inventory, then curio loot.
@@ -135,6 +137,17 @@ repository when it matters.
   38 existing recipe reagent updates. They follow Blacksmithing and have no
   ordering dependency on earlier custom SQL files; no module or core patch is
   required.
+- **Classic Leatherworking 1–300:** `classic_leatherworking_recipes.sql` owns
+  74 crafted items, 22 pattern recipe items, recipe/use spell/SLA/DBC overlay
+  data, 8 permanent leg reinforcement enchantments, classic trainer rows,
+  faction vendor pattern rows and 12 dungeon/raid boss pattern drops;
+  `classic_leatherworking_rebalance.sql` owns 80 existing item fixed-stat/
+  required-level updates and 37 existing recipe reagent updates. They follow
+  Classic Jewelry and have no ordering dependency on earlier custom SQL files;
+  no module or core patch is required. The permanent reinforcement garment gate
+  is intentionally relaxed to the native `Spell.BaseLevel` check against the
+  target's `RequiredLevel` (fallback `ItemLevel`) capped at 60, so true iLvl
+  gating is not implemented.
 
 ## Per-file manifest
 
@@ -662,6 +675,87 @@ repository when it matters.
   `scripts/agent/validate_profession_feature.py --spec
   scripts/agent/profession_specs/classic-jewelry-1-300.json`; rollback notes
   live in [`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md).
+
+### `classic_leatherworking_recipes.sql`
+
+- **Verified purpose/tables:** creates 96 items `92500`–`92595` in
+  `item_template` (74 crafted items `92500`–`92573` and 22 pattern recipe items
+  `92574`–`92595`), esES names/descriptions in `item_template_locale`, 96
+  `item_dbc` overlay rows, 82 new `spell_dbc` rows `90500`–`90581` (74 recipe
+  spells and 8 permanent leg reinforcement use spells), 74
+  `skilllineability_dbc` rows `30500`–`30573` (skill `165`), 8
+  `spellitemenchantment_dbc` rows `4000`–`4007`, 156 `trainer_spell` rows for
+  trainer templates `61`, `62` and `63` (`90500`–`90545` and `90566`–`90571`),
+  13 `npc_vendor`
+  rows for 10 vendor patterns at faction vendors, and 12
+  `creature_loot_template` rows where dungeon/raid bosses drop 12 patterns at
+  20%/35% with quantity 1.
+- **Dependencies/assumptions:** runtime dependencies are the base world tables
+  (`item_template`, `item_template_locale`, `item_dbc`, `spell_dbc`,
+  `skilllineability_dbc`, `spellitemenchantment_dbc`, `trainer_spell`,
+  `npc_vendor`, `creature_loot_template`), base material item IDs, faction
+  vendor IDs `11557`/`15179`/`10856`/`10857`/`12944`/`14921`, trainer
+  templates `61`/`62`/`63` and their rank costs, and boss entries `10440`/`11489`/`1853`/`10363`/
+  `9017`/`11982`/`14507`/`12435`/`11983`/`15339`/`15510`/`15509` (all with
+  `lootid` equal to entry in base data). Recipe/use spells clone canonical
+  Leatherworking recipe and leg-armor spell structure from the workbook model
+  items and hardcode full rows; they do not query base rows at runtime.
+  Permanent leg reinforcements use `SPELL_EFFECT_ENCHANT_ITEM` (`53`) in the
+  native permanent enchant slot with `Flags=1` (`ENCHANTMENT_CAN_SOULBOUND`).
+  Use spells use native `BaseLevel` values (`15/20/30/35/45/50/60/60`, capped
+  at classic level 60); the core compares `BaseLevel` against the target
+  garment's `RequiredLevel` when non-zero (falling back to `ItemLevel`), so the
+  workbook's iLvl 65 for `P074` is relaxed. The item `RequiredLevel` enforces
+  the character-level use gate and the enchantment `MinLevel` only gates stat
+  application. No module or core patch is used. SkillLineAbility trivial
+  thresholds are clamped at the classic 300 cap. All 22 pattern items
+  (vendor and boss drops) are bind-on-pickup (`bonding=1`).
+- **Rerun/update safety:** transactional delete/recreate of only its owned ID
+  ranges, item/locale/item_dbc/spell/skilllineability/enchantment/trainer/
+  vendor/loot rows. It does not delete unrelated custom SQL rows. Hardcoded
+  cloned values, trainer costs, vendor data and boss loot tables can drift
+  after upstream updates and should then be reviewed.
+- **Known pending limitation (blocked on DEV access):** the current SQL creates
+  trainer rows only for `61`/`62`/`63`. In the active DEV environment Akham
+  (`16728`) maps to `TrainerId=64` and lacks the new recipes, while the
+  upstream dump maps `16728` → `61` and shows `64` as rank-up-only. A full DEV
+  trainer mapping audit and SQL/spec extension (at least `64`, plus any other
+  non-specialization template found) remain pending.
+- **Verification:** apply twice; query all item/locale/item_dbc/spell_dbc/
+  skilllineability_dbc/spellitemenchantment_dbc/trainer_spell/npc_vendor/
+  creature_loot_template counts and sample rows; test trainer learning at all
+  DEV-verified trainer templates (including the pending `64`), vendor
+  reputation visibility, pattern learning, boss pattern drops, crafting,
+  native garment-level gating/acceptance, reinforcement replacement/competition,
+  soulbinding and disenchant behavior in game. Static contract checked with
+  `scripts/agent/validate_profession_feature.py --spec
+  scripts/agent/profession_specs/classic-leatherworking-1-300.json`.
+
+### `classic_leatherworking_rebalance.sql`
+
+- **Verified purpose/tables:** updates 80 existing `item_template` entries with
+  fixed stat slots from the feature workbook (plus `RequiredLevel=40` for
+  `8187`, `8189`, `8198`, `8203` and `8205`), and inserts/updates 37 existing
+  recipe `spell_dbc` rows with final reagent arrays and counts. Existing item
+  spell effects, names, levels, quality, models, binding, armor, resistances
+  and item sets are left untouched.
+- **Dependencies/assumptions:** all 80 item entries and 37 recipe spells must
+  exist in base data (the recipe spells must be present in tracked
+  `Spell.dbc` for the client contract). Tracked `Spell.dbc` rows are updated to
+  match. `4243` is included in the absolute stat updates even though its final
+  stats equal its current stats.
+- **Rerun/update safety:** absolute idempotent `UPDATE`s on stat/reagent/
+  required-level columns; `INSERT IGNORE` full `spell_dbc` row seed followed by
+  targeted reagent updates. Reapplying restores workbook values and can
+  overwrite later manual edits to those fields.
+- **Verification:** apply twice; verify 80 item updates, 37 recipe reagent rows,
+  zero modifications to existing item spell effects, and matching tracked
+  `Spell.dbc` reagent arrays; test representative recipe costs in game. Static
+  contract checked with
+  `scripts/agent/validate_profession_feature.py --spec
+  scripts/agent/profession_specs/classic-leatherworking-1-300.json`; rollback
+  notes live in
+  [`../features/classic-leatherworking-1-300.md`](../features/classic-leatherworking-1-300.md).
 
 ## Cross-cutting open issues and recommendations
 

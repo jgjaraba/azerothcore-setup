@@ -38,6 +38,10 @@ Current features:
   1–300 recipes, 21 design recipes, existing item/recipe adjustments,
   Molten Core boss recipe drops, one-of-six epic ring category and their
   SQL/DBC/client contract.
+- [`classic-leatherworking-1-300.md`](classic-leatherworking-1-300.md) —
+  classic Leatherworking 1–300 recipes, 22 pattern recipes, permanent leg
+  reinforcements, existing item/recipe adjustments and their SQL/DBC/client
+  contract.
 
 Player-facing summaries, aggregate identifier ownership and collision rules for
 these features are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md);

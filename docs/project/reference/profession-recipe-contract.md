@@ -4,10 +4,11 @@ Referencia técnica para futuras features de profesiones (Cocina, Ingeniería,
 Sastrería, etc.) en AzerothCore 3.3.5a. Resume el modelo de datos, las reglas
 de localización DBC/SQL, el contrato de parches MPQ y el validador reutilizable.
 Las features de referencia implementadas son
-[`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md)
-y [`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md)
-(recetas de vendedor y de botín, objetos de diseño, material de botín,
-calidad 4 y categoría de límite de objeto).
+[`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md),
+[`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md) y
+[`../features/classic-leatherworking-1-300.md`](../features/classic-leatherworking-1-300.md)
+(recetas de vendedor y de botín, objetos de diseño/patrón, material de botín,
+calidad 4, categoría de límite de objeto y mejoras permanentes de pierna).
 
 ## 1. Datos que debe declarar cada feature
 
@@ -31,10 +32,17 @@ El spec declara como mínimo:
 - `expected_counts`, y si se ajustan filas existentes,
   `existing_updates` con el SQL, recuento esperado y columnas permitidas;
 - opcionales para recetas no enseñadas por instructor y contenido adicional:
-  `recipe_item_range`, `material_ids`, `trainer_recipe_range`,
+  `recipe_item_range`, `material_ids`, `trainer_recipe_range` o
+  `trainer_recipe_ranges` (varios tramos contiguos para conjuntos no
+  contiguos), `recipe_item_subclass` (por defecto `10`; Peletería usa `1`),
+  `recipe_item_binding_overrides` (mapa `id -> bonding` para patrones de botín
+  `binding=3` frente al `1` por defecto de diseños/patrones vendidos),
+  `classic_skill_cap` (techo de `TrivialSkillLineRankHigh` para no conceder
+  puntos de habilidad más allá del límite clásico, p. ej. `300`),
   `vendor_recipes` (ítem de diseño, vendedores, facción, rango y precio),
   `recipe_drops` (receta → diseño y jefes que lo sueltan), `loot_drops` y
-  `extra_tables` (`npc_vendor`, `creature_loot_template`);
+  `extra_tables` (`npc_vendor`, `creature_loot_template`,
+  `spell_script_names`);
 - restricciones opcionales validadas por el spec:
   `unique_equipped_item_ids`, `skill_required_item_ids`,
   `limit_category_items`, `recipe_item_use_spell` y
@@ -86,14 +94,19 @@ Ejemplo mínimo:
   `item_dbc` deben coincidir con `item_template` en clase, subclase,
   `SoundOverrideSubclass`, `Material`, `displayid`, `InventoryType` y `sheath`.
 - **Objetos de diseño y recetas de vendedor:** una receta no enseñada por
-  instructor usa un objeto de diseño BoP con clase `9`, subclase `10`,
-  `spellid_1=483` (trigger `0`), `spellid_2=<receta>` (trigger `6`),
-  `RequiredSkill=skill_line_id` y `RequiredSkillRank=MinSkillLineRank` de su
-  SLA. Los nombres en español siguen el patrón base `Boceto: <nombre>`. El
-  diseño debe existir en `item_template`, `item_template_locale`, `Item.dbc` y
-  `item_dbc`, y sus filas `npc_vendor` deben ser el producto exacto ítem ×
-  lista de vendedores, con `RequiredReputationFaction`/`RequiredReputationRank`
-  y `BuyPrice` coincidentes.
+  instructor usa un objeto de diseño/patrón con clase `9`, la subclase de la
+  profesión (`10` Joyería por defecto en el validador, `1` Peletería vía
+  `recipe_item_subclass`), `spellid_1=483` (trigger `0`),
+  `spellid_2=<receta>` (trigger `6`), `RequiredSkill=skill_line_id` y
+  `RequiredSkillRank=MinSkillLineRank` de su SLA. Los diseños/patrones son BoP
+  (`bonding=1`) por defecto; cualquier excepción explícita (p. ej. BoU
+  `bonding=3`, comerciables hasta aprenderlos) debe declararse en
+  `recipe_item_binding_overrides`. Los nombres en español siguen el patrón base
+  `Boceto: <nombre>` o `Patrón: <nombre>`. El diseño debe existir en
+  `item_template`, `item_template_locale`, `Item.dbc` y `item_dbc`, y sus filas
+  `npc_vendor` deben ser el producto exacto ítem × lista de vendedores, con
+  `RequiredReputationFaction`/`RequiredReputationRank` y `BuyPrice`
+  coincidentes.
 - **Materiales de botín:** un material nuevo se declara en `material_ids`,
   tiene fila propia en `item_template`/DBC y, si se usa como requisito de
   receta, aparece como reagente contiguo en las recetas que lo consumen. Los
@@ -104,8 +117,9 @@ Ejemplo mínimo:
 - **Recetas de botín:** una receta no enseñada por instructor puede obtenerse
   de jefes en lugar de venderse; se declara en `recipe_drops` (receta →
   `recipe_item`, lista `entries` de jefes, `chance`, `min_count`, `max_count`).
-  El objeto de diseño debe ser BoP, no tener facción/rango de reputación ni
-  `BuyPrice`, y cada entrada debe tener su fila exacta en
+  El objeto de diseño/patrón es BoP por defecto (o BoU si
+  `recipe_item_binding_overrides` lo declara), no tiene facción/rango de
+  reputación ni `BuyPrice`, y cada entrada debe tener su fila exacta en
   `creature_loot_template` (`Reference=0`, `QuestRequired=0`, `LootMode=1`).
   El spec debe declarar exactamente una de `vendor_recipes` o `recipe_drops`
   por receta no enseñada por instructor.
@@ -126,15 +140,36 @@ Ejemplo mínimo:
   `TrivialSkillLineRankHigh > TrivialSkillLineRankLow`; los IDs deben estar en
   el rango reservado y coincidir con `SkillLineAbility.dbc`.
 - **Instructores:** `trainer_spell` contiene exactamente el producto
-  `trainer_ids × recipe_spell_range`, con `ReqSkillLine = skill_line_id`,
-  `ReqSkillRank = SLA.MinSkillLineRank` y `MoneyCost > 0`.
-- **Mejoras temporales (opcional):** el hechizo de uso enlazado desde
-  `item_template.spellid_1` usa `Effect_1 = 54`
-  (`SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY`) y
-  `EffectMiscValue_1 = <ID de SpellItemEnchantment>`. Cada fila nueva de
-  `spellitemenchantment_dbc` debe estar referenciada por un hechizo de uso y
-  por al menos un objeto nuevo. Sin core patch ni módulo, la duración nativa es
-  de 3600 segundos (60 minutos) y el slot temporal es por pieza.
+  `trainer_ids × recetas enseñadas por instructor`, con
+  `ReqSkillLine = skill_line_id`, `ReqSkillRank = SLA.MinSkillLineRank` y
+  `MoneyCost > 0`. La lista de recetas de instructor puede ser un tramo
+  (`trainer_recipe_range`) o varios tramos no contiguos
+  (`trainer_recipe_ranges`).
+- **Mejoras de objeto (opcional):** el hechizo de uso enlazado desde
+  `item_template.spellid_1` puede usar:
+  - `Effect_1 = 54` (`SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY`) con
+    `EffectMiscValue_1 = <ID de SpellItemEnchantment>`: ocupa el espacio
+    temporal nativo (60 minutos por defecto sin core patch/módulo, por pieza);
+  - `Effect_1 = 53` (`SPELL_EFFECT_ENCHANT_ITEM`) con
+    `EffectMiscValue_1 = <ID de SpellItemEnchantment>` y
+    `EquippedItemClass`/`EquippedItemSubclass`/`EquippedItemInvTypes` acotando
+    la pieza objetivo: aplica un encantamiento permanente, consume una unidad
+    y sustituye el encantamiento permanente previo del mismo espacio. El
+    `RequiredLevel` del objeto consumible fija el nivel mínimo de personaje
+    para usarlo; `Spell.dbc` `BaseLevel` es la comprobación nativa de nivel de
+    prenda, pero el core compara con `RequiredLevel` de la prenda (o
+    `ItemLevel` si es 0), por lo que no sirve para exigir un `ItemLevel`
+    mínimo cuando la prenda tiene `RequiredLevel` distinto. Para ese caso,
+    dejar `BaseLevel=0` y usar un spell script/módulo (con filas
+    `spell_script_names`) que valide el `ItemLevel` real de la prenda antes de
+    consumir el objeto. El campo `MinLevel`/`requiredLevel` de
+    `SpellItemEnchantment` solo controla la aplicación de estadísticas en
+    `Player::ApplyEnchantment`; no rechaza el lanzamiento. Los encantamientos
+    permanentes de pierna nativos usan `Flags=1`
+    (`ENCHANTMENT_CAN_SOULBOUND`) para ligar la prenda encantada.
+  Cada fila nueva de `spellitemenchantment_dbc` debe estar referenciada por un
+  hechizo de uso (`53` o `54`) y por al menos un objeto nuevo, y cada hechizo
+  de uso nuevo debe estar referenciado por un objeto nuevo.
 - **Idempotencia:** el SQL de contenido nuevo es transaccional
   (`START TRANSACTION`/`COMMIT`) y cada `INSERT` de una tabla propia está
   precedido por un `DELETE` cuyas condiciones cubren todas las filas insertadas.
@@ -222,16 +257,17 @@ El validador replica el mapeo verificado para objetos nuevos de calidad 1–3:
   `≤35→(43,75)`, `≤40→(44,100)`, `≤45→(45,125)`, `≤50→(46,150)`,
   `≤55→(47,175)`, `≤60→(48,200)`, `>60→(48,225)`.
 
-La calidad 4 verificada contra objetos base 3.3.5a para armadura/abalorios/
-anillos normales desencantables de nivel de objeto 61–70 usa
-`DisenchantID=65` y `RequiredDisenchantSkill=225`; objetos con flags de no
-desencantar pueden quedar legítimamente en `(0, -1)` dentro de esa banda (por
-ejemplo, equipo JcJ). El validador extiende esa regla para calidad 4 en esa
-banda y devuelve `(0, -1)` fuera de ella; los objetos de diseño, materiales,
-bienes de comercio y objetos no desencantables deben mantener
-`DisenchantID=0` y `RequiredDisenchantSkill=-1`. Si una feature futura cubre
-otra calidad o banda no verificada, ampliar esta regla con evidencia en lugar
-de heredar el valor del objeto modelo.
+La calidad 4 verificada contra objetos base 3.3.5a para equipo normal
+desencantable (armas, escudos, armadura, abalorios y anillos) de nivel de objeto
+61–85 usa `DisenchantID=65` y `RequiredDisenchantSkill=225`; objetos con flags
+de no desencantar pueden quedar legítimamente en `(0, -1)` dentro de esa banda
+(por ejemplo, equipo JcJ). El validador aplica esa regla a calidad 4 de clase 2
+o 4 en esa banda y devuelve `(0, -1)` fuera de ella; los objetos que no son
+equipo (clase distinta de 2/4, como consumibles o materiales), los objetos de
+diseño/patrón y los bienes de comercio deben mantener `DisenchantID=0` y
+`RequiredDisenchantSkill=-1`. Si una feature futura cubre otra calidad o banda
+no verificada, ampliar esta regla con evidencia en lugar de heredar el valor
+del objeto modelo.
 
 ## 6. Instructor y línea de habilidad
 
@@ -239,12 +275,23 @@ Parejas verificadas en este repositorio:
 
 - Herrería clásica: `SkillLine = 164` e instructores `58`, `59` y `60`.
 - Joyería clásica: `SkillLine = 755` e instructores `111`, `112` y `113`
-  (IDs de la tabla `trainer`, no entradas de `creature_template`). Los diseños
-  de reputación base verificados se venden en Alba Argenta (`529`) por
-  `10856`/`10857`/`11536`, Hermandad del Torio (`59`) por `12944` y Círculo
-  Cenarion (`609`) por vendedores de profesión de Cenarion Hold (para Joyería
-  se usa `15179` Mishta). Los rangos de reputación `Honorable=5` y
-  `Reverenciado=6` se aplican en el ítem de diseño y el vendedor.
+  (IDs de la tabla `trainer`, no entradas de `creature_template`).
+- Peletería clásica: `SkillLine = 165`; en el dump base upstream las recetas
+  clásicas comunes aparecen en los templates `61`, `62` y `63`, pero **el
+  mapeo real de DEV puede diferir**: Akham (`16728`) usa `TrainerId=64` en DEV
+  aunque el dump upstream lo asigna a `61` y muestra `64` solo con subidas de
+  rango. Verificar siempre `creature_default_trainer`/`trainer_spell` en DEV e
+  incluir todos los templates de instructor no especializados que correspondan;
+  `105`/`106`/`107` son los instructores de especialización
+  Dragonscale/Elemental/Tribal y no deben mezclarse con las recetas comunes.
+  La cobertura de Peletería para `64` queda pendiente de acceso a DEV.
+  Los diseños de reputación base verificados
+  se venden en Alba Argenta (`529`) por `10856`/`10857`/`11536`, Hermandad del
+  Torio (`59`) por `12944` y Círculo Cenarion (`609`) por vendedores de
+  profesión de Cenarion Hold (para Joyería se usa `15179` Mishta; Peletería usa
+  `15179` Mishta y `11557` Meilosh para Timbermaw `576`). Los rangos de
+  reputación `Honorable=5`, `Reverenciado=6` y `Exaltado=7` se aplican en el
+  ítem de diseño/patrón y el vendedor.
 
 Para otra profesión, antes de reservar IDs o escribir el spec, consultar la
 base DEV (`trainer_spell`, `creature_template`) o los datos de módulo
