@@ -1,0 +1,349 @@
+{
+  "feature": "Classic Leatherworking 1-300",
+  "feature_doc": "docs/project/features/classic-leatherworking-1-300.md",
+  "skill_line_id": 165,
+  "trainer_ids": [
+    61,
+    62,
+    63
+  ],
+  "ranges": {
+    "item_template": [
+      92500,
+      92595
+    ],
+    "item_template_locale": [
+      92500,
+      92595
+    ],
+    "item_dbc": [
+      92500,
+      92595
+    ],
+    "spell_dbc": [
+      90500,
+      90581
+    ],
+    "skilllineability_dbc": [
+      30500,
+      30573
+    ],
+    "spellitemenchantment_dbc": [
+      4000,
+      4007
+    ]
+  },
+  "recipe_spell_range": [
+    90500,
+    90573
+  ],
+  "recipe_item_range": [
+    92574,
+    92595
+  ],
+  "extra_tables": [
+    "npc_vendor",
+    "creature_loot_template"
+  ],
+  "trainer_recipe_ranges": [
+    [
+      90500,
+      90545
+    ],
+    [
+      90566,
+      90571
+    ]
+  ],
+  "classic_skill_cap": 300,
+  "recipe_effect": 24,
+  "recipe_item_use_spell": 483,
+  "recipe_item_learn_trigger": 6,
+  "recipe_item_subclass": 1,
+  "recipe_item_binding_overrides": {},
+  "item_name_matches_recipe": true,
+  "item_locale_matches_recipe_name": true,
+  "recipe_item_one_to_one": true,
+  "check_disenchant_tiers": true,
+  "vendor_recipes": {
+    "90547": {
+      "recipe_item": 92575,
+      "vendors": [
+        11557
+      ],
+      "required_reputation_faction": 576,
+      "required_reputation_rank": 5,
+      "buy_price": 80000
+    },
+    "90552": {
+      "recipe_item": 92580,
+      "vendors": [
+        15179
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 5,
+      "buy_price": 80000
+    },
+    "90553": {
+      "recipe_item": 92581,
+      "vendors": [
+        10856,
+        10857
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 5,
+      "buy_price": 80000
+    },
+    "90555": {
+      "recipe_item": 92583,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 6,
+      "buy_price": 200000
+    },
+    "90556": {
+      "recipe_item": 92584,
+      "vendors": [
+        14921
+      ],
+      "required_reputation_faction": 270,
+      "required_reputation_rank": 6,
+      "buy_price": 200000
+    },
+    "90560": {
+      "recipe_item": 92588,
+      "vendors": [
+        15179
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 6,
+      "buy_price": 200000
+    },
+    "90564": {
+      "recipe_item": 92592,
+      "vendors": [
+        10856,
+        10857
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 7,
+      "buy_price": 350000
+    },
+    "90565": {
+      "recipe_item": 92593,
+      "vendors": [
+        10856,
+        10857
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 7,
+      "buy_price": 350000
+    },
+    "90572": {
+      "recipe_item": 92594,
+      "vendors": [
+        11557
+      ],
+      "required_reputation_faction": 576,
+      "required_reputation_rank": 5,
+      "buy_price": 60000
+    },
+    "90573": {
+      "recipe_item": 92595,
+      "vendors": [
+        15179
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 5,
+      "buy_price": 60000
+    }
+  },
+  "recipe_drops": {
+    "90546": {
+      "recipe_item": 92574,
+      "entries": [
+        10440
+      ],
+      "chance": 20,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90548": {
+      "recipe_item": 92576,
+      "entries": [
+        11489
+      ],
+      "chance": 20,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90549": {
+      "recipe_item": 92577,
+      "entries": [
+        1853
+      ],
+      "chance": 20,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90550": {
+      "recipe_item": 92578,
+      "entries": [
+        10363
+      ],
+      "chance": 20,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90551": {
+      "recipe_item": 92579,
+      "entries": [
+        9017
+      ],
+      "chance": 20,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90554": {
+      "recipe_item": 92582,
+      "entries": [
+        11982
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90557": {
+      "recipe_item": 92585,
+      "entries": [
+        14507
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90558": {
+      "recipe_item": 92586,
+      "entries": [
+        12435
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90559": {
+      "recipe_item": 92587,
+      "entries": [
+        11983
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90561": {
+      "recipe_item": 92589,
+      "entries": [
+        15339
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90562": {
+      "recipe_item": 92590,
+      "entries": [
+        15510
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90563": {
+      "recipe_item": 92591,
+      "entries": [
+        15509
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    }
+  },
+  "existing_updates": {
+    "sql": "data/sql/custom/db_world/classic_leatherworking_rebalance.sql",
+    "item_template": {
+      "count": 80,
+      "allowed_columns": [
+        "stat_type1",
+        "stat_type2",
+        "stat_type3",
+        "stat_type4",
+        "stat_type5",
+        "stat_type6",
+        "stat_type7",
+        "stat_type8",
+        "stat_type9",
+        "stat_type10",
+        "stat_value1",
+        "stat_value2",
+        "stat_value3",
+        "stat_value4",
+        "stat_value5",
+        "stat_value6",
+        "stat_value7",
+        "stat_value8",
+        "stat_value9",
+        "stat_value10",
+        "RequiredLevel"
+      ]
+    },
+    "spell_dbc": {
+      "count": 37,
+      "allowed_columns": [
+        "Reagent_1",
+        "Reagent_2",
+        "Reagent_3",
+        "Reagent_4",
+        "Reagent_5",
+        "Reagent_6",
+        "Reagent_7",
+        "Reagent_8",
+        "ReagentCount_1",
+        "ReagentCount_2",
+        "ReagentCount_3",
+        "ReagentCount_4",
+        "ReagentCount_5",
+        "ReagentCount_6",
+        "ReagentCount_7",
+        "ReagentCount_8"
+      ]
+    }
+  },
+  "sql": {
+    "new_content": "data/sql/custom/db_world/classic_leatherworking_recipes.sql"
+  },
+  "manifest": "data/sql/custom/db_world/manifest.txt",
+  "dbc_dir": "dbc",
+  "client_patches": {
+    "root": [
+      "client_patches/regular_client/patch-Z.mpq",
+      "client_patches/hd_client/patch-Z.mpq"
+    ],
+    "locale": [
+      "client_patches/patch-enUS-Z.mpq",
+      "client_patches/patch-esES-Z.mpq"
+    ]
+  },
+  "expected_counts": {
+    "item_template": 96,
+    "item_template_locale": 96,
+    "item_dbc": 96,
+    "spell_dbc": 82,
+    "skilllineability_dbc": 74,
+    "spellitemenchantment_dbc": 8,
+    "trainer_spell": 156,
+    "npc_vendor": 13,
+    "creature_loot_template": 12
+  }
+}

@@ -1,6 +1,6 @@
 # Contenido custom e inventario de identificadores
 
-**Revisión de fuentes versionadas:** 23 de diciembre de 2026.
+**Revisión de fuentes versionadas:** 24 de diciembre de 2026.
 **Ámbito:** contenido definido en este repositorio, sus contratos con DBC/cliente y los identificadores que consume o modifica. La base de conocimiento relacionada vive en [`docs/project/`](README.md).
 
 > [!IMPORTANT]
@@ -134,6 +134,14 @@ Cada ruta o ala tiene su propia curiosidad (`90010`–`90035`), su vendedor (`90
 - **Restricciones:** anillos y collares se ligan al equipar; las figurillas se ligan al recoger, exigen Joyería `755` en el rango de la receta y son únicas equipadas; los anillos y figurillas son únicos equipados; los seis anillos épicos comparten una categoría de límite `ItemLimitCategory` `100` (`Burning Forge Rings` / `Anillos de la Forja Ardiente`) que permite solo uno equipado. Los anillos épicos pueden venderse, enviarse por correo y subastarse.
 - **Contrato técnico, desviaciones y matriz de validación:** [`features/classic-jewelry-1-300.md`](features/classic-jewelry-1-300.md).
 
+#### 🧵 Peletería clásica 1–300
+
+- **74 recetas nuevas** de Peletería para habilidad 1–300 y nivel de uso 5–60: 66 piezas de equipo (cuero y malla) y **8 refuerzos permanentes para piernas**. **52** (`P001`–`P046` y `P067`–`P072`) se aprenden en los instructores actualmente cubiertos (`TrainerId` `61`, `62` y `63`, ambas facciones); las ramas de especialización Tribal, Elemental y Escamas de dragón y las alternativas clásicas de nivel 45 (`29964`, `29970`, `29971`) quedan intactas. **Pendiente (bloqueado por acceso a DEV):** en el entorno activo Akham (`16728`) usa `TrainerId=64` y no ve las recetas nuevas; falta auditar el mapeo real de instructores y ampliar la cobertura (al menos a `64`).
+- **Patrones (`P047`–`P066` y `P073`–`P074`):** 22 recetas no enseñadas por instructor usan objetos de patrón (`Patrón: …`) ligados al recoger. 10 se venden por reputación (Timbermaw Honorable `P048`/`P073`; Cenarion Honorable `P053`/`P074` y Reverenciado `P061`; Alba Argenta Honorable `P054` y Exaltado `P065`/`P066`; Hermandad del Torio Reverenciado `P056`; Tribu Zandalar Reverenciado `P057`) y 12 caen de jefes de mazmorra/banda al 20 % o 35 % con una copia máxima por muerte.
+- **Refuerzos de pierna (`P067`–`P074`):** consumibles comerciables que aplican un encantamiento permanente en el espacio nativo de piernas (`SPELL_EFFECT_ENCHANT_ITEM`), consumen una unidad, exigen nivel de usuario y un umbral nativo de nivel de prenda (`BaseLevel` frente a `RequiredLevel`, limitado a 60 para `P073`/`P074`), sustituyen el encantamiento permanente existente (incluidos hilos de sastrería), ligan la prenda encantada y no se duplican en la misma pieza.
+- **80 objetos existentes ajustados** (estadísticas fijas; 5 piezas de malla pasan además a nivel 40) y **37 recetas existentes ajustadas** en sus materiales (42 filas de ahorro). Los ajustes conservan nombre, nivel de objeto, calidad, modelo, vinculación, armadura, resistencias, conjuntos y efectos existentes.
+- **Sin material nuevo, módulo ni parche de core:** los materiales de banda son objetos base existentes y los refuerzos usan el mecanismo nativo de encantamiento permanente. El contrato técnico, las desviaciones y la matriz de validación están en [`features/classic-leatherworking-1-300.md`](features/classic-leatherworking-1-300.md).
+
 ### <a id="transfiguracion"></a>✨ Transfiguración
 
 - La **Marca de Transfiguración** (`90001`) es la moneda propia del sistema de apariencias. Se obtiene al 100 % de jefes seleccionados de mazmorras de nivel alto y bandas clásicas:
@@ -205,6 +213,10 @@ Estos servicios proceden de módulos instalados; el catálogo los incluye porque
 | `spell_dbc` / `Spell.dbc` | `90400`–`90473` | 74 recetas nuevas de Joyería | `classic_jewelry_recipes.sql` y DBC | Presentes en `dbc/Spell.dbc` y en ambos parches de idioma; nombres en `enUS` y `esES`. Despliegue no verificado. |
 | `skilllineability_dbc` / `SkillLineAbility.dbc` | `30400`–`30473` | 74 filas de recetas de Joyería (línea `755`) | `classic_jewelry_recipes.sql` y DBC | Presentes en `dbc/SkillLineAbility.dbc` y en ambos parches raíz. Despliegue no verificado. |
 | `itemlimitcategory_dbc` / `ItemLimitCategory.dbc` | `100` | Categoría `Burning Forge Rings` / `Anillos de la Forja Ardiente` (cantidad 1) para los seis anillos épicos | `classic_jewelry_recipes.sql` y DBC | Presente en `dbc/ItemLimitCategory.dbc`, overlay de servidor y ambos parches raíz. Despliegue no verificado. |
+| `item_template` / `item_dbc` / `Item.dbc` | `92500`–`92573`, `92574`–`92595` | 74 objetos nuevos de Peletería y 22 patrones (`Patrón: …`) | `classic_leatherworking_recipes.sql` y DBC | Presentes en `dbc/Item.dbc` y en ambos parches raíz; el SQL también crea `item_dbc` y `item_template_locale` esES. Despliegue no verificado. |
+| `spell_dbc` / `Spell.dbc` | `90500`–`90581` | 74 recetas nuevas de Peletería y 8 hechizos de uso de refuerzos permanentes | `classic_leatherworking_recipes.sql` y DBC | Presentes en `dbc/Spell.dbc` y en ambos parches de idioma; nombres/descripciones en `enUS` y `esES`. Despliegue no verificado. |
+| `skilllineability_dbc` / `SkillLineAbility.dbc` | `30500`–`30573` | 74 filas de recetas de Peletería (línea `165`) | `classic_leatherworking_recipes.sql` y DBC | Presentes en `dbc/SkillLineAbility.dbc` y en ambos parches raíz. Despliegue no verificado. |
+| `spellitemenchantment_dbc` / `SpellItemEnchantment.dbc` | `4000`–`4007` | 8 definiciones de refuerzos permanentes de pierna de Peletería | `classic_leatherworking_recipes.sql` y DBC | Presentes en `dbc/SpellItemEnchantment.dbc` y en ambos parches raíz; overlay de servidor en el SQL. Despliegue no verificado. |
 | `creature_template` | `90200`–`90203` | Jinetes Oscuros vendedores de bandas | `raid_gear_vendor_npc.sql` | Plantillas y modelos definidos; visualización depende de display `90100` y DBC/cliente. |
 | `creature_template` | `90210`–`90211` | Abraham West y Pancratius Ward, instructores de paladín Renegado | `forsaken_paladin.sql` | Modelos nativos `1583`/`1578`; usan `creature_default_trainer` 4 y 6. |
 | `creature_template` | `90300`–`90325` | Jinetes Oscuros vendedores de mazmorras | `dungeon_gear_vendor_npc.sql` | Plantillas y modelos definidos; visualización depende de display `90100`. |
@@ -243,6 +255,10 @@ La política vigente es [`ADR-0008`](decisions/ADR-0008-custom-id-allocation-pol
 | `spell_dbc` / `Spell.dbc` | `90400-90499` | Classic Jewelry 1-300 | active | 74 IDs usados (`90400`–`90473`); cola `90474`–`90499` reservada. |
 | `skilllineability_dbc` / `SkillLineAbility.dbc` | `30400-30499` | Classic Jewelry 1-300 | active | 74 IDs usados (`30400`–`30473`); cola `30474`–`30499` reservada. |
 | `itemlimitcategory_dbc` / `ItemLimitCategory.dbc` | `100-199` | Classic Jewelry 1-300 | active | 1 ID usado (`100`); bloque contiguo de 100 alineado al siguiente límite tras el máximo base `85`; cola `101`–`199` reservada. |
+| `item_template` / `Item.dbc` | `92500-92599` | Classic Leatherworking 1-300 | active | 96 IDs usados (`92500`–`92595`: 74 objetos y 22 patrones); cola `92596`-`92599` reservada. |
+| `spell_dbc` / `Spell.dbc` | `90500-90599` | Classic Leatherworking 1-300 | active | 82 IDs usados (`90500`–`90581`: 74 recetas y 8 hechizos de uso); cola `90582`-`90599` reservada. |
+| `skilllineability_dbc` / `SkillLineAbility.dbc` | `30500-30599` | Classic Leatherworking 1-300 | active | 74 IDs usados (`30500`–`30573`); cola `30574`-`30599` reservada. |
+| `spellitemenchantment_dbc` / `SpellItemEnchantment.dbc` | `4000-4099` | Classic Leatherworking 1-300 | active | 8 IDs usados (`4000`–`4007`); cola `4008`-`4099` reservada. |
 
 Usa `python3 scripts/agent/check_custom_id.py suggest --domain <dominio> --size 100` para obtener un candidato y añade aquí la fila antes de implementar. Formato de fila (sustituye los marcadores por el dominio y el bloque reales):
 
@@ -292,6 +308,10 @@ Estos IDs ya existían y no son asignaciones nuevas, pero están consumidos o al
 | `spell_dbc` / `Spell.dbc` | `25493`, `26925`, `32259`, `26926`, `25283`, `26928`, `25490`, `32801`, `37818`, `25287`, `36523`, `38175`, `25305`, `25498`, `32807`, `25321`, `25612`, `32808`, `26872`, `26873`, `63743`, `26874`, `26875`, `26876`, `26878`, `26881`, `32809`, `26882`, `26896`, `26897`, `26900`, `26903`, `26906`, `26909`, `26910`, `26911`, `26912`, `26914` | 38 recetas existentes: array final de materiales y cantidades actualizado. | `classic_jewelry_rebalance.sql` y DBC |
 | `creature_loot_template` | jefes `12118`, `11982`, `12259`, `12057`, `12264`, `12056` / objetos `92489`–`92494` | 6 filas nuevas de botín al 100 % (1 unidad) de diseños épicos de Joyería (Lucifron, Magmadar, Gehennas, Garr, Shazzrah y Baron Geddon). | `classic_jewelry_recipes.sql` |
 | `npc_vendor` | vendedores `10856`, `10857`, `11536`, `12944`, `15179` / objetos `92474`–`92488` | 41 filas nuevas de venta de diseños raros de Joyería (no crean NPC nuevos). | `classic_jewelry_recipes.sql` |
+| `item_template` | `2300`, `2307`, `2315`, `2317`, `4239`, `4243`, `4244`, `4246`, `4247`, `4249`, `4250`, `4254`, `4255`, `4256`, `4257`, `4258`, `4259`, `4260`, `5783`, `5961`, `5962`, `5964`, `5966`, `7280`, `7281`, `7352`, `7378`, `8185`, `8187`, `8189`, `8191`, `8198`, `8200`, `8201`, `8202`, `8203`, `8204`, `8205`, `8206`, `8207`, `8208`, `8209`, `15045`, `15046`, `15048`, `15049`, `15053`, `15054`, `15055`, `15068`, `15069`, `15070`, `15071`, `15072`, `15073`, `15075`, `15076`, `15077`, `15078`, `15079`, `15080`, `15081`, `15082`, `15084`, `15090`, `15091`, `15092`, `15093`, `15094`, `15095`, `15096`, `19688`, `19689`, `20295`, `20476`, `20477`, `20478`, `22759`, `22760`, `22761` | 80 objetos existentes: estadísticas fijas actualizadas desde el libro; `8187`, `8189`, `8198`, `8203` y `8205` pasan además a nivel 40. Se conservan armadura, resistencias, conjuntos y efectos. | `classic_leatherworking_rebalance.sql` |
+| `spell_dbc` / `Spell.dbc` | `2160`, `3761`, `3772`, `3773`, `3775`, `3776`, `7135`, `10509`, `10511`, `10518`, `10525`, `10533`, `10542`, `10552`, `10554`, `10556`, `10564`, `10568`, `10570`, `19050`, `19052`, `19060`, `19064`, `19070`, `19072`, `19075`, `19077`, `19082`, `19088`, `19089`, `19091`, `19100`, `19102`, `19103`, `24124`, `24125`, `24654` | 37 recetas existentes: array final de materiales y cantidades actualizado. | `classic_leatherworking_rebalance.sql` y DBC |
+| `creature_loot_template` | jefes `10440`, `11489`, `1853`, `10363`, `9017`, `11982`, `14507`, `12435`, `11983`, `15339`, `15510`, `15509` / objetos `92574`–`92595` | 12 filas nuevas de botín de patrones de Peletería al 20 % (mazmorra) o 35 % (banda), una copia máxima. | `classic_leatherworking_recipes.sql` |
+| `npc_vendor` | vendedores `11557`, `15179`, `10856`, `10857`, `12944`, `14921` / objetos `92574`–`92595` | 13 filas nuevas de venta de patrones de Peletería (no crean NPC nuevos). | `classic_leatherworking_recipes.sql` |
 
 <a id="solapamientos"></a>
 ### Solapamientos numéricos intencionados

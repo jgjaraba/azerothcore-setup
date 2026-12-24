@@ -26,3 +26,5 @@ classic_blacksmithing_recipes.sql
 classic_blacksmithing_rebalance.sql
 classic_jewelry_recipes.sql
 classic_jewelry_rebalance.sql
+classic_leatherworking_recipes.sql
+classic_leatherworking_rebalance.sql

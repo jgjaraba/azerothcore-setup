@@ -109,15 +109,19 @@ def expected_disenchant(
 ) -> tuple[int, int]:
     """Return the verified 3.3.5a disenchant pair for qualities 1-4.
 
-    Quality-4 rule covers normal disenchantable class-4 armor/trinkets/rings
-    in item-level band 61-70. Items with no-disenchant flags can legitimately
-    use (0, -1) even in that band; other quality-4 bands remain unverified.
+    Only equipment (class 2 weapons and class 4 armor) can be disenchanted.
+    Quality-4 normal disenchantable equipment in item-level band 61-85 uses
+    (65, 225); items with no-disenchant flags/PvP items can legitimately use
+    (0, -1) in that band. Other classes/bands remain non-disenchantable.
     """
 
+    if item_class not in (2, 4):
+        return 0, -1
     if quality == 4:
-        # Verified against 3.3.5a base items (e.g. ring 18543): normal
-        # quality-4 armor/trinkets/rings at item level 61-70 use (65, 225).
-        if 61 <= item_level <= 70 and item_class == 4:
+        # Verified against 3.3.5a base equipment (e.g. rings 18543 and 20600,
+        # armor 22652/22661/22664/22669, weapons up to ilvl 79): normal
+        # quality-4 equipment in item level 61-85 uses (65, 225).
+        if 61 <= item_level <= 85:
             return 65, 225
         return 0, -1
     if quality not in (2, 3):
@@ -250,15 +254,29 @@ class ProfessionValidator:
             for table, value in spec["ranges"].items()
         }
         self.recipe_ids = _range_ids(spec["recipe_spell_range"], "recipe_spell_range")
-        if spec.get("recipe_item_range"):
-            self.recipe_item_ids = _range_ids(spec["recipe_item_range"], "recipe_item_range")
-        self.recipe_item_ids = self.recipe_item_ids or set()
+        self.recipe_item_ids = _range_ids(spec["recipe_item_range"], "recipe_item_range") if spec.get("recipe_item_range") else set()
         self.material_ids = {int(value) for value in spec.get("material_ids", [])}
-        self.trainer_recipe_ids = (
-            _range_ids(spec["trainer_recipe_range"], "trainer_recipe_range")
-            if spec.get("trainer_recipe_range")
-            else set(self.recipe_ids)
+        self.recipe_item_subclass = int(spec.get("recipe_item_subclass", 10))
+        self.classic_skill_cap = (
+            int(spec["classic_skill_cap"])
+            if spec.get("classic_skill_cap") is not None
+            else None
         )
+        self.recipe_item_binding_overrides = {
+            int(key): int(value)
+            for key, value in spec.get("recipe_item_binding_overrides", {}).items()
+        }
+        if spec.get("trainer_recipe_ranges"):
+            trainer_ids: set[int] = set()
+            for index, value in enumerate(spec["trainer_recipe_ranges"]):
+                trainer_ids |= _range_ids(value, f"trainer_recipe_ranges[{index}]")
+            self.trainer_recipe_ids = trainer_ids
+        elif spec.get("trainer_recipe_range"):
+            self.trainer_recipe_ids = _range_ids(
+                spec["trainer_recipe_range"], "trainer_recipe_range"
+            )
+        else:
+            self.trainer_recipe_ids = set(self.recipe_ids)
         raw_vendor = spec.get("vendor_recipes", {})
         if not isinstance(raw_vendor, Mapping):
             raise ValueError("vendor_recipes must be an object")
@@ -594,10 +612,15 @@ class ProfessionValidator:
             row = self.items.get(recipe_item_id)
             if row is None:
                 continue
-            if row.get("class") != 9 or row.get("subclass") != 10:
-                self.fail(f"recipe item {recipe_item_id}: expected class 9 subclass 10")
-            if row.get("bonding") != 1:
-                self.fail(f"recipe item {recipe_item_id}: expected bind-on-pickup")
+            if row.get("class") != 9 or row.get("subclass") != self.recipe_item_subclass:
+                self.fail(
+                    f"recipe item {recipe_item_id}: expected class 9 subclass {self.recipe_item_subclass}"
+                )
+            expected_binding = self.recipe_item_binding_overrides.get(recipe_item_id, 1)
+            if row.get("bonding") != expected_binding:
+                self.fail(
+                    f"recipe item {recipe_item_id}: expected bonding={expected_binding}, got {row.get('bonding')!r}"
+                )
             if row.get("RequiredSkill") != self.spec["skill_line_id"]:
                 self.fail(
                     f"recipe item {recipe_item_id}: RequiredSkill={row.get('RequiredSkill')!r}, expected {self.spec['skill_line_id']}"
@@ -971,6 +994,14 @@ class ProfessionValidator:
                 self.fail(
                     f"skilllineability_dbc {sla_id}: TrivialSkillLineRankHigh={high} must exceed Low={low}"
                 )
+            if (
+                self.classic_skill_cap is not None
+                and isinstance(high, int)
+                and high > self.classic_skill_cap
+            ):
+                self.fail(
+                    f"skilllineability_dbc {sla_id}: TrivialSkillLineRankHigh={high} exceeds classic skill cap {self.classic_skill_cap}"
+                )
             self.slas_by_spell[spell_id] = row
         missing = self.recipe_ids - seen_spells
         if missing:
@@ -997,14 +1028,14 @@ class ProfessionValidator:
     def _validate_enchantments(self) -> None:
         enchant_ids = self.ranges.get("spellitemenchantment_dbc")
         use_spells: dict[int, list[int]] = {}
-        effect54_ids: set[int] = set()
+        effect_ids: set[int] = set()
         for spell_id, row in sorted(self.spells.items()):
-            if row.get("Effect_1") == 54:
-                effect54_ids.add(spell_id)
+            if row.get("Effect_1") in (53, 54):
+                effect_ids.add(spell_id)
                 enchant_id = row.get("EffectMiscValue_1")
                 if enchant_ids is None:
                     self.fail(
-                        f"spell {spell_id}: temporary enchant effect present but no spellitemenchantment_dbc range configured"
+                        f"spell {spell_id}: enchantment effect present but no spellitemenchantment_dbc range configured"
                     )
                 elif enchant_id not in enchant_ids:
                     self.fail(
@@ -1023,12 +1054,12 @@ class ProfessionValidator:
         referenced_use_spells: set[int] = set()
         for item_id, item in sorted(self.items.items()):
             use_spell_id = item.get("spellid_1")
-            if use_spell_id in effect54_ids:
+            if use_spell_id in effect_ids:
                 referenced_use_spells.add(use_spell_id)
-        missing_use = effect54_ids - referenced_use_spells
+        missing_use = effect_ids - referenced_use_spells
         if missing_use:
             self.fail(
-                f"temporary-enchant spell(s) not referenced by any new item: {sorted(missing_use)[:8]}"
+                f"enchantment use spell(s) not referenced by any new item: {sorted(missing_use)[:8]}"
             )
         for item_id, item in sorted(self.items.items()):
             for slot in range(1, 6):
@@ -1036,8 +1067,8 @@ class ProfessionValidator:
                 spell_id = item.get(field)
                 if isinstance(spell_id, int) and spell_id != 0:
                     if spell_id in self.spells:
-                        # New spell references are covered above for effect 54.
-                        if self.spells[spell_id].get("Effect_1") == 54:
+                        # New spell references are covered above for effects 53/54.
+                        if self.spells[spell_id].get("Effect_1") in (53, 54):
                             if self.spells[spell_id].get("EffectMiscValue_1") not in enchant_ids:
                                 self.fail(
                                     f"item {item_id}: {field}={spell_id} references an invalid enchantment"

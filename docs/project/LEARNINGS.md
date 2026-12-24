@@ -245,17 +245,61 @@ Check: validate the new category row and overlay with
 Symptom: copying a model item's `DisenchantID`/`RequiredDisenchantSkill` to a
 new quality-4 item produces wrong disenchant results.
 
-Cause: against 3.3.5a base data, normal disenchantable quality-4
-armor/trinkets/rings in item-level band 61–70 use `DisenchantID=65`,
-`RequiredDisenchantSkill=225` (verified on base rings such as `18543`). Items
-carrying no-disenchant flags can legitimately have `(0, -1)` even in that band
-(e.g. some PvP gear). Outside that band quality-4 values are not covered by
-the current project rule; design items and trade materials are not
-disenchantable (`0`/`-1`).
+Cause: against 3.3.5a base data, normal disenchantable quality-4 equipment
+(class 2 weapons and class 4 armor/trinkets/rings) in item-level band 61–85
+uses `DisenchantID=65`, `RequiredDisenchantSkill=225` (verified on base items
+such as ring `18543` up to Naxxramas armor `22652`/`22661` and weapons up to
+ilvl 79). Items carrying no-disenchant/PvP flags can legitimately have
+`(0, -1)` even in that band. Non-equipment classes (`class=0` consumables,
+design/pattern items and trade materials) are not disenchantable and must keep
+`(0, -1)` regardless of quality.
 
 Check: `expected_disenchant` in
 `scripts/agent/validate_profession_feature.py` and its unit tests cover the
-verified quality-4 band and reject the old quality-1..3-only assumption.
+verified quality-4 band 61–85, non-equipment `(0, -1)` handling and reject the
+old quality-1..3-only assumption.
+
+### Permanent leg enchantments use the native effect 53 slot and an ItemLevel hook
+
+Symptom: a new permanent leg reinforcement has no item-level restriction,
+rejects eligible garments, or does not bind the enchanted item.
+
+Cause: `SPELL_EFFECT_ENCHANT_ITEM` (`53`) applies `SpellItemEnchantment` in
+`PERM_ENCHANTMENT_SLOT`, replacing any existing permanent leg enchantment
+(spellthreads and other leg kits). The native item-level check compares
+`Spell.BaseLevel` with the target item's `RequiredLevel` when non-zero (only
+falling back to `ItemLevel` when `RequiredLevel=0`), so setting `BaseLevel` to
+a garment item-level minimum rejects classic endgame pants whose `RequiredLevel`
+is lower and accepts low-item-level items with a high required level. If a
+true minimum `ItemLevel` is required, keep `BaseLevel=0` and bind a spell
+script module through `spell_script_names` that rejects casts below the sheet
+value before the effect consumes a reinforcement (requires module rebuild). If
+that complication is not justified, use native `BaseLevel` against
+`RequiredLevel` and cap thresholds at the classic level-60 maximum as an
+explicit design relaxation (Classic Leatherworking `P073`/`P074` both use 60).
+The reinforcement item's `RequiredLevel` enforces the character-level use gate;
+`SpellItemEnchantment.requiredLevel` (`MinLevel`) only gates stat application
+in `Player::ApplyEnchantment`. Native leg enchantments use `Flags=1`
+(`ENCHANTMENT_CAN_SOULBOUND`) so the enchanted item binds. Unlike effect `54`
+(`SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY`), no 3600-second duration applies.
+
+Check: validate effect `53`/`54` spell-to-enchantment references together,
+keep `EquippedItemClass=4`, `EquippedItemSubclass=31`,
+`EquippedItemInvTypes=128` for legs, and record explicitly whether true
+`ItemLevel` gating (module/core script) or native `RequiredLevel` approximation
+is implemented; see
+[`features/classic-leatherworking-1-300.md`](features/classic-leatherworking-1-300.md).
+
+### Recipes above the classic cap need clamped SkillLineAbility thresholds
+
+Symptom: recipes with minimum skill 300 still grant skill points at skill 300
+after the profession cap is raised above 300.
+
+Cause: `Player::UpdateCraftSkill` derives the gain chance from
+`TrivialSkillLineRankHigh`/`Low`; setting `High = minimum + 30` leaves 300-skill
+recipes orange at skill 300. Clamp `TrivialSkillLineRankHigh` to the classic
+cap (300) and keep `Low < High` (e.g. `min(minimum + 10, High - 1)`); the
+validator's optional `classic_skill_cap` enforces the cap.
 
 ### Adjusting existing content needs explicit rollback, not just new IDs
 
@@ -318,6 +362,21 @@ stock AzerothCore. An upstream AzerothCore update is a coordinated ecosystem
 exercise, not a core-only upgrade. A module that previously compiled can stop
 compiling after a module update; check the module revisions before diagnosing a
 core build failure.
+
+### Classic Leatherworking trainer mappings differ between upstream dumps and DEV
+
+The upstream 3.3.5a base dump has classic Leatherworking recipes
+(`ReqSkillLine=165`, ranks up to 300) on `TrainerId` `61`, `62` and `63`, with
+`64` containing only rank-up spells and `105`/`106`/`107` as the
+Dragonscale/Elemental/Tribal specialization trainers. However, the active DEV
+environment maps **Akham (`16728`) to `TrainerId=64`** (not `61`), so new
+classic recipes added only to `61`/`62`/`63` are missing from that instructor.
+Never treat an upstream SQL dump as authoritative for trainer coverage: inspect
+the live `creature_default_trainer`/`trainer_spell` mappings for every
+profession trainer NPC and include all non-specialization templates found. The
+Leatherworking feature is currently pending a DEV trainer audit and coverage
+for `64`; see
+[`features/classic-leatherworking-1-300.md`](features/classic-leatherworking-1-300.md).
 
 ### AzerothCore codestyle scans the whole tree
 
