@@ -78,7 +78,8 @@ Client DBC localized blocks and SQL `*_dbc` labels use different locale order.
 For example in `Spell.dbc` the `Name` block starts at 136: enUS is 136, real
 client esES is **142**, and the SQL column labelled `Name_Lang_esES` is index
 145. `SpellItemEnchantment.dbc` `Name` is 14/20 in the client and 23 in the SQL
-label. Use `scripts/lib/dbc_locales.py` (`dbc_locale_field`,
+label. `ItemLimitCategory.dbc` `Name` starts at 1: client enUS/esES are 1/7 and
+the SQL `Name_Lang_esES` label is 10. Use `scripts/lib/dbc_locales.py` (`dbc_locale_field`,
 `sql_locale_field`, `get_localized_string`, `find_nonempty_locales`) rather
 than hardcoding or inferring from SQL column names. Tracked DBC files store
 Spanish only in the real client slot (`+6`); SQL overlays duplicate it into

@@ -1,0 +1,415 @@
+{
+  "feature": "Classic Jewelry 1-300",
+  "feature_doc": "docs/project/features/classic-jewelry-1-300.md",
+  "skill_line_id": 755,
+  "trainer_ids": [
+    111,
+    112,
+    113
+  ],
+  "ranges": {
+    "item_template": [
+      92400,
+      92494
+    ],
+    "item_template_locale": [
+      92400,
+      92494
+    ],
+    "item_dbc": [
+      92400,
+      92494
+    ],
+    "spell_dbc": [
+      90400,
+      90473
+    ],
+    "skilllineability_dbc": [
+      30400,
+      30473
+    ],
+    "itemlimitcategory_dbc": [
+      100,
+      100
+    ]
+  },
+  "recipe_spell_range": [
+    90400,
+    90473
+  ],
+  "recipe_item_range": [
+    92474,
+    92494
+  ],
+  "extra_tables": [
+    "npc_vendor",
+    "creature_loot_template"
+  ],
+  "trainer_recipe_range": [
+    90400,
+    90452
+  ],
+  "recipe_effect": 24,
+  "recipe_item_use_spell": 483,
+  "recipe_item_learn_trigger": 6,
+  "item_name_matches_recipe": true,
+  "item_locale_matches_recipe_name": true,
+  "recipe_item_one_to_one": true,
+  "check_disenchant_tiers": true,
+  "unique_equipped_item_ids": [
+    92400,
+    92401,
+    92405,
+    92407,
+    92409,
+    92411,
+    92413,
+    92415,
+    92417,
+    92419,
+    92421,
+    92423,
+    92425,
+    92427,
+    92428,
+    92429,
+    92431,
+    92433,
+    92435,
+    92436,
+    92438,
+    92440,
+    92442,
+    92444,
+    92445,
+    92446,
+    92448,
+    92450,
+    92452,
+    92453,
+    92454,
+    92455,
+    92456,
+    92457,
+    92458,
+    92465,
+    92466,
+    92467,
+    92468,
+    92469,
+    92470,
+    92471,
+    92472,
+    92473
+  ],
+  "skill_required_item_ids": {
+    "92428": 200,
+    "92429": 205,
+    "92435": 235,
+    "92436": 240,
+    "92445": 285,
+    "92446": 285
+  },
+  "limit_category_items": {
+    "92468": 100,
+    "92469": 100,
+    "92470": 100,
+    "92471": 100,
+    "92472": 100,
+    "92473": 100
+  },
+  "vendor_recipes": {
+    "90453": {
+      "recipe_item": 92474,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90454": {
+      "recipe_item": 92475,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90455": {
+      "recipe_item": 92476,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90456": {
+      "recipe_item": 92477,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90457": {
+      "recipe_item": 92478,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90458": {
+      "recipe_item": 92479,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90459": {
+      "recipe_item": 92480,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 50000
+    },
+    "90460": {
+      "recipe_item": 92481,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 50000
+    },
+    "90461": {
+      "recipe_item": 92482,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 50000
+    },
+    "90462": {
+      "recipe_item": 92483,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 50000
+    },
+    "90463": {
+      "recipe_item": 92484,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 50000
+    },
+    "90464": {
+      "recipe_item": 92485,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 50000
+    },
+    "90465": {
+      "recipe_item": 92486,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90466": {
+      "recipe_item": 92487,
+      "vendors": [
+        15179
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90467": {
+      "recipe_item": 92488,
+      "vendors": [
+        10856,
+        10857,
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    }
+  },
+  "recipe_drops": {
+    "90468": {
+      "recipe_item": 92489,
+      "entries": [
+        12118
+      ],
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90469": {
+      "recipe_item": 92490,
+      "entries": [
+        11982
+      ],
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90470": {
+      "recipe_item": 92491,
+      "entries": [
+        12259
+      ],
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90471": {
+      "recipe_item": 92492,
+      "entries": [
+        12057
+      ],
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90472": {
+      "recipe_item": 92493,
+      "entries": [
+        12264
+      ],
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90473": {
+      "recipe_item": 92494,
+      "entries": [
+        12056
+      ],
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    }
+  },
+  "existing_updates": {
+    "sql": "data/sql/custom/db_world/classic_jewelry_rebalance.sql",
+    "item_template": {
+      "count": 28,
+      "allowed_columns": [
+        "stat_type1",
+        "stat_type2",
+        "stat_type3",
+        "stat_type4",
+        "stat_type5",
+        "stat_type6",
+        "stat_type7",
+        "stat_type8",
+        "stat_type9",
+        "stat_type10",
+        "stat_value1",
+        "stat_value2",
+        "stat_value3",
+        "stat_value4",
+        "stat_value5",
+        "stat_value6",
+        "stat_value7",
+        "stat_value8",
+        "stat_value9",
+        "stat_value10"
+      ]
+    },
+    "spell_dbc": {
+      "count": 38,
+      "allowed_columns": [
+        "Reagent_1",
+        "Reagent_2",
+        "Reagent_3",
+        "Reagent_4",
+        "Reagent_5",
+        "Reagent_6",
+        "Reagent_7",
+        "Reagent_8",
+        "ReagentCount_1",
+        "ReagentCount_2",
+        "ReagentCount_3",
+        "ReagentCount_4",
+        "ReagentCount_5",
+        "ReagentCount_6",
+        "ReagentCount_7",
+        "ReagentCount_8"
+      ]
+    }
+  },
+  "sql": {
+    "new_content": "data/sql/custom/db_world/classic_jewelry_recipes.sql"
+  },
+  "manifest": "data/sql/custom/db_world/manifest.txt",
+  "dbc_dir": "dbc",
+  "client_patches": {
+    "root": [
+      "client_patches/regular_client/patch-Z.mpq",
+      "client_patches/hd_client/patch-Z.mpq"
+    ],
+    "locale": [
+      "client_patches/patch-enUS-Z.mpq",
+      "client_patches/patch-esES-Z.mpq"
+    ]
+  },
+  "expected_counts": {
+    "item_template": 95,
+    "item_template_locale": 95,
+    "item_dbc": 95,
+    "spell_dbc": 74,
+    "skilllineability_dbc": 74,
+    "itemlimitcategory_dbc": 1,
+    "trainer_spell": 159,
+    "npc_vendor": 41,
+    "creature_loot_template": 6
+  }
+}

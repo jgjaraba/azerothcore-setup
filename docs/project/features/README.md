@@ -34,6 +34,10 @@ Current features:
 - [`classic-blacksmithing-1-300.md`](classic-blacksmithing-1-300.md) —
   classic Blacksmithing 1–300 recipes, existing item/recipe adjustments,
   temporary enhancements and their SQL/DBC/client contract.
+- [`classic-jewelry-1-300.md`](classic-jewelry-1-300.md) — classic Jewelry
+  1–300 recipes, 21 design recipes, existing item/recipe adjustments,
+  Molten Core boss recipe drops, one-of-six epic ring category and their
+  SQL/DBC/client contract.
 
 Player-facing summaries, aggregate identifier ownership and collision rules for
 these features are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md);

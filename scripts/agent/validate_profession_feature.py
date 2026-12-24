@@ -41,6 +41,7 @@ sys.path.insert(0, str(SCRIPT_DIR.parent))
 
 from lib.dbc_locales import (  # noqa: E402
     DBC_LOCALE_SLOTS,
+    ITEM_LIMIT_CATEGORY_LOCALE_GROUPS,
     SPELL_ITEM_ENCHANTMENT_LOCALE_GROUPS,
     SPELL_LOCALE_GROUPS,
     SQL_LOCALE_LABEL_SLOTS,
@@ -62,6 +63,7 @@ ID_COLUMN = {
     "spell_dbc": "ID",
     "skilllineability_dbc": "ID",
     "spellitemenchantment_dbc": "ID",
+    "itemlimitcategory_dbc": "ID",
 }
 
 TABLE_DBC = {
@@ -69,17 +71,20 @@ TABLE_DBC = {
     "spell_dbc": "Spell.dbc",
     "skilllineability_dbc": "SkillLineAbility.dbc",
     "spellitemenchantment_dbc": "SpellItemEnchantment.dbc",
+    "itemlimitcategory_dbc": "ItemLimitCategory.dbc",
 }
 
 TABLE_LOCALE_GROUPS: dict[str, dict[str, int]] = {
     "spell_dbc": SPELL_LOCALE_GROUPS,
     "spellitemenchantment_dbc": SPELL_ITEM_ENCHANTMENT_LOCALE_GROUPS,
+    "itemlimitcategory_dbc": ITEM_LIMIT_CATEGORY_LOCALE_GROUPS,
 }
 
 ROOT_PATCH_DBC_TABLES = (
     "item_dbc",
     "skilllineability_dbc",
     "spellitemenchantment_dbc",
+    "itemlimitcategory_dbc",
 )
 
 TRAINER_REAGENT_COLUMNS = {
@@ -102,8 +107,19 @@ def _range_ids(value: Any, label: str) -> set[int]:
 def expected_disenchant(
     quality: int, item_level: int, item_class: int, subclass: int
 ) -> tuple[int, int]:
-    """Return the verified project 3.3.5a disenchant pair for quality 1-3."""
+    """Return the verified 3.3.5a disenchant pair for qualities 1-4.
 
+    Quality-4 rule covers normal disenchantable class-4 armor/trinkets/rings
+    in item-level band 61-70. Items with no-disenchant flags can legitimately
+    use (0, -1) even in that band; other quality-4 bands remain unverified.
+    """
+
+    if quality == 4:
+        # Verified against 3.3.5a base items (e.g. ring 18543): normal
+        # quality-4 armor/trinkets/rings at item level 61-70 use (65, 225).
+        if 61 <= item_level <= 70 and item_class == 4:
+            return 65, 225
+        return 0, -1
     if quality not in (2, 3):
         return 0, -1
     is_weapon_or_shield = item_class == 2 or (item_class == 4 and subclass == 6)
@@ -170,6 +186,12 @@ class ProfessionValidator:
         self.item_locales: dict[int, dict[str, Any]] = {}
         self.spells: dict[int, dict[str, Any]] = {}
         self.slas_by_spell: dict[int, dict[str, Any]] = {}
+        self.recipe_item_ids: set[int] = set()
+        self.material_ids: set[int] = set()
+        self.trainer_recipe_ids: set[int] = set()
+        self.produced_item_ids: set[int] = set()
+        self.vendor_recipes: dict[int, dict[str, Any]] = {}
+        self.recipe_drops: dict[int, dict[str, Any]] = {}
 
     def fail(self, message: str) -> None:
         self.failures.append(message)
@@ -228,6 +250,42 @@ class ProfessionValidator:
             for table, value in spec["ranges"].items()
         }
         self.recipe_ids = _range_ids(spec["recipe_spell_range"], "recipe_spell_range")
+        if spec.get("recipe_item_range"):
+            self.recipe_item_ids = _range_ids(spec["recipe_item_range"], "recipe_item_range")
+        self.recipe_item_ids = self.recipe_item_ids or set()
+        self.material_ids = {int(value) for value in spec.get("material_ids", [])}
+        self.trainer_recipe_ids = (
+            _range_ids(spec["trainer_recipe_range"], "trainer_recipe_range")
+            if spec.get("trainer_recipe_range")
+            else set(self.recipe_ids)
+        )
+        raw_vendor = spec.get("vendor_recipes", {})
+        if not isinstance(raw_vendor, Mapping):
+            raise ValueError("vendor_recipes must be an object")
+        self.vendor_recipes = {int(key): dict(value) for key, value in raw_vendor.items()}
+        raw_drops = spec.get("recipe_drops", {})
+        if not isinstance(raw_drops, Mapping):
+            raise ValueError("recipe_drops must be an object")
+        self.recipe_drops = {int(key): dict(value) for key, value in raw_drops.items()}
+        item_range = self.ranges.get("item_template", set())
+        if not self.recipe_item_ids <= item_range:
+            self.fail("recipe_item_range is not contained in item_template range")
+        if not self.material_ids <= item_range:
+            self.fail("material_ids are not contained in item_template range")
+        if self.recipe_item_ids & self.material_ids:
+            self.fail("recipe_item_range and material_ids overlap")
+        if not self.trainer_recipe_ids <= self.recipe_ids:
+            self.fail("trainer_recipe_range is not contained in recipe_spell_range")
+        vendor_recipe_ids = set(self.vendor_recipes)
+        drop_recipe_ids = set(self.recipe_drops)
+        if vendor_recipe_ids - self.recipe_ids:
+            self.fail("vendor_recipes contains spell IDs outside recipe_spell_range")
+        if drop_recipe_ids - self.recipe_ids:
+            self.fail("recipe_drops contains spell IDs outside recipe_spell_range")
+        if vendor_recipe_ids & drop_recipe_ids:
+            self.fail("vendor_recipes overlaps recipe_drops")
+        if (vendor_recipe_ids | drop_recipe_ids) & self.trainer_recipe_ids:
+            self.fail("vendor_recipes/recipe_drops overlaps trainer_recipe_range")
         spell_ids = self.ranges.get("spell_dbc")
         if spell_ids is None:
             raise ValueError("spec ranges must include spell_dbc")
@@ -334,7 +392,11 @@ class ProfessionValidator:
                     f"{self.new_sql_path}:{insert.line}: {insert.table} INSERT rows are not covered by an earlier DELETE (examples: {uncovered})"
                 )
 
-        expected_tables = set(self.spec["ranges"]) | {"trainer_spell"}
+        expected_tables = (
+            set(self.spec["ranges"])
+            | {"trainer_spell"}
+            | set(self.spec.get("extra_tables", []))
+        )
         unexpected = set(self.table_rows) - expected_tables
         for table in sorted(unexpected):
             self.fail(f"unexpected table in new-content SQL: {table}")
@@ -357,6 +419,7 @@ class ProfessionValidator:
             "spell_dbc": "ID",
             "skilllineability_dbc": "ID",
             "spellitemenchantment_dbc": "ID",
+            "itemlimitcategory_dbc": "ID",
         }
         for table, expected_ids in self.ranges.items():
             rows = self.table_rows.get(table, [])
@@ -384,6 +447,7 @@ class ProfessionValidator:
                 )
 
         self.items = {row["entry"]: row for row in self.table_rows.get("item_template", [])}
+        self.produced_item_ids = set(self.items) - self.recipe_item_ids - self.material_ids
         self.item_locales = {
             row["ID"]: row for row in self.table_rows.get("item_template_locale", [])
         }
@@ -452,7 +516,16 @@ class ProfessionValidator:
                     )
             if self.spec.get("check_disenchant_tiers"):
                 quality = item_row.get("Quality")
-                if not isinstance(quality, int) or quality not in (1, 2, 3):
+                actual_pair = (
+                    item_row.get("DisenchantID"),
+                    item_row.get("RequiredDisenchantSkill"),
+                )
+                if item_id in self.recipe_item_ids or item_id in self.material_ids:
+                    if actual_pair != (0, -1):
+                        self.fail(
+                            f"item {item_id}: non-equipment/design item must not be disenchantable, got {actual_pair}"
+                        )
+                elif not isinstance(quality, int) or quality not in (1, 2, 3, 4):
                     self.fail(
                         f"item {item_id}: unsupported Quality {quality!r} for disenchant tier check"
                     )
@@ -463,14 +536,93 @@ class ProfessionValidator:
                         int(item_row.get("class", 0)),
                         int(item_row.get("subclass", 0)),
                     )
-                    actual_pair = (
-                        item_row.get("DisenchantID"),
-                        item_row.get("RequiredDisenchantSkill"),
-                    )
                     if actual_pair != expected_pair:
                         self.fail(
                             f"item {item_id}: DisenchantID/RequiredDisenchantSkill {actual_pair} != expected {expected_pair} for quality={quality} ilvl={item_row.get('ItemLevel')}"
                         )
+
+        self._validate_new_item_constraints()
+
+    def _validate_new_item_constraints(self) -> None:
+        unique_ids = {int(value) for value in self.spec.get("unique_equipped_item_ids", [])}
+        for item_id in sorted(unique_ids):
+            item = self.items.get(item_id)
+            if item is None:
+                self.fail(f"unique_equipped_item_ids references missing item {item_id}")
+                continue
+            if not (int(item.get("Flags", 0)) & 0x80000):
+                self.fail(f"item {item_id}: expected ITEM_FLAG_UNIQUE_EQUIPPABLE (0x80000)")
+        skill_required = self.spec.get("skill_required_item_ids", {})
+        if isinstance(skill_required, Mapping):
+            for key, rank in skill_required.items():
+                item_id = int(key)
+                item = self.items.get(item_id)
+                if item is None:
+                    self.fail(f"skill_required_item_ids references missing item {item_id}")
+                    continue
+                if item.get("RequiredSkill") != self.spec["skill_line_id"]:
+                    self.fail(
+                        f"item {item_id}: RequiredSkill={item.get('RequiredSkill')!r}, expected {self.spec['skill_line_id']}"
+                    )
+                if item.get("RequiredSkillRank") != int(rank):
+                    self.fail(
+                        f"item {item_id}: RequiredSkillRank={item.get('RequiredSkillRank')!r}, expected {rank}"
+                    )
+                if item.get("bonding") != 1:
+                    self.fail(f"item {item_id}: expected bind-on-pickup (bonding=1)")
+        limit_categories = self.spec.get("limit_category_items", {})
+        if isinstance(limit_categories, Mapping):
+            category_ids = {
+                int(value) for value in limit_categories.values()
+            }
+            allowed_categories = self.ranges.get("itemlimitcategory_dbc", set())
+            for item_id_text, category_id in limit_categories.items():
+                item_id = int(item_id_text)
+                item = self.items.get(item_id)
+                if item is None:
+                    self.fail(f"limit_category_items references missing item {item_id}")
+                    continue
+                if item.get("ItemLimitCategory") != int(category_id):
+                    self.fail(
+                        f"item {item_id}: ItemLimitCategory={item.get('ItemLimitCategory')!r}, expected {category_id}"
+                    )
+                if int(category_id) not in allowed_categories:
+                    self.fail(
+                        f"item {item_id}: ItemLimitCategory {category_id} is not in itemlimitcategory range"
+                    )
+        for recipe_item_id in sorted(self.recipe_item_ids):
+            row = self.items.get(recipe_item_id)
+            if row is None:
+                continue
+            if row.get("class") != 9 or row.get("subclass") != 10:
+                self.fail(f"recipe item {recipe_item_id}: expected class 9 subclass 10")
+            if row.get("bonding") != 1:
+                self.fail(f"recipe item {recipe_item_id}: expected bind-on-pickup")
+            if row.get("RequiredSkill") != self.spec["skill_line_id"]:
+                self.fail(
+                    f"recipe item {recipe_item_id}: RequiredSkill={row.get('RequiredSkill')!r}, expected {self.spec['skill_line_id']}"
+                )
+            use_spell = self.spec.get("recipe_item_use_spell")
+            if use_spell is not None and row.get("spellid_1") != int(use_spell):
+                self.fail(
+                    f"recipe item {recipe_item_id}: spellid_1={row.get('spellid_1')!r}, expected {use_spell}"
+                )
+            if row.get("spelltrigger_1") != 0:
+                self.fail(f"recipe item {recipe_item_id}: spelltrigger_1 must be 0")
+            linked_spell = row.get("spellid_2")
+            if linked_spell not in self.recipe_ids:
+                self.fail(
+                    f"recipe item {recipe_item_id}: spellid_2={linked_spell!r} is not a recipe spell"
+                )
+            trigger = self.spec.get("recipe_item_learn_trigger", 6)
+            if row.get("spelltrigger_2") != int(trigger):
+                self.fail(
+                    f"recipe item {recipe_item_id}: spelltrigger_2={row.get('spelltrigger_2')!r}, expected {trigger}"
+                )
+        for material_id in sorted(self.material_ids):
+            row = self.items.get(material_id)
+            if row is None:
+                self.fail(f"material_ids references missing item {material_id}")
 
     # ---------- recipes, materials and trainers ----------
 
@@ -487,9 +639,9 @@ class ProfessionValidator:
                     f"recipe spell {recipe_id}: Effect_1={row.get('Effect_1')!r}, expected recipe effect {expected_effect}"
                 )
             item_id = row.get("EffectItemType_1")
-            if item_id not in self.items:
+            if item_id not in self.produced_item_ids:
                 self.fail(
-                    f"recipe spell {recipe_id}: EffectItemType_1={item_id!r} is not a new item"
+                    f"recipe spell {recipe_id}: EffectItemType_1={item_id!r} is not a produced new item"
                 )
             else:
                 recipe_items.append(item_id)
@@ -512,18 +664,190 @@ class ProfessionValidator:
         if self.spec.get("recipe_item_one_to_one", True):
             if len(recipe_items) != len(set(recipe_items)):
                 self.fail("multiple recipe spells create the same item")
-            if set(recipe_items) != set(self.items):
-                missing = sorted(set(self.items) - set(recipe_items))
+            if set(recipe_items) != set(self.produced_item_ids):
+                missing = sorted(set(self.produced_item_ids) - set(recipe_items))
                 self.fail(
-                    f"new items not produced by any recipe: {missing[:8]}"
+                    f"new crafted items not produced by any recipe: {missing[:8]}"
                 )
 
-        # Trainer rows must be the exact recipe x trainer cartesian product.
+        # Recipe items must map one-to-one to vendor recipes; trainer recipes
+        # must not use design items.
+        recipe_item_by_spell: dict[int, int] = {}
+        for recipe_item_id in sorted(self.recipe_item_ids):
+            row = self.items.get(recipe_item_id)
+            if row is None:
+                continue
+            linked = row.get("spellid_2")
+            if linked in recipe_item_by_spell:
+                self.fail(
+                    f"multiple recipe items teach recipe spell {linked}: {recipe_item_by_spell[linked]} and {recipe_item_id}"
+                )
+            recipe_item_by_spell[linked] = recipe_item_id
+        for recipe_id in sorted(self.recipe_ids):
+            recipe_item_id = recipe_item_by_spell.get(recipe_id)
+            vendor_config = self.vendor_recipes.get(recipe_id)
+            drop_config = self.recipe_drops.get(recipe_id)
+            if recipe_id in self.trainer_recipe_ids:
+                if vendor_config is not None:
+                    self.fail(f"trainer recipe {recipe_id} must not have vendor_recipes entry")
+                if drop_config is not None:
+                    self.fail(f"trainer recipe {recipe_id} must not have recipe_drops entry")
+                if recipe_item_id is not None:
+                    self.fail(
+                        f"trainer recipe {recipe_id} must not have a design recipe item ({recipe_item_id})"
+                    )
+            else:
+                if (vendor_config is None) == (drop_config is None):
+                    self.fail(
+                        f"non-trainer recipe {recipe_id} must have exactly one of vendor_recipes or recipe_drops"
+                    )
+                if recipe_item_id is None:
+                    self.fail(
+                        f"non-trainer recipe {recipe_id} has no design recipe item"
+                    )
+                if recipe_item_id is not None and vendor_config is not None:
+                    expected_item = vendor_config.get("recipe_item")
+                    if recipe_item_id != expected_item:
+                        self.fail(
+                            f"recipe {recipe_id}: design item {recipe_item_id} != expected {expected_item}"
+                        )
+                    row = self.items[recipe_item_id]
+                    if row.get("RequiredReputationFaction") != vendor_config.get(
+                        "required_reputation_faction"
+                    ):
+                        self.fail(
+                            f"recipe item {recipe_item_id}: RequiredReputationFaction={row.get('RequiredReputationFaction')!r}, expected {vendor_config.get('required_reputation_faction')!r}"
+                        )
+                    if row.get("RequiredReputationRank") != vendor_config.get(
+                        "required_reputation_rank"
+                    ):
+                        self.fail(
+                            f"recipe item {recipe_item_id}: RequiredReputationRank={row.get('RequiredReputationRank')!r}, expected {vendor_config.get('required_reputation_rank')!r}"
+                        )
+                    if row.get("BuyPrice") != vendor_config.get("buy_price"):
+                        self.fail(
+                            f"recipe item {recipe_item_id}: BuyPrice={row.get('BuyPrice')!r}, expected {vendor_config.get('buy_price')!r}"
+                        )
+                if recipe_item_id is not None and drop_config is not None:
+                    expected_item = drop_config.get("recipe_item")
+                    if recipe_item_id != expected_item:
+                        self.fail(
+                            f"recipe {recipe_id}: design item {recipe_item_id} != expected {expected_item}"
+                        )
+                    row = self.items[recipe_item_id]
+                    if row.get("RequiredReputationFaction") != 0:
+                        self.fail(
+                            f"dropped recipe item {recipe_item_id}: RequiredReputationFaction={row.get('RequiredReputationFaction')!r}, expected 0"
+                        )
+                    if row.get("RequiredReputationRank") != 0:
+                        self.fail(
+                            f"dropped recipe item {recipe_item_id}: RequiredReputationRank={row.get('RequiredReputationRank')!r}, expected 0"
+                        )
+                    if row.get("BuyPrice") != 0:
+                        self.fail(
+                            f"dropped recipe item {recipe_item_id}: BuyPrice={row.get('BuyPrice')!r}, expected 0"
+                        )
+                    if not drop_config.get("entries"):
+                        self.fail(
+                            f"recipe_drops {recipe_id}: entries must not be empty"
+                        )
+        for recipe_id in sorted(
+            (set(self.vendor_recipes) | set(self.recipe_drops))
+            - set(recipe_item_by_spell)
+        ):
+            self.fail(
+                f"vendor_recipes/recipe_drops references recipe {recipe_id} without a design item"
+            )
+
+        # Vendor rows must be the exact design-item x vendor cartesian product.
+        expected_vendor_rows: set[tuple[int, int]] = set()
+        for recipe_id, config in sorted(self.vendor_recipes.items()):
+            item_id = int(config["recipe_item"])
+            for vendor_id in config.get("vendors", []):
+                expected_vendor_rows.add((int(vendor_id), item_id))
+        vendor_rows = self.table_rows.get("npc_vendor", [])
+        actual_vendor_rows = [
+            (row.get("entry"), row.get("item")) for row in vendor_rows
+        ]
+        if len(actual_vendor_rows) != len(set(actual_vendor_rows)):
+            self.fail("duplicate (entry, item) rows in npc_vendor")
+        actual_vendor_set = set(actual_vendor_rows)
+        missing_vendor = expected_vendor_rows - actual_vendor_set
+        extra_vendor = actual_vendor_set - expected_vendor_rows
+        if missing_vendor:
+            self.fail(
+                f"npc_vendor missing {len(missing_vendor)} expected row(s): {sorted(missing_vendor)[:6]}"
+            )
+        if extra_vendor:
+            self.fail(
+                f"npc_vendor has {len(extra_vendor)} unexpected row(s): {sorted(extra_vendor)[:6]}"
+            )
+
+        # Loot drops (generic material drops and recipe design drops) must
+        # match the spec entries exactly.
+        expected_loot = list(self.spec.get("loot_drops", []))
+        for recipe_id, config in sorted(self.recipe_drops.items()):
+            item_id = int(config["recipe_item"])
+            for entry in config.get("entries", []):
+                expected_loot.append(
+                    {
+                        "entry": int(entry),
+                        "item": item_id,
+                        "chance": config.get("chance", 100),
+                        "min_count": config.get("min_count", 1),
+                        "max_count": config.get("max_count", 1),
+                    }
+                )
+        loot_rows = self.table_rows.get("creature_loot_template", [])
+        if expected_loot or loot_rows:
+            if len(loot_rows) != len(expected_loot):
+                self.fail(
+                    f"creature_loot_template row count {len(loot_rows)} != expected {len(expected_loot)}"
+                )
+            for config in expected_loot:
+                matched = [
+                    row
+                    for row in loot_rows
+                    if row.get("Entry") == int(config["entry"])
+                    and row.get("Item") == int(config["item"])
+                ]
+                if not matched:
+                    self.fail(
+                        f"creature_loot_template missing drop ({config['entry']}, {config['item']})"
+                    )
+                    continue
+                row = matched[0]
+                if float(row.get("Chance", 0)) != float(config.get("chance", 100)):
+                    self.fail(
+                        f"creature_loot_template ({config['entry']}, {config['item']}): Chance={row.get('Chance')!r}, expected {config.get('chance')!r}"
+                    )
+                if row.get("MinCount") != int(config.get("min_count", 1)):
+                    self.fail(
+                        f"creature_loot_template ({config['entry']}, {config['item']}): MinCount={row.get('MinCount')!r}"
+                    )
+                if row.get("MaxCount") != int(config.get("max_count", 1)):
+                    self.fail(
+                        f"creature_loot_template ({config['entry']}, {config['item']}): MaxCount={row.get('MaxCount')!r}"
+                    )
+                if row.get("Reference") != 0:
+                    self.fail(
+                        f"creature_loot_template ({config['entry']}, {config['item']}): Reference={row.get('Reference')!r}, expected 0"
+                    )
+                if row.get("QuestRequired") != 0:
+                    self.fail(
+                        f"creature_loot_template ({config['entry']}, {config['item']}): QuestRequired={row.get('QuestRequired')!r}, expected 0"
+                    )
+                if row.get("LootMode") != 1:
+                    self.fail(
+                        f"creature_loot_template ({config['entry']}, {config['item']}): LootMode={row.get('LootMode')!r}, expected 1"
+                    )
+
+        # Trainer rows must be the exact trainer-recipe x trainer cartesian product.
         trainer_rows = self.table_rows.get("trainer_spell", [])
         expected_keys = {
             (trainer_id, recipe_id)
             for trainer_id in self.trainer_ids
-            for recipe_id in self.recipe_ids
+            for recipe_id in self.trainer_recipe_ids
         }
         keys = [(row.get("TrainerId"), row.get("SpellId")) for row in trainer_rows]
         if len(keys) != len(set(keys)):
@@ -653,6 +977,20 @@ class ProfessionValidator:
             self.fail(
                 f"skilllineability_dbc missing SLA rows for recipe spell(s): {sorted(missing)[:8]}"
             )
+        recipe_item_by_spell = {}
+        for recipe_item_id in sorted(self.recipe_item_ids):
+            row = self.items.get(recipe_item_id)
+            if row is not None and isinstance(row.get("spellid_2"), int):
+                recipe_item_by_spell[row["spellid_2"]] = recipe_item_id
+        for spell_id, recipe_item_id in recipe_item_by_spell.items():
+            sla = self.slas_by_spell.get(spell_id)
+            row = self.items.get(recipe_item_id)
+            if sla is None or row is None:
+                continue
+            if row.get("RequiredSkillRank") != sla.get("MinSkillLineRank"):
+                self.fail(
+                    f"recipe item {recipe_item_id}: RequiredSkillRank={row.get('RequiredSkillRank')!r} != SLA MinSkillLineRank={sla.get('MinSkillLineRank')!r}"
+                )
 
     # ---------- enchantments / item-use spell references ----------
 
@@ -716,7 +1054,13 @@ class ProfessionValidator:
         return columns
 
     def _validate_dbc_overlays(self) -> None:
-        for table in ("item_dbc", "spell_dbc", "skilllineability_dbc", "spellitemenchantment_dbc"):
+        for table in (
+            "item_dbc",
+            "spell_dbc",
+            "skilllineability_dbc",
+            "spellitemenchantment_dbc",
+            "itemlimitcategory_dbc",
+        ):
             if table not in self.ranges:
                 continue
             dbc_name = TABLE_DBC[table]

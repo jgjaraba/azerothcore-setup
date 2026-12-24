@@ -50,6 +50,8 @@ The current manifest order is:
 24. `paladin_retribution_crusader_strike.sql`
 25. `classic_blacksmithing_recipes.sql`
 26. `classic_blacksmithing_rebalance.sql`
+27. `classic_jewelry_recipes.sql`
+28. `classic_jewelry_rebalance.sql`
 
 The raid group is ordered by its verified object dependencies: curio item
 definitions, vendor templates/spawns, vendor inventory, then curio loot.
@@ -126,6 +128,13 @@ repository when it matters.
   `classic_blacksmithing_rebalance.sql` owns 76 existing item updates and 98
   existing recipe reagent updates. They have no ordering dependency on earlier
   custom SQL files and require no module or core patch.
+- **Classic Jewelry 1–300:** `classic_jewelry_recipes.sql` owns 74 crafted
+  items, 21 design recipe items, recipe/SLA/DBC overlay data, trainer rows,
+  faction vendor rows and Molten Core boss recipe drops;
+  `classic_jewelry_rebalance.sql` owns 28 existing item fixed-stat updates and
+  38 existing recipe reagent updates. They follow Blacksmithing and have no
+  ordering dependency on earlier custom SQL files; no module or core patch is
+  required.
 
 ## Per-file manifest
 
@@ -593,6 +602,66 @@ repository when it matters.
   `scripts/agent/validate_profession_feature.py --spec
   scripts/agent/profession_specs/classic-blacksmithing-1-300.json`; rollback
   notes live in [`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md).
+
+### `classic_jewelry_recipes.sql`
+
+- **Verified purpose/tables:** creates 95 items `92400`–`92494` in
+  `item_template` (74 crafted items and 21 design recipe items), esES names in
+  `item_template_locale`, 95 `item_dbc` overlay rows, 74 new `spell_dbc`
+  recipes `90400`–`90473` (all-effect-24 crafting spells with contiguous
+  workbook reagents), 74 `skilllineability_dbc` rows `30400`–`30473` (skill
+  `755`), one `itemlimitcategory_dbc` row `100` (`Quantity=1`), 159
+  `trainer_spell` rows for trainers `111`, `112` and `113` (recipes
+  `90400`–`90452`), 41 `npc_vendor` rows for rare design items `92474`–`92488`
+  at faction vendors, and 6 `creature_loot_template` rows where Molten Core
+  bosses drop epic designs `92489`–`92494` at 100%, quantity 1.
+- **Dependencies/assumptions:** runtime dependencies are the base world tables
+  (`item_template`, `item_template_locale`, `item_dbc`, `spell_dbc`,
+  `skilllineability_dbc`, `itemlimitcategory_dbc`, `trainer_spell`,
+  `npc_vendor`, `creature_loot_template`), the base material item IDs, the
+  faction vendor IDs `10856`/`10857`/`11536`/`12944`/`15179`, trainer IDs
+  `111`/`112`/`113`, and Molten Core boss entries `12118`/`11982`/`12259`/
+  `12057`/`12264`/`12056`. Recipe spells clone canonical Jewelcrafting recipe
+  structure from the workbook model-base items and hardcode full rows; they do
+  not query base rows at runtime. The new `ItemLimitCategory` row imposes the
+  shared one-of-six limit on the epic rings; no module or core patch is used.
+  The workbook's phase restriction is not implemented; the six epic recipes
+  are dropped by Molten Core bosses instead.
+- **Rerun/update safety:** transactional delete/recreate of only its owned ID
+  ranges, item/trainer/vendor/loot rows and ItemLimitCategory overlay. It does
+  not delete unrelated custom SQL rows. Hardcoded cloned values and base
+  drop/vendor data can drift after upstream updates and should then be
+  reviewed.
+- **Verification:** apply twice; query all item/locale/item_dbc/spell_dbc/
+  skilllineability_dbc/itemlimitcategory_dbc/trainer_spell/npc_vendor/
+  creature_loot_template counts and sample rows; verify `ItemLimitCategory`
+  row `100` and the six boss design drops `92489`–`92494`; test trainer
+  learning, vendor reputation visibility, design learning from boss drops,
+  crafting, unique-equipped and one-of-six epic limits in game.
+
+### `classic_jewelry_rebalance.sql`
+
+- **Verified purpose/tables:** updates 28 existing `item_template` entries with
+  fixed stat slots only from the feature workbook, and inserts/updates 38
+  existing recipe `spell_dbc` rows with final reagent arrays and counts.
+  Existing item spell effects, names, levels, quality, models, binding,
+  requirements, armor, damage, resistances and random properties are left
+  untouched.
+- **Dependencies/assumptions:** all 28 item entries and 38 recipe spells must
+  exist in base data (the recipe spells must be present in tracked
+  `Spell.dbc` for the client contract). Tracked `Spell.dbc` rows are updated to
+  match.
+- **Rerun/update safety:** absolute idempotent `UPDATE`s on stat/reagent
+  columns; `INSERT IGNORE` full `spell_dbc` row seed followed by targeted
+  reagent updates. Reapplying restores workbook values and can overwrite later
+  manual edits to those fields.
+- **Verification:** apply twice; verify 28 item stat updates, 38 recipe reagent
+  rows, zero modifications to existing item spell effects, and matching
+  tracked `Spell.dbc` reagent arrays; test representative recipe costs in
+  game. Static contract checked with
+  `scripts/agent/validate_profession_feature.py --spec
+  scripts/agent/profession_specs/classic-jewelry-1-300.json`; rollback notes
+  live in [`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md).
 
 ## Cross-cutting open issues and recommendations
 

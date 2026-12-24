@@ -24,3 +24,5 @@ glyph_of_magical_rend.sql
 paladin_retribution_crusader_strike.sql
 classic_blacksmithing_recipes.sql
 classic_blacksmithing_rebalance.sql
+classic_jewelry_recipes.sql
+classic_jewelry_rebalance.sql

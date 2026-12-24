@@ -120,6 +120,12 @@ DOMAINS: dict[str, Domain] = {
         ("SpellItemEnchantment.dbc",),
         ("spellitemenchantment_dbc", "ID"),
     ),
+    "itemlimitcategory_dbc": Domain(
+        "itemlimitcategory_dbc",
+        "itemlimitcategory_dbc / ItemLimitCategory.dbc",
+        ("ItemLimitCategory.dbc",),
+        ("itemlimitcategory_dbc", "ID"),
+    ),
 }
 
 ALIASES = {
@@ -144,6 +150,10 @@ ALIASES = {
     "item_enchantment": "spellitemenchantment_dbc",
     "spell_item_enchantment_dbc": "spellitemenchantment_dbc",
     "spellitemenchantment": "spellitemenchantment_dbc",
+    "item_limit_category": "itemlimitcategory_dbc",
+    "item_limit_category_dbc": "itemlimitcategory_dbc",
+    "itemlimitcategory": "itemlimitcategory_dbc",
+    "itemlimitcategory_dbc": "itemlimitcategory_dbc",
 }
 
 
@@ -288,6 +298,8 @@ def domains_for_cell(domain_cell: str) -> set[str]:
             result.add("skilllineability_dbc")
         elif token in {"spellitemenchantment_dbc", "spellitemenchantment.dbc", "spell_item_enchantment_dbc"}:
             result.add("spellitemenchantment_dbc")
+        elif token in {"itemlimitcategory_dbc", "itemlimitcategory.dbc", "item_limit_category_dbc", "itemlimitcategory"}:
+            result.add("itemlimitcategory_dbc")
         elif token in {"talent_dbc", "talent.dbc"}:
             result.add("talent_dbc")
         elif token.startswith("item_extended_cost") or token == "itemextendedcost.dbc":

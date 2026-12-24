@@ -369,6 +369,8 @@ class ProfessionValidatorTests(unittest.TestCase):
         self.assertEqual(expected_disenchant(2, 10, 2, 7), (21, 1))
         self.assertEqual(expected_disenchant(2, 10, 4, 1), (1, 1))
         self.assertEqual(expected_disenchant(3, 30, 2, 7), (42, 50))
+        self.assertEqual(expected_disenchant(4, 66, 4, 0), (65, 225))
+        self.assertEqual(expected_disenchant(4, 60, 4, 0), (0, -1))
         self.assertEqual(expected_disenchant(1, 10, 2, 7), (0, -1))
 
     def test_valid_synthetic_fixture_passes(self) -> None:
@@ -413,6 +415,17 @@ class ProfessionValidatorTests(unittest.TestCase):
         self.assertEqual(validator.summary["new_items"], 112)
         self.assertEqual(validator.summary["existing_item_updates"], 76)
         self.assertEqual(validator.summary["existing_spell_updates"], 98)
+
+    def test_repository_jewelry_spec_passes(self) -> None:
+        spec_path = ROOT / "scripts" / "agent" / "profession_specs" / "classic-jewelry-1-300.json"
+        validator = ProfessionValidator(ROOT, spec_path)
+        validator.run()
+        self.assertEqual(validator.failures, [])
+        self.assertEqual(validator.summary["new_items"], 95)
+        self.assertEqual(validator.summary["new_spells"], 74)
+        self.assertEqual(validator.summary["trainer_rows"], 159)
+        self.assertEqual(validator.summary["existing_item_updates"], 28)
+        self.assertEqual(validator.summary["existing_spell_updates"], 38)
 
 
 if __name__ == "__main__":
