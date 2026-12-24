@@ -204,6 +204,59 @@ localized slots, overlay equality, reagent coherence, trainer rows,
 disenchant tiers and client patch membership. Spec and contract example:
 [`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md).
 
+### Recipe design items teach a recipe without a separate teaching spell
+
+Symptom: a vendor-bought profession design does nothing or cannot be learned
+even though its recipe spell exists.
+
+Cause: 3.3.5a profession design items are real items (`class 9`, `subclass 10`
+for Jewelcrafting) with `spellid_1=483` (trigger `0`, the generic Learning
+spell), `spellid_2=<recipe spell>` with `spelltrigger_2=6`, and
+`RequiredSkill`/`RequiredSkillRank` equal to the profession and minimum rank.
+They also need BoP binding plus `Item.dbc`/`item_dbc` rows and localized
+name/description (`Boceto: …` in Spanish). Vendor-taught designs need
+`RequiredReputationFaction`/rank and `npc_vendor` rows; boss-dropped designs
+use zero reputation/price and `creature_loot_template` rows (`recipe_drops`).
+
+Check: verify `Recipe.dbc`-style fields in `spell_dbc`, `npc_vendor`,
+`item_template_locale` and the profession validator spec keys
+`recipe_item_range`/`vendor_recipes`; base examples include items `20971` and
+`21940`–`21956` and the Jewelry spec
+[`profession_specs/classic-jewelry-1-300.json`](../../scripts/agent/profession_specs/classic-jewelry-1-300.json).
+
+### Shared "only one of a group" equip limits use ItemLimitCategory.dbc
+
+Symptom: `Flags=0x80000` makes each item unique-equipped, but does not stop
+equipping two different items from the same group.
+
+Cause: a shared equip-count cap is an `ItemLimitCategory.dbc` row
+(`Quantity=1`, `Name` block starts at field `1`; client enUS/esES at `1`/`7`,
+SQL labelled esES at field `10`). The item points at it through
+`item_template.ItemLimitCategory`, and the server overlay table is
+`itemlimitcategory_dbc`; the full DBC must also be in the server DBC directory
+and both root client patches.
+
+Check: validate the new category row and overlay with
+`validate_profession_feature.py` (`limit_category_items`) and
+`mpq_tool.py validate --expect-member DBFilesClient/ItemLimitCategory.dbc`.
+
+### Quality-4 disenchant values have a verified item-level band
+
+Symptom: copying a model item's `DisenchantID`/`RequiredDisenchantSkill` to a
+new quality-4 item produces wrong disenchant results.
+
+Cause: against 3.3.5a base data, normal disenchantable quality-4
+armor/trinkets/rings in item-level band 61–70 use `DisenchantID=65`,
+`RequiredDisenchantSkill=225` (verified on base rings such as `18543`). Items
+carrying no-disenchant flags can legitimately have `(0, -1)` even in that band
+(e.g. some PvP gear). Outside that band quality-4 values are not covered by
+the current project rule; design items and trade materials are not
+disenchantable (`0`/`-1`).
+
+Check: `expected_disenchant` in
+`scripts/agent/validate_profession_feature.py` and its unit tests cover the
+verified quality-4 band and reject the old quality-1..3-only assumption.
+
 ### Adjusting existing content needs explicit rollback, not just new IDs
 
 Symptom: removing or deleting a feature's new ID range leaves existing items

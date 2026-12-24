@@ -89,6 +89,7 @@ contracts, not task logs. New feature documents start from
 | [`features/paladin-crusader-strike-rework.md`](features/paladin-crusader-strike-rework.md) | Baseline Crusader Strike, Improved Crusader Strike and its module/character migration |
 | [`features/gear-vendors.md`](features/gear-vendors.md) | Raid and dungeon Dark Rider vendors, currencies, catalogues, loot and placement validation |
 | [`features/classic-blacksmithing-1-300.md`](features/classic-blacksmithing-1-300.md) | Classic Blacksmithing 1–300 recipes, item adjustments, temporary enhancements and DBC/client contract |
+| [`features/classic-jewelry-1-300.md`](features/classic-jewelry-1-300.md) | Classic Jewelry 1–300 recipes, design items, item/recipe adjustments, Molten Core recipe drops, one-of-six category and DBC/client contract |
 
 ### Guides and reference
 

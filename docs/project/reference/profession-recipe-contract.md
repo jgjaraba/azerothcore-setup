@@ -3,8 +3,11 @@
 Referencia técnica para futuras features de profesiones (Cocina, Ingeniería,
 Sastrería, etc.) en AzerothCore 3.3.5a. Resume el modelo de datos, las reglas
 de localización DBC/SQL, el contrato de parches MPQ y el validador reutilizable.
-La feature de referencia implementada es
-[`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md).
+Las features de referencia implementadas son
+[`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md)
+y [`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md)
+(recetas de vendedor y de botín, objetos de diseño, material de botín,
+calidad 4 y categoría de límite de objeto).
 
 ## 1. Datos que debe declarar cada feature
 
@@ -26,7 +29,16 @@ El spec declara como mínimo:
 - `recipe_spell_range` y `recipe_effect` (`24` = crear objeto);
 - `sql.new_content`, `manifest`, `dbc_dir` y `client_patches`;
 - `expected_counts`, y si se ajustan filas existentes,
-  `existing_updates` con el SQL, recuento esperado y columnas permitidas.
+  `existing_updates` con el SQL, recuento esperado y columnas permitidas;
+- opcionales para recetas no enseñadas por instructor y contenido adicional:
+  `recipe_item_range`, `material_ids`, `trainer_recipe_range`,
+  `vendor_recipes` (ítem de diseño, vendedores, facción, rango y precio),
+  `recipe_drops` (receta → diseño y jefes que lo sueltan), `loot_drops` y
+  `extra_tables` (`npc_vendor`, `creature_loot_template`);
+- restricciones opcionales validadas por el spec:
+  `unique_equipped_item_ids`, `skill_required_item_ids`,
+  `limit_category_items`, `recipe_item_use_spell` y
+  `recipe_item_learn_trigger`.
 
 Ejemplo mínimo:
 
@@ -73,6 +85,38 @@ Ejemplo mínimo:
   (`locale='esES'`) aporta el nombre en español. `Item.dbc` y el overlay
   `item_dbc` deben coincidir con `item_template` en clase, subclase,
   `SoundOverrideSubclass`, `Material`, `displayid`, `InventoryType` y `sheath`.
+- **Objetos de diseño y recetas de vendedor:** una receta no enseñada por
+  instructor usa un objeto de diseño BoP con clase `9`, subclase `10`,
+  `spellid_1=483` (trigger `0`), `spellid_2=<receta>` (trigger `6`),
+  `RequiredSkill=skill_line_id` y `RequiredSkillRank=MinSkillLineRank` de su
+  SLA. Los nombres en español siguen el patrón base `Boceto: <nombre>`. El
+  diseño debe existir en `item_template`, `item_template_locale`, `Item.dbc` y
+  `item_dbc`, y sus filas `npc_vendor` deben ser el producto exacto ítem ×
+  lista de vendedores, con `RequiredReputationFaction`/`RequiredReputationRank`
+  y `BuyPrice` coincidentes.
+- **Materiales de botín:** un material nuevo se declara en `material_ids`,
+  tiene fila propia en `item_template`/DBC y, si se usa como requisito de
+  receta, aparece como reagente contiguo en las recetas que lo consumen. Los
+  drops propios se validan contra `creature_loot_template` mediante
+  `loot_drops` (entrada, ítem, probabilidad y cantidades mínima/máxima). No se
+  permite `DELETE` de filas base: los ficheros de contenido nuevo borran solo
+  claves propias antes de insertar.
+- **Recetas de botín:** una receta no enseñada por instructor puede obtenerse
+  de jefes en lugar de venderse; se declara en `recipe_drops` (receta →
+  `recipe_item`, lista `entries` de jefes, `chance`, `min_count`, `max_count`).
+  El objeto de diseño debe ser BoP, no tener facción/rango de reputación ni
+  `BuyPrice`, y cada entrada debe tener su fila exacta en
+  `creature_loot_template` (`Reference=0`, `QuestRequired=0`, `LootMode=1`).
+  El spec debe declarar exactamente una de `vendor_recipes` o `recipe_drops`
+  por receta no enseñada por instructor.
+- **Restricciones de equipo nativas:** `unique_equipped_item_ids` exige
+  `Flags & 0x80000`; `skill_required_item_ids` exige `RequiredSkill` de la
+  línea y `RequiredSkillRank` del rango, con `bonding=1`; y
+  `limit_category_items` enlaza objetos con una fila
+  `itemlimitcategory_dbc`/`ItemLimitCategory.dbc` (`Quantity=1` para límites
+  compartidos como “uno de seis”). La tabla y su overlay SQL usan el bloque
+  de locale `Name` en el campo `1` (enUS `1`, esES cliente `7`, columna SQL
+  etiquetada esES en offset `9` = campo `10`).
 - **Materiales:** `Reagent_1..8` y `ReagentCount_1..8` deben estar contiguos
   desde 1, sin duplicados, con cantidad positiva para cada material y ambos
   valores a cero en los huecos restantes. El validador también exige al menos
@@ -114,6 +158,7 @@ AzerothCore. Los slots reales verificados son:
 | `Spell.dbc` `Description` | 170 | 170 | **176** | 179 |
 | `Spell.dbc` `AuraDescription` | 187 | 187 | **193** | 196 |
 | `SpellItemEnchantment.dbc` `Name` | 14 | 14 | **20** | 23 |
+| `ItemLimitCategory.dbc` `Name` | 1 | 1 | **7** | 10 |
 
 Reglas:
 
@@ -136,8 +181,8 @@ Reglas:
 
 - `client_patches/regular_client/patch-Z.mpq` y
   `client_patches/hd_client/patch-Z.mpq` llevan los DBC no localizados de la
-  feature (`Item.dbc`, `SkillLineAbility.dbc`, `SpellItemEnchantment.dbc` si
-  aplica).
+  feature (`Item.dbc`, `SkillLineAbility.dbc`, `SpellItemEnchantment.dbc` e
+  `ItemLimitCategory.dbc` si aplica).
 - `client_patches/patch-enUS-Z.mpq` y `client_patches/patch-esES-Z.mpq` llevan
   el `Spell.dbc` bilingüe canónico y deben permanecer **idénticos byte a byte**.
 - Editar archivos con `scripts/mpq_tool.py update`, que usa
@@ -177,17 +222,35 @@ El validador replica el mapeo verificado para objetos nuevos de calidad 1–3:
   `≤35→(43,75)`, `≤40→(44,100)`, `≤45→(45,125)`, `≤50→(46,150)`,
   `≤55→(47,175)`, `≤60→(48,200)`, `>60→(48,225)`.
 
-Si una feature futura introduce calidad 4, ampliar esta regla con evidencia
-verificada en lugar de heredar el valor del objeto modelo.
+La calidad 4 verificada contra objetos base 3.3.5a para armadura/abalorios/
+anillos normales desencantables de nivel de objeto 61–70 usa
+`DisenchantID=65` y `RequiredDisenchantSkill=225`; objetos con flags de no
+desencantar pueden quedar legítimamente en `(0, -1)` dentro de esa banda (por
+ejemplo, equipo JcJ). El validador extiende esa regla para calidad 4 en esa
+banda y devuelve `(0, -1)` fuera de ella; los objetos de diseño, materiales,
+bienes de comercio y objetos no desencantables deben mantener
+`DisenchantID=0` y `RequiredDisenchantSkill=-1`. Si una feature futura cubre
+otra calidad o banda no verificada, ampliar esta regla con evidencia en lugar
+de heredar el valor del objeto modelo.
 
 ## 6. Instructor y línea de habilidad
 
-La única pareja verificada en este repositorio es la de Herrería clásica:
-`SkillLine = 164` e instructores `58`, `59` y `60`. Para otra profesión, antes
-de reservar IDs o escribir el spec, consultar la base DEV (`trainer_spell`,
-`creature_template`) o los datos de módulo correspondientes, registrar los
-instructores y la línea exactos en el spec y en la evidencia de la feature. No
-inferir los IDs de instructor por el nombre de la profesión.
+Parejas verificadas en este repositorio:
+
+- Herrería clásica: `SkillLine = 164` e instructores `58`, `59` y `60`.
+- Joyería clásica: `SkillLine = 755` e instructores `111`, `112` y `113`
+  (IDs de la tabla `trainer`, no entradas de `creature_template`). Los diseños
+  de reputación base verificados se venden en Alba Argenta (`529`) por
+  `10856`/`10857`/`11536`, Hermandad del Torio (`59`) por `12944` y Círculo
+  Cenarion (`609`) por vendedores de profesión de Cenarion Hold (para Joyería
+  se usa `15179` Mishta). Los rangos de reputación `Honorable=5` y
+  `Reverenciado=6` se aplican en el ítem de diseño y el vendedor.
+
+Para otra profesión, antes de reservar IDs o escribir el spec, consultar la
+base DEV (`trainer_spell`, `creature_template`) o los datos de módulo
+correspondientes, registrar los instructores y la línea exactos en el spec y
+en la evidencia de la feature. No inferir los IDs de instructor por el nombre
+de la profesión.
 
 ## 7. Verificación y cierre
 
@@ -200,10 +263,11 @@ inferir los IDs de instructor por el nombre de la profesión.
 4. `python3 scripts/mpq_tool.py validate ...` en los cuatro parches y
    `compare --byte-identical` entre parches de idioma.
 5. `scripts/apply-db-world.sh --validate`, aplicar dos veces en DEV, desplegar
-   DBC/MPQ y completar la matriz en juego en `enUS` y `esES` (instructor,
-   nombres/iconos, costes, materiales, fabricación, herramientas/armas, efectos
-   temporales y duración). Sin esa prueba en vivo, la feature queda pendiente
-   de validación humana.
+   DBC/MPQ y completar la matriz en juego en `enUS` y `esES` (instructor y
+   vendedores de reputación, objetos de diseño, nombres/iconos, costes,
+   materiales y drops de receta de jefes, fabricación, herramientas/armas,
+   límites únicos/categorías, efectos temporales y duración). Sin esa prueba en vivo,
+   la feature queda pendiente de validación humana.
 
 Véase también [`../guides/dbc-toolkit.md`](../guides/dbc-toolkit.md),
 [`../guides/adding-custom-content.md`](../guides/adding-custom-content.md) y

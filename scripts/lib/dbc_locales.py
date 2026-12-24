@@ -79,6 +79,9 @@ SPELL_LOCALE_GROUPS = {
 SPELL_ITEM_ENCHANTMENT_LOCALE_GROUPS = {
     "Name": 14,           # fields 14..29, mask 30
 }
+ITEM_LIMIT_CATEGORY_LOCALE_GROUPS = {
+    "Name": 1,            # fields 1..16, mask 17
+}
 
 # Useful aliases for already verified positions.
 SPELL_NAME_ENUS = SPELL_LOCALE_GROUPS["Name"] + DBC_LOCALE_SLOTS["enUS"]

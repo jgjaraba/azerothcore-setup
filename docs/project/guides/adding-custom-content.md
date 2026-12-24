@@ -24,8 +24,9 @@ schema or the specific feature contract.
 Supported checker domains are `item_template`, `spell_dbc`, `quest_template`,
 `creature_template`, `creature_guid`, `creature_display`, `gossip`,
 `item_extended_cost`, `talent_dbc`, `charstartoutfit_dbc`,
-`skillraceclassinfo_dbc`, `glyphproperties_dbc`, `skilllineability_dbc` and
-`spellitemenchantment_dbc` (see `python3 scripts/agent/check_custom_id.py --help`). Domains without a
+`skillraceclassinfo_dbc`, `glyphproperties_dbc`, `skilllineability_dbc`,
+`spellitemenchantment_dbc` and `itemlimitcategory_dbc` (see
+`python3 scripts/agent/check_custom_id.py --help`). Domains without a
 single mapped world table, such as `gossip`, skip the automatic `--dev` query
 with a warning and require manual DEV inspection. To add a namespace, extend
 `DOMAINS`/`ALIASES` in `scripts/agent/check_custom_id.py`, add inventory
@@ -139,17 +140,30 @@ Follow [`../reference/profession-recipe-contract.md`](../reference/profession-re
 3. Generate one coordinated set: `item_template`, `item_template_locale`
    (`esES`), `item_dbc`/`Item.dbc`, recipe and use `spell_dbc`/`Spell.dbc`,
    `skilllineability_dbc`/`SkillLineAbility.dbc`, optional
-   `spellitemenchantment_dbc`/`SpellItemEnchantment.dbc`, and `trainer_spell`
-   rows. Keep new-content SQL transactional, idempotent with owned-range
-   `DELETE`s before `INSERT`s, and put existing-row updates in a separate
-   absolute-update SQL file with documented rollback.
+   `spellitemenchantment_dbc`/`SpellItemEnchantment.dbc`,
+   `itemlimitcategory_dbc`/`ItemLimitCategory.dbc` for shared equip limits,
+   and `trainer_spell` rows. Vendor-taught recipes also need a BoP design item
+   (`class 9`, `subclass 10`, `spellid_1=483`, `spellid_2=<recipe>` with
+   trigger `6`, `RequiredSkill=skill_line_id`) plus `npc_vendor` rows and
+   `RequiredReputationFaction`/`RequiredReputationRank` on the design item, or
+   `recipe_drops`/`creature_loot_template` rows with zero reputation and price
+   for boss-dropped designs; dropped crafting materials need their own
+   `item_template`/DBC rows and `creature_loot_template` rows. Keep new-content SQL transactional,
+   idempotent with owned-range `DELETE`s before `INSERT`s, and put
+   existing-row updates in a separate absolute-update SQL file with documented
+   rollback. The spec/validator supports these additions via
+   `recipe_item_range`, `material_ids`, `trainer_recipe_range`,
+   `vendor_recipes`, `recipe_drops`, `loot_drops`, `extra_tables`,
+   `unique_equipped_item_ids`, `skill_required_item_ids` and
+   `limit_category_items`.
 4. Localization: write Spanish only to the real client DBC slot (esES offset 6
    in each 16-slot block: `Spell.dbc` 136/142, 153/159, 170/176, 187/193;
-   `SpellItemEnchantment.dbc` 14/20). In `spell_dbc` and
-   `spellitemenchantment_dbc` SQL overlays duplicate the Spanish string into
-   both the positional slot and the `*_Lang_esES` column (offset 9: 145/162/
-   179/196 or 23). Use `scripts/lib/dbc_locales.py`; never assume SQL column
-   labels match DBC slots.
+   `SpellItemEnchantment.dbc` 14/20; `ItemLimitCategory.dbc` 1/7). In
+   `spell_dbc`, `spellitemenchantment_dbc` and `itemlimitcategory_dbc` SQL
+   overlays duplicate the Spanish string into both the positional slot and the
+   `*_Lang_esES` column (offset 9: 145/162/179/196, 23 or field 10). Use
+   `scripts/lib/dbc_locales.py`; never assume SQL column labels match DBC
+   slots.
 5. Update the root `patch-Z.mpq` archives (non-locale DBCs) and both locale
    patches (canonical bilingual `Spell.dbc`, byte-identical) with
    `scripts/mpq_tool.py update`, then validate every archive with

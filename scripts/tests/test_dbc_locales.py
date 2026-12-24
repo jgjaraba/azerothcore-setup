@@ -13,6 +13,7 @@ from lib.dbc_locales import (  # noqa: E402
     DBC_LOCALE_SLOTS,
     ENCHANT_NAME_ENUS,
     ENCHANT_NAME_ESES,
+    ITEM_LIMIT_CATEGORY_LOCALE_GROUPS,
     SPELL_AURA_DESCRIPTION_ESES,
     SPELL_AURA_DESCRIPTION_ENUS,
     SPELL_DESCRIPTION_ENUS,
@@ -48,6 +49,7 @@ class DbcLocaleHelpersTests(unittest.TestCase):
         self.assertEqual(sql_locale_field(136, "esES"), 145)
         self.assertEqual(SPELL_LOCALE_GROUPS["Description"], 170)
         self.assertEqual(SPELL_ITEM_ENCHANTMENT_LOCALE_GROUPS["Name"], 14)
+        self.assertEqual(ITEM_LIMIT_CATEGORY_LOCALE_GROUPS["Name"], 1)
 
     def test_string_decoding_and_block_scan(self) -> None:
         block = b"\x00hello\x00mundo\x00"
@@ -101,6 +103,28 @@ class DbcLocaleHelpersTests(unittest.TestCase):
                 fields, SPELL_ITEM_ENCHANTMENT_LOCALE_GROUPS["Name"], "esES", enchant.string_block
             ),
             "Remaches de cobre blando",
+        )
+
+        category = read_dbc(ROOT / "dbc" / "ItemLimitCategory.dbc")
+        category_rows = category.id_map()
+        fields = unpack_record(category_rows[100])
+        self.assertEqual(
+            get_localized_string(
+                fields,
+                ITEM_LIMIT_CATEGORY_LOCALE_GROUPS["Name"],
+                "enUS",
+                category.string_block,
+            ),
+            "Burning Forge Rings",
+        )
+        self.assertEqual(
+            get_localized_string(
+                fields,
+                ITEM_LIMIT_CATEGORY_LOCALE_GROUPS["Name"],
+                "esES",
+                category.string_block,
+            ),
+            "Anillos de la Forja Ardiente",
         )
 
     def test_unknown_locale_raises(self) -> None:
