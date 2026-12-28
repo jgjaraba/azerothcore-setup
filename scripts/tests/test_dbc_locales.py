@@ -29,6 +29,7 @@ from lib.dbc_locales import (  # noqa: E402
     read_dbc_string,
     sql_locale_field,
 )
+from lib.mpq import MPQArchive  # noqa: E402
 from lib.wdbc import read_dbc, unpack_record  # noqa: E402
 
 
@@ -126,6 +127,53 @@ class DbcLocaleHelpersTests(unittest.TestCase):
             ),
             "Anillos de la Forja Ardiente",
         )
+
+    def test_repository_spell_item_enchantment_es_locales_complete(self) -> None:
+        path = ROOT / "dbc" / "SpellItemEnchantment.dbc"
+        enchant = read_dbc(path)
+        enchant_rows = enchant.id_map()
+        name = SPELL_ITEM_ENCHANTMENT_LOCALE_GROUPS["Name"]
+        missing_en = []
+        missing_es = []
+        for record_id, raw in enchant_rows.items():
+            fields = unpack_record(raw)
+            if not get_localized_string(
+                fields, name, "enUS", enchant.string_block
+            ):
+                missing_en.append(record_id)
+            if not get_localized_string(
+                fields, name, "esES", enchant.string_block
+            ):
+                missing_es.append(record_id)
+        # Row 88 has no name in the 3.3.5a base table in any locale.
+        self.assertEqual(missing_en, [88])
+        self.assertEqual(missing_es, [88])
+
+        for record_id, spanish in (
+            (2564, "+15 agilidad"),
+            (3003, "+34 poder de ataque y +16 índice de golpe"),
+            (3879, "+10 todas las estadísticas"),
+        ):
+            fields = unpack_record(enchant_rows[record_id])
+            self.assertEqual(
+                get_localized_string(
+                    fields, name, "esES", enchant.string_block
+                ),
+                spanish,
+            )
+
+        expected_bytes = path.read_bytes()
+        for relative in (
+            "regular_client/patch-Z.mpq",
+            "hd_client/patch-Z.mpq",
+        ):
+            archive = MPQArchive(ROOT / "client_patches" / relative)
+            self.assertEqual(archive.validate(), [], relative)
+            self.assertEqual(
+                archive.read_file("DBFilesClient\\SpellItemEnchantment.dbc"),
+                expected_bytes,
+                relative,
+            )
 
     def test_unknown_locale_raises(self) -> None:
         with self.assertRaises(ValueError):

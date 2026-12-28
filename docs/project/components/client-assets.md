@@ -120,7 +120,13 @@ ADR-0007 decision 3. Tracked `dbc/ItemLimitCategory.dbc` contains the new
 root patches carry the full table. Tracked `dbc/SpellItemEnchantment.dbc`
 contains the Blacksmithing temporary rows `3900`–`3909` and the Leatherworking
 permanent leg reinforcement rows `4000`–`4007`; both root patches carry the
-full table.
+full table. The full table is bilingual: every base row carries both `enUS` and
+`esES` names — except base ID `88`, which has no name in any locale — with
+base Spanish names sourced from the 3.3.5a locale `SpellItemEnchantment.dbc`
+(e.g. the client's `Data/esES/patch-eses-3.mpq`), and the custom rows carry
+both locales too. Do not rebuild it from an enUS-only table: an `esES` client
+renders blank enchantment and random-property stat lines when the `esES` name
+slot is empty.
 
 ## Reproducibility boundary
 
