@@ -167,6 +167,27 @@ the actual client slots (`+0` and `+6`); in SQL overlays duplicate Spanish into
 both the positional client slot (`+6`) and the column labelled esES (`+9`).
 Full contract: [`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md).
 
+### An esES client hides enchantment and random-property stat lines without an esES SpellItemEnchantment name
+
+Symptom: in a Spanish (`esES`) client, item tooltips omit random-property
+statistics (e.g. "de fuerza") and permanent/temporary enhancement lines, while
+temporary durations such as `(1 hora)` are still shown.
+
+Cause: the client resolves those lines from the localized `Name` field of
+`SpellItemEnchantment.dbc` (slot 6 for `esES`) and does not fall back to the
+`enUS` slot. The root `patch-Z.mpq` replaces the client table, so building it
+from an enUS-only table leaves every base row's `esES` slot empty (only custom
+rows had Spanish names). Durations come from the item query response, not the
+DBC, so they remain visible.
+
+Check: every row except base ID `88` must have both `enUS` and `esES` names in
+`dbc/SpellItemEnchantment.dbc`, and both root patches must carry that exact
+file. The base Spanish names come from the 3.3.5a Spanish table (client
+`Data/esES/patch-eses-3.mpq`, same 2656 base IDs with slot 6 populated for
+2655 of them; row `88` is empty in every locale);
+`scripts/tests/test_dbc_locales.py` guards the tracked file and both root
+patches.
+
 ### An MPQ hash lookup starts at `TABLE_OFFSET`, not `HASH_A`
 
 Symptom: an edited `patch-Z.mpq` can be read by `mpyq`, yet the client loses
