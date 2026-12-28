@@ -3,9 +3,9 @@
   "feature_doc": "docs/project/features/classic-tailoring-1-300.md",
   "skill_line_id": 197,
   "trainer_ids": [
-    72,
-    73,
-    74
+    636,
+    637,
+    638
   ],
   "ranges": {
     "item_template": [
@@ -43,32 +43,6 @@
   ],
   "extra_tables": [
     "npc_vendor"
-  ],
-  "trainer_recipe_ranges": [
-    [
-      90600,
-      90612
-    ],
-    [
-      90614,
-      90617
-    ],
-    [
-      90619,
-      90623
-    ],
-    [
-      90625,
-      90626
-    ],
-    [
-      90628,
-      90629
-    ],
-    [
-      90642,
-      90656
-    ]
   ],
   "classic_skill_cap": 300,
   "recipe_effect": 24,
@@ -491,7 +465,55 @@
     "spell_dbc": 68,
     "skilllineability_dbc": 59,
     "spellitemenchantment_dbc": 9,
-    "trainer_spell": 123,
+    "trainer_spell": 63,
     "npc_vendor": 18
+  },
+  "trainer_recipe_sets": {
+    "636": [
+      [
+        90600,
+        90604
+      ]
+    ],
+    "637": [
+      [
+        90600,
+        90611
+      ],
+      [
+        90642,
+        90644
+      ],
+      [
+        90650,
+        90651
+      ]
+    ],
+    "638": [
+      [
+        90600,
+        90612
+      ],
+      [
+        90614,
+        90617
+      ],
+      [
+        90619,
+        90623
+      ],
+      [
+        90625,
+        90626
+      ],
+      [
+        90628,
+        90629
+      ],
+      [
+        90642,
+        90656
+      ]
+    ]
   }
 }

@@ -131,33 +131,38 @@ repository when it matters.
   new item/recipe/trainer/enhancement data, and
   `classic_blacksmithing_rebalance.sql` owns 76 existing item updates and 98
   existing recipe reagent updates. They have no ordering dependency on earlier
-  custom SQL files and require no module or core patch.
+  custom SQL files; trainer rows target `mod-individual-progression` templates
+  616/617/618 (reapply after module updates). No core patch is required.
 - **Classic Jewelry 1–300:** `classic_jewelry_recipes.sql` owns 74 crafted
   items, 21 design recipe items, recipe/SLA/DBC overlay data, trainer rows,
   faction vendor rows and Molten Core boss recipe drops;
   `classic_jewelry_rebalance.sql` owns 28 existing item fixed-stat updates and
   38 existing recipe reagent updates. They follow Blacksmithing and have no
   ordering dependency on earlier custom SQL files; no module or core patch is
-  required.
+  required (Jewelcrafting trainer IDs 111/112/113 are not remapped by
+  `mod-individual-progression`).
 - **Classic Leatherworking 1–300:** `classic_leatherworking_recipes.sql` owns
   74 crafted items, 22 pattern recipe items, recipe/use spell/SLA/DBC overlay
-  data, 8 permanent leg reinforcement enchantments, classic trainer rows,
-  faction vendor pattern rows and 12 dungeon/raid boss pattern drops;
-  `classic_leatherworking_rebalance.sql` owns 80 existing item fixed-stat/
+  data, 8 permanent leg reinforcement enchantments, module trainer rows
+  631/632/633, faction vendor pattern rows and 12 dungeon/raid boss pattern
+  drops; `classic_leatherworking_rebalance.sql` owns 80 existing item fixed-stat/
   required-level updates and 37 existing recipe reagent updates. They follow
   Classic Jewelry and have no ordering dependency on earlier custom SQL files;
-  no module or core patch is required. The permanent reinforcement garment gate
+  trainer rows depend on `mod-individual-progression` `professions.sql` (reapply
+  after module updates) and no core patch is required. The permanent reinforcement garment gate
   is intentionally relaxed to the native `Spell.BaseLevel` check against the
   target's `RequiredLevel` (fallback `ItemLevel`) capped at 60, so true iLvl
   gating is not implemented.
 - **Classic Tailoring 1–300:** `classic_tailoring_recipes.sql` owns 59 crafted
   items (42 cloth equipment pieces, 8 profession bags and 9 permanent leg
   spellthreads), 18 pattern recipe items, recipe/use spell/SLA/DBC overlay
-  data, 9 permanent leg spellthread enchantments, 123 non-specialization
-  trainer rows and 18 vendor pattern rows; `classic_tailoring_rebalance.sql`
-  owns 67 existing item fixed-stat updates and 33 existing recipe reagent
-  updates. They follow Classic Leatherworking and have no ordering dependency
-  on earlier custom SQL files; no module or core patch is required. The
+  data, 9 permanent leg spellthread enchantments, 63 non-specialization module
+  trainer rows (636/637/638) and 18 vendor pattern rows;
+  `classic_tailoring_rebalance.sql` owns 67 existing item fixed-stat updates
+  and 33 existing recipe reagent updates. They follow Classic Leatherworking
+  and have no ordering dependency on earlier custom SQL files; trainer rows
+  depend on `mod-individual-progression` `professions.sql` (reapply after module
+  updates) and no core patch is required. The
   spellthread garment gate uses the native `Spell.BaseLevel` check against the
   target's `RequiredLevel` (fallback `ItemLevel`) and the SkillLineAbility
   thresholds are clamped at 300 (both documented deviations from the workbook).
@@ -579,12 +584,17 @@ repository when it matters.
   recipes `90200`–`90311`, 10 temporary-enhancement use spells `90312`–`90321`,
   2 shield block proc auras `90322`–`90323`, and 1 movement-speed equip aura
   `90324`), 112 `skilllineability_dbc` rows `30200`–`30311` (skill line `164`),
-  10 `spellitemenchantment_dbc` rows `3900`–`3909`, and 336 `trainer_spell`
-  rows for standard Blacksmithing trainers `58`, `59` and `60`.
+  10 `spellitemenchantment_dbc` rows `3900`–`3909`, and 173 `trainer_spell`
+  rows for `mod-individual-progression` Blacksmithing templates `616`
+  (Journeyman, <=75, 16 rows), `617` (Expert, <=150, 45 rows) and `618`
+  (Artisan, all 112 recipes).
 - **Dependencies/assumptions:** runtime dependencies are the base world tables
   (`item_template`, `item_template_locale`, `item_dbc`, `spell_dbc`,
   `skilllineability_dbc`, `spellitemenchantment_dbc`, `trainer_spell`), the
-  referenced base material item IDs and trainer IDs `58`/`59`/`60`. The rows
+  referenced base material item IDs and `mod-individual-progression` trainer
+  templates `616`/`617`/`618`. `professions.sql` in that module recreates all
+  `trainer_spell` rows for those templates, so reapply this file after module
+  updates. The rows
   were designed by cloning/consulting canonical base rows (`2662`, `2828`,
   `9784`, `13889` and item models) and canonical trainer costs, but this SQL
   hardcodes full rows and literal costs and does not query those base rows at
@@ -596,9 +606,9 @@ repository when it matters.
   normalized to 60 minutes). No module or core patch and no
   `spell_script_names` rows are used; per-character exclusivity is relaxed.
 - **Rerun/update safety:** transactional delete/recreate of only its owned ID
-  ranges and its Trainer 58/59/60 recipe rows. It does not delete other
+  ranges and its template 616/617/618 recipe rows. It does not delete other
   custom SQL rows. The hardcoded cloned values can drift from canonical base
-  data after upstream updates and should then be reviewed.
+  data after upstream/module updates and should then be reviewed.
 - **Verification:** apply twice; query all item/locale/item_dbc/spell_dbc/
   skilllineability_dbc/spellitemenchantment_dbc/trainer_spell counts and
   sample rows; test trainer learning, crafting, temporary-slot behavior,
@@ -697,9 +707,10 @@ repository when it matters.
   `item_dbc` overlay rows, 82 new `spell_dbc` rows `90500`–`90581` (74 recipe
   spells and 8 permanent leg reinforcement use spells), 74
   `skilllineability_dbc` rows `30500`–`30573` (skill `165`), 8
-  `spellitemenchantment_dbc` rows `4000`–`4007`, 156 `trainer_spell` rows for
-  trainer templates `61`, `62` and `63` (`90500`–`90545` and `90566`–`90571`),
-  13 `npc_vendor`
+  `spellitemenchantment_dbc` rows `4000`–`4007`, 74 `trainer_spell` rows for
+  `mod-individual-progression` templates `631` (Journeyman, <=75, 6 rows),
+  `632` (Expert, <=150, 16 rows) and `633` (Artisan, all 52 recipes,
+  `90500`–`90545` and `90566`–`90571`), 13 `npc_vendor`
   rows for 10 vendor patterns at faction vendors, and 12
   `creature_loot_template` rows where dungeon/raid bosses drop 12 patterns at
   20%/35% with quantity 1.
@@ -707,8 +718,9 @@ repository when it matters.
   (`item_template`, `item_template_locale`, `item_dbc`, `spell_dbc`,
   `skilllineability_dbc`, `spellitemenchantment_dbc`, `trainer_spell`,
   `npc_vendor`, `creature_loot_template`), base material item IDs, faction
-  vendor IDs `11557`/`15179`/`10856`/`10857`/`12944`/`14921`, trainer
-  templates `61`/`62`/`63` and their rank costs, and boss entries `10440`/`11489`/`1853`/`10363`/
+  vendor IDs `11557`/`15179`/`10856`/`10857`/`12944`/`14921`,
+  `mod-individual-progression` trainer templates `631`/`632`/`633` and their
+  rank costs, and boss entries `10440`/`11489`/`1853`/`10363`/
   `9017`/`11982`/`14507`/`12435`/`11983`/`15339`/`15510`/`15509` (all with
   `lootid` equal to entry in base data). Recipe/use spells clone canonical
   Leatherworking recipe and leg-armor spell structure from the workbook model
@@ -728,16 +740,15 @@ repository when it matters.
   vendor/loot rows. It does not delete unrelated custom SQL rows. Hardcoded
   cloned values, trainer costs, vendor data and boss loot tables can drift
   after upstream updates and should then be reviewed.
-- **Known pending limitation (blocked on DEV access):** the current SQL creates
-  trainer rows only for `61`/`62`/`63`. In the active DEV environment Akham
-  (`16728`) maps to `TrainerId=64` and lacks the new recipes, while the
-  upstream dump maps `16728` → `61` and shows `64` as rank-up-only. A full DEV
-  trainer mapping audit and SQL/spec extension (at least `64`, plus any other
-  non-specialization template found) remain pending.
+- **Module trainer dependency:** trainer rows target
+  `mod-individual-progression` templates `631`/`632`/`633`
+  (`data/sql/world/base/professions.sql`; Akham `16728` maps to `632`).
+  Because that module deletes and recreates all `trainer_spell` rows for those
+  templates, reapply this file after module updates.
 - **Verification:** apply twice; query all item/locale/item_dbc/spell_dbc/
   skilllineability_dbc/spellitemenchantment_dbc/trainer_spell/npc_vendor/
-  creature_loot_template counts and sample rows; test trainer learning at all
-  DEV-verified trainer templates (including the pending `64`), vendor
+  creature_loot_template counts and sample rows; test trainer learning at
+  module templates `631`/`632`/`633`, vendor
   reputation visibility, pattern learning, boss pattern drops, crafting,
   native garment-level gating/acceptance, reinforcement replacement/competition,
   soulbinding and disenchant behavior in game. Static contract checked with
@@ -778,10 +789,13 @@ repository when it matters.
   77 `item_dbc` overlay rows, 68 new `spell_dbc` rows `90600`-`90667` (59
   recipe spells and 9 permanent spellthread use spells), 59
   `skilllineability_dbc` rows `30600`-`30658` (skill `197`), 9
-  `spellitemenchantment_dbc` rows `4100`-`4108`, 123 `trainer_spell` rows for
-  trainers `72`/`73`/`74`, and 18 `npc_vendor` rows for the 18 patterns.
+  `spellitemenchantment_dbc` rows `4100`-`4108`, 63 `trainer_spell` rows for
+  `mod-individual-progression` templates `636` (Journeyman, <=75, 5 rows),
+  `637` (Expert, <=150, 17 rows) and `638` (Artisan, all 41 recipes), and 18
+  `npc_vendor` rows for the 18 patterns.
 - **Dependencies/assumptions:** requires base tables plus Tailoring skill line
-  `197`, trainer templates `72`/`73`/`74` (template `108`, Shadoweave
+  `197`, `mod-individual-progression` trainer templates `636`/`637`/`638`
+  (`data/sql/world/base/professions.sql`; template `108`, Shadoweave
   specialization, is intentionally untouched), existing vendors `2672`,
   `6568`, `11189`, `7940`, `11536`, `15293`, `12944`, `11557`, `14921`, base
   material items and base model/bag/thread reference items. Recipe/use spells
@@ -795,12 +809,15 @@ repository when it matters.
   thresholds are clamped to the classic cap (`High <= 300`, `Low < High`).
 - **Rerun/update safety:** transactional and idempotent for its owned ranges
   (delete only owned new item/spell/SLA/enchantment/trainer/vendor rows before
-  recreating them); no base row is deleted.
+  recreating them); no base row is deleted. Reapply after updating
+  `mod-individual-progression`, whose `professions.sql` recreates all
+  `trainer_spell` rows for `636`/`637`/`638`.
 - **Verification:** apply twice in DEV and inspect trainer/vendor visibility,
   bag filters and spellthread replacement behavior in `enUS`/`esES`; static
   contract checked with `scripts/agent/validate_profession_feature.py --spec
   scripts/agent/profession_specs/classic-tailoring-1-300.json`. Live DEV
-  checks (including trainer mapping audit) remain pending.
+  application remains pending; trainer mapping `636`/`637`/`638` is verified
+  from the module source (`Lawrence Schneider 1300 -> 636`).
 
 ### `classic_tailoring_rebalance.sql`
 

@@ -51,10 +51,16 @@ deployment steps.
 - **Acquisition:**
   - 41 recipes (`S001`–`S013`, `S015`–`S018`, `S020`–`S024`, `S026`–`S027`,
     `S029`–`S030`, `S043`–`S050` and `S051`–`S057`) are trainer recipes for
-    the non-specialization Tailoring templates `72` (Grand Master), `73`
-    (Master) and `74` (classic trainers), generating 123 `trainer_spell` rows
-    with the classic Tailoring rank money costs. The Shadoweave specialization
-    trainer template `108` is left untouched.
+    the non-specialization Tailoring templates provided by Grimfeather
+    `mod-individual-progression` (`data/sql/world/base/professions.sql`):
+    `636` (Journeyman), `637` (Expert) and `638` (Artisan), generating 63
+    `trainer_spell` rows with the classic Tailoring rank money costs. Recipes
+    follow the module's cumulative tier structure: `636` teaches recipes with
+    minimum skill <=75 (5 rows), `637` teaches <=150 (17 rows), and `638`
+    teaches all 41 classic recipes up to skill 300. The Shadoweave
+    specialization trainer template `108` is left untouched. Because the
+    module deletes and recreates `trainer_spell` rows for `636`/`637`/`638`,
+    reapply the Tailoring SQL after updating that module.
   - 18 recipes use bind-on-pickup/ordinary **pattern items** (`Patrón: …` in
     Spanish) with class `9`, subclass `2`, display ID `15274`, `spellid_1=483`
     (trigger `0`), `spellid_2=<recipe spell>` (trigger `6`),
@@ -177,16 +183,17 @@ database is reachable in this host.
   ranges: it deletes only item IDs `92600`–`92676`, locale rows, item DBC
   overlay rows, new spell IDs `90600`–`90667`, SkillLineAbility rows,
   `spellitemenchantment_dbc` rows `4100`–`4108`, trainer rows for trainers
-  `72`/`73`/`74` in `90600`–`90658` and its 18 vendor rows before recreating
+  `636`/`637`/`638` in `90600`–`90658` and its 18 vendor rows before recreating
   them.
 - Required base tables/data: `item_template`, `item_template_locale`,
   `item_dbc`, `spell_dbc`, `skilllineability_dbc`, `spellitemenchantment_dbc`,
-  `trainer_spell`, `npc_vendor`, Tailoring skill line `197`, trainer templates
-  `72`/`73`/`74`, existing vendor IDs above, base material item IDs and base
-  model/bag/thread reference items. Trainer money costs follow the base
-  classic Tailoring trainer rank costs. The active DEV trainer mapping should
-  be audited during deployment as for Leatherworking; no DEV database is
-  available in this host.
+  `trainer_spell`, `npc_vendor`, Tailoring skill line `197`, module trainer
+  templates `636`/`637`/`638` from `mod-individual-progression`
+  (`data/sql/world/base/professions.sql`), existing vendor IDs above, base
+  material item IDs and base model/bag/thread reference items. Trainer money
+  costs follow the base classic Tailoring rank costs. The module maps the
+  Stormwind instructor Lawrence Schneider (`1300`) to `636`; no DEV database
+  is available in this host.
 - Recipes use spell effect `24` (`SPELL_EFFECT_CREATE_ITEM`) with
   `EffectItemType_1` pointing to the crafted item. SkillLineAbility uses
   `MinSkillLineRank = minimum skill`, `AcquireMethod = 0`, and the clamped
@@ -265,15 +272,15 @@ Performed in this repository checkout:
   reserved blocks were recorded in `CUSTOM-CONTENT.md`. DEV/MySQL and upstream
   live checks remain pending because no DEV database is reachable in this
   host.
-- [x] `python3 -m unittest discover -s scripts/tests -v` passed (41 tests,
-  including the Tailoring spec regression and container/spellthread validator
-  negative test).
+- [x] `python3 -m unittest discover -s scripts/tests -v` passed (42 tests,
+  including the Tailoring spec regression, trainer-set negative test and
+  container/spellthread validator negative test).
 - [x] `bash scripts/apply-db-world.sh --validate` passed (via Git Bash with an
   LF-normalized manifest copy in this Windows checkout) with both new SQL
   files registered in `manifest.txt`.
 - [x] Workbook cross-check against the generated SQL/DBC: 59 recipes, 77 items
   (59 crafted + 18 patterns), 77 locales, 77 item DBC rows, 68 new spells,
-  59 SkillLineAbility rows, 9 enchantments, 123 trainer rows, 18 vendor rows,
+  59 SkillLineAbility rows, 9 enchantments, 63 trainer rows, 18 vendor rows,
   67 existing item updates and 33 recipe reagent updates; all recipe reagents
   contiguous/unique; all bag fields match workbook slots/families; all
   spellthread effects and levels match workbook; all 67 item updates use only
@@ -305,14 +312,13 @@ Pending human/live checks:
 - [ ] Deploy updated server DBC files to `env/dist/bin/dbc` (including
   `SpellItemEnchantment.dbc`) and test both regular and HD clients with
   `enUS`/`esES` patches.
-- [ ] **Pending trainer coverage audit:** inspect the active DEV
-  `creature_default_trainer`/`trainer_spell` mappings for every Tailoring
-  trainer NPC and confirm the new trainer recipes are visible on templates
-  `72`, `73` and `74` (and extend the SQL/spec/docs if DEV uses any other
-  non-specialization template; specialization template `108` is intentionally
-  excluded).
+- [ ] Confirm the installed `mod-individual-progression` trainer templates
+  `636`/`637`/`638` are present and visible with the 5/17/41 recipe rows;
+  reapply `classic_tailoring_recipes.sql` if the module's `professions.sql`
+  is run again, because it recreates all `trainer_spell` rows for those
+  templates. Specialization template `108` is intentionally excluded.
 - [ ] In-game acceptance matrix: trainer learning costs/skill-ups for the 41
-  trainer recipes at templates `72`/`73`/`74`, including no skill-up at skill
+  trainer recipes at templates `636`/`637`/`638`, including no skill-up at skill
   300; neutral city vendor patterns (`2672`, `6568`, `11189`, `7940`) and
   reputation vendors (`11536`, `15293`, `12944`, `11557`, `14921`) including
   reputation/price/stock; pattern learning; all material consumption; crafted
@@ -339,9 +345,10 @@ Pending human/live checks:
   matching locale patch (`patch-enUS-Z.mpq` or `patch-esES-Z.mpq`); start the
   worldserver.
 - Dependencies likely to drift: base `Item.dbc`/`Spell.dbc`/`SkillLineAbility.dbc`/
-  `SpellItemEnchantment.dbc`, trainer IDs `72`/`73`/`74` and their classic rank
-  costs, vendor IDs and base material IDs, and existing `spell_dbc` overlay
-  behavior. Re-check generated rows after upstream/client baseline updates.
+  `SpellItemEnchantment.dbc`, `mod-individual-progression` trainer templates
+  `636`/`637`/`638` and their classic rank costs, vendor IDs and base material
+  IDs, and existing `spell_dbc` overlay behavior. Re-check generated rows after
+  upstream/client/module baseline updates.
 - Removal/rollback: delete owned new rows/blocks, restore tracked DBC and
   patch archives from the previous revision, and restore the 67 affected base
   `item_template` rows plus the 33 modified `spell_dbc` rows from backup or
@@ -352,9 +359,11 @@ Pending human/live checks:
 
 ## Limitations / debt
 
-- **Pending trainer coverage audit:** the SQL adds the 41 trainer recipes to
-  templates `72`, `73` and `74`; live DEV trainer mappings were not reachable
-  from this host, so deployment must confirm coverage as noted above.
+- **Module trainer dependency:** trainer rows target
+  `mod-individual-progression` templates `636`/`637`/`638` (created by its
+  `professions.sql`). Re-running that module SQL overwrites `trainer_spell` for
+  those templates; reapply `classic_tailoring_recipes.sql` after module
+  updates. The stock AzerothCore templates `72`/`73`/`74` are not targeted.
 - The native effect `53` garment check compares `Spell.BaseLevel` with the
   target item's `RequiredLevel` when non-zero (falling back to `ItemLevel` when
   zero). Because no module/core patch is used, the workbook's garment

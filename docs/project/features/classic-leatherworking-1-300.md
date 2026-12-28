@@ -35,15 +35,19 @@ deployment steps.
     (`ENCHANTMENT_CAN_SOULBOUND`), matching standard leg kits and spellthreads
     (the enchanted garment binds and cannot be traded).
 - **Acquisition:**
-  - 52 recipes (`P001`–`P046` and `P067`–`P072`) are currently configured for
-    trainer templates `61`, `62` and `63` (covering both factions and TBC/WotLK
-    trainers), which carry the base classic recipe set; the specialization
-    trainers `105`/`106`/`107` (Dragonscale, Elemental and Tribal) and the
-    classic level-45 specialization alternatives `29964`, `29970` and `29971`
-    are left untouched. **Known pending gap:** in the active DEV environment,
-    Akham (`16728`) is mapped to `TrainerId=64` and lacks the new recipes; a
-    full DEV trainer mapping audit and extension (at least to `64`, plus any
-    other non-specialization template found) are pending DEV access.
+  - 52 recipes (`P001`–`P046` and `P067`–`P072`) are configured for the
+    non-specialization Leatherworking templates provided by Grimfeather
+    `mod-individual-progression` (`data/sql/world/base/professions.sql`):
+    `631` (Journeyman), `632` (Expert) and `633` (Artisan), generating 74
+    `trainer_spell` rows. Recipes follow the module's cumulative tier
+    structure: `631` teaches recipes with minimum skill <=75 (6 rows), `632`
+    teaches <=150 (16 rows), and `633` teaches all 52 classic recipes up to
+    skill 300. The module maps Akham (`16728`) to `632`, resolving the previous
+    DEV coverage gap. The specialization trainers `105`/`106`/`107`
+    (Dragonscale, Elemental and Tribal) and classic level-45 specialization
+    alternatives `29964`, `29970` and `29971` are left untouched. Reapply the
+    Leatherworking SQL after updating the module, because its `professions.sql`
+    recreates `trainer_spell` for `631`/`632`/`633`.
   - 22 recipes (`P047`–`P066` and `P073`–`P074`) use bind-on-pickup **pattern
     items** (`Patrón: …` in Spanish, `bonding=1` for both vendor and boss-drop
     patterns) with class `9`, subclass `1`, `spellid_1=483` (trigger `0`) and
@@ -172,18 +176,18 @@ pattern items use `92574` onwards in catalog order (`P047`–`P066`, then `P073`
   its owned ranges: it deletes only item IDs `92500`–`92595`, locale rows,
   item DBC overlay rows, new spell IDs `90500`–`90581`, SkillLineAbility rows,
   `spellitemenchantment_dbc` rows `4000`–`4007`, trainer rows for trainers
-  `61`/`62`/`63` in `90500`–`90573`, its vendor rows and boss pattern drop rows
-  before recreating them.
+  `631`/`632`/`633` in `90500`–`90573`, its vendor rows and boss pattern drop
+  rows before recreating them.
 - Required base tables/data: `item_template`, `item_template_locale`,
   `item_dbc`, `spell_dbc`, `skilllineability_dbc`, `spellitemenchantment_dbc`,
   `trainer_spell`, `npc_vendor`, `creature_loot_template`, Leatherworking skill
-  line `165`, trainer templates `61`, `62` and `63` (the upstream base
-  `trainer_spell` replicates classic recipes across these three templates),
+  line `165`, module trainer templates `631`/`632`/`633` from
+  `mod-individual-progression` (`data/sql/world/base/professions.sql`),
   faction vendor IDs above, base material item IDs and boss entries above.
-  Trainer money costs follow the shared classic trainer rank costs. The active
-  DEV trainer mapping differs from the upstream dump for at least Akham
-  (`16728` → `TrainerId=64`, currently without the new recipes); extending the
-  trainer coverage is pending DEV verification (see below).
+  Trainer money costs follow the shared classic trainer rank costs. The module
+  maps Akham (`16728`) to `632`; no DEV database is available in this host.
+  Reapply this SQL after module updates because `professions.sql` recreates
+  `trainer_spell` for `631`/`632`/`633`.
 - Recipes use spell effect `24` (`SPELL_EFFECT_CREATE_ITEM`) with
   `EffectItemType_1` pointing to the crafted item. SkillLineAbility uses
   `MinSkillLineRank = minimum skill`, `AcquireMethod = 0`, and the workbook
@@ -264,7 +268,7 @@ Performed in this repository checkout:
   had no base/project row above `3909`); reserved blocks recorded in
   `CUSTOM-CONTENT.md`. Live DEV/MySQL and upstream live checks remain pending
   because no DEV database is reachable in this host.
-- [x] `python3 -m unittest discover -s scripts/tests -v` passed (38 tests),
+- [x] `python3 -m unittest discover -s scripts/tests -v` passed (42 tests),
   including the new Leatherworking spec, classic skill-cap validation, expanded
   Quality-4 band, non-equipment disenchant and permanent-enchantment validator
   tests.
@@ -273,7 +277,7 @@ Performed in this repository checkout:
   files registered in `manifest.txt`.
 - [x] Generated SQL row/column counts checked and workbook cross-checked
   against base item model data: 96 items, 96 locales, 96 item DBC rows, 82 new
-  spells, 74 SkillLineAbility rows, 8 enchantment rows, 156 trainer rows, 13
+  spells, 74 SkillLineAbility rows, 8 enchantment rows, 74 trainer rows, 13
   vendor rows, 12 boss loot rows, 80 item updates and 37 recipe reagent
   updates; all recipe reagents contiguous and unique; all 80 item updates use
   only stat columns plus `RequiredLevel` for the 5 level changes; all 37 recipe
@@ -307,18 +311,14 @@ Pending human/live checks:
 - [ ] Deploy updated server DBC files to `env/dist/bin/dbc` (including
   `SpellItemEnchantment.dbc`) and test both regular and HD clients with
   `enUS`/`esES` patches.
-- [ ] **Pending trainer coverage (blocked on DEV access):** inspect the active
-  DEV `creature_default_trainer`/`trainer_spell`/`creature_template` mappings
-  for every Leatherworking trainer NPC, extend `classic_leatherworking_recipes.sql`
-  (and the spec/counts/docs) to cover `TrainerId=64` and any other
-  non-specialization template found, and re-run validation. Confirmed gap:
-  Akham (`16728`) is mapped to `TrainerId=64` in DEV and does not see the new
-  recipes; the upstream base dump instead maps `16728` → `61` and shows `64`
-  only as rank-up spells, which is why this was missed.
+- [ ] Confirm the installed `mod-individual-progression` trainer templates
+  `631`/`632`/`633` are present and visible with the 6/16/52 recipe rows;
+  reapply `classic_leatherworking_recipes.sql` if the module's
+  `professions.sql` is run again, because it recreates all `trainer_spell`
+  rows for those templates.
 - [ ] In-game acceptance matrix: trainer learning costs/skill-ups for
-  `P001`–`P046` and `P067`–`P072` at trainer templates `61`, `62` and `63`
-  (and the pending DEV-verified set including `64`), including no skill-up at
-  skill 300 after raising the cap; faction vendor reputation visibility and
+  `P001`–`P046` and `P067`–`P072` at trainer templates `631`, `632` and `633`,
+  including no skill-up at skill 300 after raising the cap; faction vendor reputation visibility and
   pattern learning
   for the 10 vendor recipes, dungeon/raid pattern drops for the 12 dropped
   recipes (all bound on pickup), all material consumption, crafted item stats
@@ -346,11 +346,11 @@ Pending human/live checks:
   matching locale patch (`patch-enUS-Z.mpq` or `patch-esES-Z.mpq`); start the
   worldserver.
 - Dependencies likely to drift: base `Item.dbc`/`Spell.dbc`/`SkillLineAbility.dbc`/
-  `SpellItemEnchantment.dbc`, trainer IDs `61`/`62`/`63` (and pending
-  DEV-verified `64`/others) and their classic rank
-  costs, vendor/boss creature entries and their `lootid` mapping, base material item
-  IDs and the existing spell_dbc overlay behavior. Re-check generated rows
-  after upstream/client baseline updates.
+  `SpellItemEnchantment.dbc`, `mod-individual-progression` trainer templates
+  `631`/`632`/`633` and their classic rank costs, vendor/boss creature entries
+  and their `lootid` mapping, base material item IDs and the existing
+  `spell_dbc` overlay behavior. Re-check generated rows after
+  upstream/client/module baseline updates.
 - Removal/rollback: delete owned new rows/blocks, restore tracked DBC and
   patch archives from the previous revision, and restore the 80 affected base
   `item_template` rows plus the 37 modified `spell_dbc` rows from backup or
@@ -361,11 +361,12 @@ Pending human/live checks:
 
 ## Limitations / debt
 
-- **Pending trainer coverage:** the SQL currently adds the 52 trainer recipes
-  to `TrainerId` `61`, `62` and `63`. The active DEV environment maps Akham
-  (`16728`) to `TrainerId=64` and shows the new recipes missing there; the full
-  trainer mapping audit and extension (at least `64`, plus any other common
-  template found) remain pending DEV access.
+- **Module trainer dependency:** trainer rows target
+  `mod-individual-progression` templates `631`/`632`/`633` (created by its
+  `professions.sql`, where Akham `16728` maps to `632`). Re-running that module
+  SQL overwrites `trainer_spell` for those templates; reapply
+  `classic_leatherworking_recipes.sql` after module updates. The stock
+  AzerothCore templates `61`/`62`/`63` are not targeted.
 - The native effect `53` garment check compares `Spell.BaseLevel` with the
   target item's `RequiredLevel` when non-zero (falling back to `ItemLevel` when
   zero). Because no module/core patch is used, the workbook's garment `ItemLevel`

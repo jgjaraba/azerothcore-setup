@@ -408,20 +408,30 @@ exercise, not a core-only upgrade. A module that previously compiled can stop
 compiling after a module update; check the module revisions before diagnosing a
 core build failure.
 
-### Classic Leatherworking trainer mappings differ between upstream dumps and DEV
+### `mod-individual-progression` remaps classic profession trainers to `6xx` IDs
 
-The upstream 3.3.5a base dump has classic Leatherworking recipes
-(`ReqSkillLine=165`, ranks up to 300) on `TrainerId` `61`, `62` and `63`, with
-`64` containing only rank-up spells and `105`/`106`/`107` as the
-Dragonscale/Elemental/Tribal specialization trainers. However, the active DEV
-environment maps **Akham (`16728`) to `TrainerId=64`** (not `61`), so new
-classic recipes added only to `61`/`62`/`63` are missing from that instructor.
-Never treat an upstream SQL dump as authoritative for trainer coverage: inspect
-the live `creature_default_trainer`/`trainer_spell` mappings for every
-profession trainer NPC and include all non-specialization templates found. The
-Leatherworking feature is currently pending a DEV trainer audit and coverage
-for `64`; see
-[`features/classic-leatherworking-1-300.md`](features/classic-leatherworking-1-300.md).
+The upstream 3.3.5a base dump and the stock AzerothCore world SQL use classic
+profession trainer IDs such as Blacksmithing `58`/`59`/`60`, Leatherworking
+`61`/`62`/`63` and Tailoring `72`/`73`/`74`. When
+`Grimfeather/mod-individual-progression` is installed, its
+`data/sql/world/base/professions.sql` defines `SET @TRAINER_ID := 600`, deletes
+and recreates `trainer_spell` for the `6xx` templates and rewrites
+`creature_default_trainer` to them:
+
+- Blacksmithing (`164`): `616` Journeyman (<=75), `617` Expert (<=150), `618` Artisan (all classic recipes).
+- Leatherworking (`165`): `631` Journeyman (<=75), `632` Expert (<=150), `633` Artisan (all); Akham (`16728`) maps to `632`.
+- Tailoring (`197`): `636` Journeyman (<=75), `637` Expert (<=150), `638` Artisan (all); Lawrence Schneider (`1300`) maps to `636`.
+
+Jewelcrafting (`755`) trainers `111`/`112`/`113` are not remapped by that
+module (its optional phasing SQL only hides them until TBC). Never treat an
+upstream SQL dump as authoritative for trainer coverage: read the module's
+`professions.sql` (and the live DB when reachable), distribute custom trainer
+rows through `trainer_recipe_sets` by tier, and reapply the custom profession
+SQL after any module update because `professions.sql` overwrites the
+`trainer_spell` rows for those templates. Specialization templates
+(`105`/`106`/`107`, Tailoring `108`) stay excluded. See
+[`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md)
+and the Blacksmithing, Leatherworking and Tailoring feature documents.
 
 ### AzerothCore codestyle scans the whole tree
 

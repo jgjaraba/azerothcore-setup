@@ -12,8 +12,14 @@ deployment steps.
   stats, weapon damage/speed, armor/block values, materials and reused model
   display IDs from the source design workbook.
 - Each recipe creates one item. New equipment is bind-on-equip. All new
-  recipes use the standard Blacksmithing trainers **58, 59 and 60** with no
-  specialization restriction.
+  recipes use the non-specialization Blacksmithing templates provided by
+  Grimfeather `mod-individual-progression` (`data/sql/world/base/professions.sql`):
+  **616** (Journeyman), **617** (Expert) and **618** (Artisan). They follow
+  the module's cumulative tier structure: 616 teaches recipes with minimum
+  skill <=75 (16 rows), 617 teaches <=150 (45 rows), and 618 teaches all 112
+  classic recipes up to skill 300, for 173 `trainer_spell` rows total.
+  Reapply `classic_blacksmithing_recipes.sql` after updating that module,
+  because its `professions.sql` recreates `trainer_spell` for those templates.
 - Adjusts **104 existing classic Blacksmithing recipes**:
   - 70 change equipment and recipe cost;
   - 28 change only recipe cost;
@@ -111,12 +117,12 @@ IDs are not renumbered.
   independent of the other custom SQL files, but require base
   `item_template`/`item_template_locale`, `spell_dbc`, `item_dbc`,
   `skilllineability_dbc`, `spellitemenchantment_dbc` and `trainer_spell`
-  tables, canonical Blacksmithing trainer IDs 58/59/60, and the base items and
-  spells referenced by the workbook.
+  tables, `mod-individual-progression` Blacksmithing trainer templates
+  616/617/618, and the base items and spells referenced by the workbook.
 - `classic_blacksmithing_recipes.sql` is transactional and idempotent for its
   owned ranges: it deletes only its item range, locale rows, item DBC range,
   new spell range, SkillLineAbility range, enchantment range and its trainer
-  rows for Trainers 58/59/60 before recreating them.
+  rows for templates 616/617/618 before recreating them.
 - `classic_blacksmithing_rebalance.sql` applies absolute idempotent `UPDATE`s
   to 76 existing `item_template` rows and inserts/updates 98 existing recipe
   `spell_dbc` rows to set final reagent arrays and counts. Existing item spell
@@ -164,7 +170,7 @@ Performed in this repository checkout:
   both new SQL files registered in `manifest.txt`.
 - [x] Generated SQL row/column counts checked: 112 items, 112 locales, 112
   item DBC rows, 125 new spells, 112 SkillLineAbility rows, 10 enchantment
-  rows, 336 trainer rows, 76 item updates and 98 recipe cost rows.
+  rows, 173 trainer rows, 76 item updates and 98 recipe cost rows.
 - [x] DBC round-trip checks: record counts, headers, string blocks, unchanged
   row preservation and expected new/modified IDs in `Item.dbc`, `Spell.dbc`,
   `SkillLineAbility.dbc` and `SpellItemEnchantment.dbc`; localized new spell
@@ -192,8 +198,8 @@ Pending human/live checks:
   `worldserver` logs.
 - [ ] Deploy updated server DBC files to `env/dist/bin/dbc` and test both
   regular and HD clients with `enUS`/`esES` patches.
-- [ ] In-game acceptance matrix: trainer learning costs and skill-ups,
-  crafting all skill bands and material consumption, item stats/damage/armor,
+- [ ] In-game acceptance matrix: trainer learning costs and skill-ups at
+  module templates 616/617/618, crafting all skill bands and material consumption, item stats/damage/armor,
   temporary enhancement slot/competition, shield block procs, movement-speed
   non-stacking, expiration/removal on piece change, item locales and icons.
 
@@ -205,9 +211,12 @@ Pending human/live checks:
   matching locale patch (`patch-enUS-Z.mpq` or `patch-esES-Z.mpq`); start the
   worldserver.
 - Dependencies likely to drift: base `Item.dbc`/`Spell.dbc`/`SkillLineAbility.dbc`
-  rows, trainer IDs 58/59/60, base recipe spells/items, and AzerothCore's
+  rows, `mod-individual-progression` trainer templates 616/617/618 and their
+  classic rank costs, base recipe spells/items, and AzerothCore's
   temporary-enchant default duration. Re-check generated clones and reagent
-  rows after upstream/client baseline updates.
+  rows after upstream/client/module baseline updates. Reapply
+  `classic_blacksmithing_recipes.sql` after updating `mod-individual-progression`,
+  because its `professions.sql` recreates `trainer_spell` for 616/617/618.
 - Removal/rollback: delete the owned new rows/blocks, restore tracked DBC and
   patch archives from the previous revision, and restore the 76 affected base
   `item_template` rows plus the 98 modified `spell_dbc` rows from backup or

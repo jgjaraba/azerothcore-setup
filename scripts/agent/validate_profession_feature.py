@@ -12,7 +12,8 @@ Checks include:
 - new recipe/item/localization/trainer/SLA/enchantment IDs and row counts;
 - ``EffectItemType_1`` recipe -> item bijection and item metadata mapping;
 - reagent array coherence;
-- ``trainer_spell`` rows for the configured trainers;
+- ``trainer_spell`` rows for the configured trainers, including per-trainer
+  recipe sets (``trainer_recipe_sets``);
 - ``DisenchantID``/``RequiredDisenchantSkill`` coherence for q1-q3 items;
 - optional profession bag (``container_items``) and multi-stat permanent
   enhancement (``permanent_enhancements``) contracts;
@@ -195,6 +196,7 @@ class ProfessionValidator:
         self.recipe_item_ids: set[int] = set()
         self.material_ids: set[int] = set()
         self.trainer_recipe_ids: set[int] = set()
+        self.trainer_recipe_ids_by_trainer: dict[int, set[int]] = {}
         self.produced_item_ids: set[int] = set()
         self.vendor_recipes: dict[int, dict[str, Any]] = {}
         self.recipe_drops: dict[int, dict[str, Any]] = {}
@@ -268,7 +270,35 @@ class ProfessionValidator:
             int(key): int(value)
             for key, value in spec.get("recipe_item_binding_overrides", {}).items()
         }
-        if spec.get("trainer_recipe_ranges"):
+        raw_trainer_sets = spec.get("trainer_recipe_sets")
+        if raw_trainer_sets is not None:
+            if spec.get("trainer_recipe_ranges") or spec.get("trainer_recipe_range"):
+                raise ValueError(
+                    "trainer_recipe_sets cannot be combined with trainer_recipe_range(s)"
+                )
+            if not isinstance(raw_trainer_sets, Mapping) or not raw_trainer_sets:
+                raise ValueError("trainer_recipe_sets must be a non-empty object")
+            sets_by_trainer: dict[int, set[int]] = {}
+            for key, ranges in raw_trainer_sets.items():
+                try:
+                    trainer_id = int(key)
+                except (TypeError, ValueError) as exc:
+                    raise ValueError(
+                        f"trainer_recipe_sets key must be an integer trainer ID: {key!r}"
+                    ) from exc
+                if not isinstance(ranges, list) or not ranges:
+                    raise ValueError(
+                        f"trainer_recipe_sets[{key}] must be a non-empty list of ranges"
+                    )
+                ids: set[int] = set()
+                for index, value in enumerate(ranges):
+                    ids |= _range_ids(value, f"trainer_recipe_sets[{key}][{index}]")
+                if trainer_id in sets_by_trainer:
+                    raise ValueError(f"duplicate trainer_recipe_sets trainer ID {trainer_id}")
+                sets_by_trainer[trainer_id] = ids
+            self.trainer_recipe_ids = set().union(*sets_by_trainer.values())
+            self.trainer_recipe_ids_by_trainer = sets_by_trainer
+        elif spec.get("trainer_recipe_ranges"):
             trainer_ids: set[int] = set()
             for index, value in enumerate(spec["trainer_recipe_ranges"]):
                 trainer_ids |= _range_ids(value, f"trainer_recipe_ranges[{index}]")
@@ -321,6 +351,17 @@ class ProfessionValidator:
         self.trainer_ids = sorted(set(trainer_ids))
         if len(self.trainer_ids) != len(trainer_ids):
             self.fail("trainer_ids contains duplicates")
+        if self.trainer_recipe_ids_by_trainer:
+            if set(self.trainer_recipe_ids_by_trainer) != set(self.trainer_ids):
+                self.fail(
+                    "trainer_recipe_sets keys must match trainer_ids exactly: "
+                    f"{sorted(self.trainer_recipe_ids_by_trainer)} vs {self.trainer_ids}"
+                )
+        else:
+            self.trainer_recipe_ids_by_trainer = {
+                trainer_id: set(self.trainer_recipe_ids)
+                for trainer_id in self.trainer_ids
+            }
         new_sql_rel = spec["sql"].get("new_content")
         if not isinstance(new_sql_rel, str):
             raise ValueError("sql.new_content path is required")
@@ -909,8 +950,8 @@ class ProfessionValidator:
         trainer_rows = self.table_rows.get("trainer_spell", [])
         expected_keys = {
             (trainer_id, recipe_id)
-            for trainer_id in self.trainer_ids
-            for recipe_id in self.trainer_recipe_ids
+            for trainer_id, recipe_ids in self.trainer_recipe_ids_by_trainer.items()
+            for recipe_id in recipe_ids
         }
         keys = [(row.get("TrainerId"), row.get("SpellId")) for row in trainer_rows]
         if len(keys) != len(set(keys)):
