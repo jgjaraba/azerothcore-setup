@@ -14,6 +14,8 @@ Checks include:
 - reagent array coherence;
 - ``trainer_spell`` rows for the configured trainers;
 - ``DisenchantID``/``RequiredDisenchantSkill`` coherence for q1-q3 items;
+- optional profession bag (``container_items``) and multi-stat permanent
+  enhancement (``permanent_enhancements``) contracts;
 - SQL overlay vs tracked DBC equality, including the real 3.3.5a esES locale
   slot and the duplicated SQL ``*_Lang_esES`` labeled column;
 - existing-update scope, value verification, and rollback documentation;
@@ -608,6 +610,44 @@ class ProfessionValidator:
                     self.fail(
                         f"item {item_id}: ItemLimitCategory {category_id} is not in itemlimitcategory range"
                     )
+        containers = self.spec.get("container_items", {})
+        if isinstance(containers, Mapping):
+            for item_id_text, raw_config in sorted(containers.items()):
+                item_id = int(item_id_text)
+                item = self.items.get(item_id)
+                if item is None:
+                    self.fail(f"container_items references missing item {item_id}")
+                    continue
+                if not isinstance(raw_config, Mapping):
+                    self.fail(f"container_items item {item_id}: config must be an object")
+                    continue
+                expected_fields = {
+                    "subclass": "subclass",
+                    "slots": "ContainerSlots",
+                    "bag_family": "BagFamily",
+                    "bonding": "bonding",
+                }
+                if item.get("class") != 1:
+                    self.fail(f"container item {item_id}: expected class 1, got {item.get('class')!r}")
+                if item.get("InventoryType") != 18:
+                    self.fail(
+                        f"container item {item_id}: expected InventoryType=18, got {item.get('InventoryType')!r}"
+                    )
+                for config_key, item_column in expected_fields.items():
+                    if config_key not in raw_config:
+                        if config_key == "bonding":
+                            expected = 2
+                        else:
+                            self.fail(
+                                f"container_items item {item_id}: missing {config_key!r}"
+                            )
+                            continue
+                    else:
+                        expected = int(raw_config[config_key])
+                    if item.get(item_column) != expected:
+                        self.fail(
+                            f"container item {item_id}: {item_column}={item.get(item_column)!r}, expected {expected}"
+                        )
         for recipe_item_id in sorted(self.recipe_item_ids):
             row = self.items.get(recipe_item_id)
             if row is None:
@@ -1044,6 +1084,10 @@ class ProfessionValidator:
                 else:
                     use_spells.setdefault(enchant_id, []).append(spell_id)
         if enchant_ids is None:
+            if self.spec.get("permanent_enhancements"):
+                self.fail(
+                    "permanent_enhancements requires a spellitemenchantment_dbc range"
+                )
             return
         missing = enchant_ids - set(use_spells)
         if missing:
@@ -1074,6 +1118,138 @@ class ProfessionValidator:
                                     f"item {item_id}: {field}={spell_id} references an invalid enchantment"
                                 )
                     # Base-game spells are allowed and not cross-checked here.
+
+        permanent = self.spec.get("permanent_enhancements", {})
+        if isinstance(permanent, Mapping):
+            enchant_rows = {
+                row.get("ID"): row
+                for row in self.table_rows.get("spellitemenchantment_dbc", [])
+            }
+            for item_id_text, raw_config in sorted(permanent.items()):
+                item_id = int(item_id_text)
+                item = self.items.get(item_id)
+                if item is None:
+                    self.fail(f"permanent_enhancements references missing item {item_id}")
+                    continue
+                if not isinstance(raw_config, Mapping):
+                    self.fail(
+                        f"permanent_enhancements item {item_id}: config must be an object"
+                    )
+                    continue
+                required_keys = {
+                    "use_spell",
+                    "enchantment",
+                    "effects",
+                    "required_level",
+                    "native_base_level",
+                }
+                missing_keys = sorted(required_keys - set(raw_config))
+                if missing_keys:
+                    self.fail(
+                        f"permanent_enhancements item {item_id}: missing key(s) {missing_keys}"
+                    )
+                    continue
+                use_spell_id = int(raw_config["use_spell"])
+                enchant_id = int(raw_config["enchantment"])
+                required_level = int(raw_config["required_level"])
+                native_base_level = int(raw_config["native_base_level"])
+                effects = raw_config["effects"]
+                if (
+                    not isinstance(effects, list)
+                    or not effects
+                    or any(
+                        not isinstance(effect, list)
+                        or len(effect) != 2
+                        or not all(isinstance(value, int) for value in effect)
+                        for effect in effects
+                    )
+                    or len(effects) > 3
+                ):
+                    self.fail(
+                        f"permanent_enhancements item {item_id}: effects must be 1-3 [stat, value] pairs"
+                    )
+                    continue
+
+                if item.get("class") != 0 or item.get("subclass") != 6:
+                    self.fail(
+                        f"permanent enhancement item {item_id}: expected class 0 subclass 6 "
+                        f"(item enhancement), got {item.get('class')!r}/{item.get('subclass')!r}"
+                    )
+                if item.get("bonding") != 0:
+                    self.fail(
+                        f"permanent enhancement item {item_id}: expected bonding=0 (tradeable), "
+                        f"got {item.get('bonding')!r}"
+                    )
+                if item.get("RequiredLevel") != required_level:
+                    self.fail(
+                        f"permanent enhancement item {item_id}: RequiredLevel={item.get('RequiredLevel')!r}, "
+                        f"expected {required_level}"
+                    )
+                if item.get("spellid_1") != use_spell_id:
+                    self.fail(
+                        f"permanent enhancement item {item_id}: spellid_1={item.get('spellid_1')!r}, "
+                        f"expected use spell {use_spell_id}"
+                    )
+                use_row = self.spells.get(use_spell_id)
+                if use_row is None:
+                    self.fail(
+                        f"permanent enhancement item {item_id}: missing use spell_dbc {use_spell_id}"
+                    )
+                else:
+                    expected_spell_fields = {
+                        "Effect_1": 53,
+                        "Effect_2": 0,
+                        "Effect_3": 0,
+                        "EffectMiscValue_1": enchant_id,
+                        "EquippedItemClass": 4,
+                        "EquippedItemSubclass": 31,
+                        "EquippedItemInvTypes": 128,
+                        "BaseLevel": native_base_level,
+                    }
+                    for column, expected in expected_spell_fields.items():
+                        if use_row.get(column) != expected:
+                            self.fail(
+                                f"permanent enhancement use spell {use_spell_id} ({item_id}): "
+                                f"{column}={use_row.get(column)!r}, expected {expected}"
+                            )
+                enchant_row = enchant_rows.get(enchant_id)
+                if enchant_row is None:
+                    self.fail(
+                        f"permanent enhancement item {item_id}: missing spellitemenchantment_dbc "
+                        f"{enchant_id}"
+                    )
+                    continue
+                if enchant_row.get("Flags") != 1:
+                    self.fail(
+                        f"spellitemenchantment {enchant_id}: Flags={enchant_row.get('Flags')!r}, expected 1"
+                    )
+                if enchant_row.get("MinLevel") != required_level:
+                    self.fail(
+                        f"spellitemenchantment {enchant_id}: MinLevel={enchant_row.get('MinLevel')!r}, "
+                        f"expected {required_level}"
+                    )
+                for index in range(1, 4):
+                    if index <= len(effects):
+                        stat, value = effects[index - 1]
+                        expected_values = {
+                            f"Effect_{index}": 5,
+                            f"EffectArg_{index}": stat,
+                            f"EffectPointsMin_{index}": value,
+                            f"EffectPointsMax_{index}": value,
+                        }
+                    else:
+                        expected_values = {
+                            f"Effect_{index}": 0,
+                            f"EffectArg_{index}": 0,
+                            f"EffectPointsMin_{index}": 0,
+                            f"EffectPointsMax_{index}": 0,
+                        }
+                    for column, expected in expected_values.items():
+                        if enchant_row.get(column) != expected:
+                            self.fail(
+                                f"spellitemenchantment {enchant_id}: {column}="
+                                f"{enchant_row.get(column)!r}, expected {expected}"
+                            )
 
     # ---------- DBC overlay and locale checks ----------
 

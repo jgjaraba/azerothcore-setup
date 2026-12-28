@@ -1,0 +1,497 @@
+{
+  "feature": "Classic Tailoring 1-300",
+  "feature_doc": "docs/project/features/classic-tailoring-1-300.md",
+  "skill_line_id": 197,
+  "trainer_ids": [
+    72,
+    73,
+    74
+  ],
+  "ranges": {
+    "item_template": [
+      92600,
+      92676
+    ],
+    "item_template_locale": [
+      92600,
+      92676
+    ],
+    "item_dbc": [
+      92600,
+      92676
+    ],
+    "spell_dbc": [
+      90600,
+      90667
+    ],
+    "skilllineability_dbc": [
+      30600,
+      30658
+    ],
+    "spellitemenchantment_dbc": [
+      4100,
+      4108
+    ]
+  },
+  "recipe_spell_range": [
+    90600,
+    90658
+  ],
+  "recipe_item_range": [
+    92659,
+    92676
+  ],
+  "extra_tables": [
+    "npc_vendor"
+  ],
+  "trainer_recipe_ranges": [
+    [
+      90600,
+      90612
+    ],
+    [
+      90614,
+      90617
+    ],
+    [
+      90619,
+      90623
+    ],
+    [
+      90625,
+      90626
+    ],
+    [
+      90628,
+      90629
+    ],
+    [
+      90642,
+      90656
+    ]
+  ],
+  "classic_skill_cap": 300,
+  "recipe_effect": 24,
+  "recipe_item_use_spell": 483,
+  "recipe_item_learn_trigger": 6,
+  "recipe_item_subclass": 2,
+  "recipe_item_binding_overrides": {
+    "92659": 0,
+    "92660": 0,
+    "92661": 0,
+    "92662": 0
+  },
+  "item_name_matches_recipe": true,
+  "item_locale_matches_recipe_name": true,
+  "recipe_item_one_to_one": true,
+  "check_disenchant_tiers": true,
+  "skill_required_item_ids": {
+    "92637": 300,
+    "92638": 300,
+    "92639": 300,
+    "92640": 300,
+    "92641": 300
+  },
+  "container_items": {
+    "92642": {
+      "slots": 12,
+      "bag_family": 1024,
+      "subclass": 6
+    },
+    "92643": {
+      "slots": 12,
+      "bag_family": 512,
+      "subclass": 5
+    },
+    "92644": {
+      "slots": 14,
+      "bag_family": 128,
+      "subclass": 4
+    },
+    "92645": {
+      "slots": 14,
+      "bag_family": 16,
+      "subclass": 8
+    },
+    "92646": {
+      "slots": 16,
+      "bag_family": 1024,
+      "subclass": 6
+    },
+    "92647": {
+      "slots": 16,
+      "bag_family": 512,
+      "subclass": 5
+    },
+    "92648": {
+      "slots": 18,
+      "bag_family": 128,
+      "subclass": 4
+    },
+    "92649": {
+      "slots": 18,
+      "bag_family": 16,
+      "subclass": 8
+    }
+  },
+  "permanent_enhancements": {
+    "92650": {
+      "use_spell": 90659,
+      "enchantment": 4100,
+      "effects": [
+        [
+          45,
+          2
+        ]
+      ],
+      "required_level": 15,
+      "native_base_level": 15
+    },
+    "92651": {
+      "use_spell": 90660,
+      "enchantment": 4101,
+      "effects": [
+        [
+          7,
+          2
+        ]
+      ],
+      "required_level": 20,
+      "native_base_level": 20
+    },
+    "92652": {
+      "use_spell": 90661,
+      "enchantment": 4102,
+      "effects": [
+        [
+          45,
+          4
+        ]
+      ],
+      "required_level": 25,
+      "native_base_level": 25
+    },
+    "92653": {
+      "use_spell": 90662,
+      "enchantment": 4103,
+      "effects": [
+        [
+          6,
+          3
+        ],
+        [
+          5,
+          2
+        ]
+      ],
+      "required_level": 30,
+      "native_base_level": 30
+    },
+    "92654": {
+      "use_spell": 90663,
+      "enchantment": 4104,
+      "effects": [
+        [
+          45,
+          7
+        ]
+      ],
+      "required_level": 40,
+      "native_base_level": 40
+    },
+    "92655": {
+      "use_spell": 90664,
+      "enchantment": 4105,
+      "effects": [
+        [
+          7,
+          5
+        ]
+      ],
+      "required_level": 45,
+      "native_base_level": 45
+    },
+    "92656": {
+      "use_spell": 90665,
+      "enchantment": 4106,
+      "effects": [
+        [
+          45,
+          9
+        ]
+      ],
+      "required_level": 50,
+      "native_base_level": 50
+    },
+    "92657": {
+      "use_spell": 90666,
+      "enchantment": 4107,
+      "effects": [
+        [
+          45,
+          12
+        ],
+        [
+          7,
+          4
+        ]
+      ],
+      "required_level": 60,
+      "native_base_level": 60
+    },
+    "92658": {
+      "use_spell": 90667,
+      "enchantment": 4108,
+      "effects": [
+        [
+          45,
+          9
+        ],
+        [
+          43,
+          3
+        ]
+      ],
+      "required_level": 60,
+      "native_base_level": 60
+    }
+  },
+  "vendor_recipes": {
+    "90613": {
+      "recipe_item": 92659,
+      "vendors": [
+        2672
+      ],
+      "required_reputation_faction": 0,
+      "required_reputation_rank": 0,
+      "buy_price": 1000
+    },
+    "90618": {
+      "recipe_item": 92660,
+      "vendors": [
+        6568
+      ],
+      "required_reputation_faction": 0,
+      "required_reputation_rank": 0,
+      "buy_price": 5000
+    },
+    "90624": {
+      "recipe_item": 92661,
+      "vendors": [
+        11189
+      ],
+      "required_reputation_faction": 0,
+      "required_reputation_rank": 0,
+      "buy_price": 12000
+    },
+    "90627": {
+      "recipe_item": 92662,
+      "vendors": [
+        7940
+      ],
+      "required_reputation_faction": 0,
+      "required_reputation_rank": 0,
+      "buy_price": 22000
+    },
+    "90630": {
+      "recipe_item": 92663,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 4,
+      "buy_price": 50000
+    },
+    "90631": {
+      "recipe_item": 92664,
+      "vendors": [
+        15293
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 4,
+      "buy_price": 50000
+    },
+    "90632": {
+      "recipe_item": 92665,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 4,
+      "buy_price": 50000
+    },
+    "90633": {
+      "recipe_item": 92666,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90634": {
+      "recipe_item": 92667,
+      "vendors": [
+        11557
+      ],
+      "required_reputation_faction": 576,
+      "required_reputation_rank": 4,
+      "buy_price": 50000
+    },
+    "90635": {
+      "recipe_item": 92668,
+      "vendors": [
+        11557
+      ],
+      "required_reputation_faction": 576,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90636": {
+      "recipe_item": 92669,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90637": {
+      "recipe_item": 92670,
+      "vendors": [
+        14921
+      ],
+      "required_reputation_faction": 270,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90638": {
+      "recipe_item": 92671,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 6,
+      "buy_price": 50000
+    },
+    "90639": {
+      "recipe_item": 92672,
+      "vendors": [
+        15293
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 6,
+      "buy_price": 50000
+    },
+    "90640": {
+      "recipe_item": 92673,
+      "vendors": [
+        15293
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 6,
+      "buy_price": 50000
+    },
+    "90641": {
+      "recipe_item": 92674,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 50000
+    },
+    "90657": {
+      "recipe_item": 92675,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90658": {
+      "recipe_item": 92676,
+      "vendors": [
+        15293
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    }
+  },
+  "existing_updates": {
+    "sql": "data/sql/custom/db_world/classic_tailoring_rebalance.sql",
+    "item_template": {
+      "count": 67,
+      "allowed_columns": [
+        "stat_type1",
+        "stat_type2",
+        "stat_type3",
+        "stat_type4",
+        "stat_type5",
+        "stat_type6",
+        "stat_type7",
+        "stat_type8",
+        "stat_type9",
+        "stat_type10",
+        "stat_value1",
+        "stat_value2",
+        "stat_value3",
+        "stat_value4",
+        "stat_value5",
+        "stat_value6",
+        "stat_value7",
+        "stat_value8",
+        "stat_value9",
+        "stat_value10"
+      ]
+    },
+    "spell_dbc": {
+      "count": 33,
+      "allowed_columns": [
+        "Reagent_1",
+        "Reagent_2",
+        "Reagent_3",
+        "Reagent_4",
+        "Reagent_5",
+        "Reagent_6",
+        "Reagent_7",
+        "Reagent_8",
+        "ReagentCount_1",
+        "ReagentCount_2",
+        "ReagentCount_3",
+        "ReagentCount_4",
+        "ReagentCount_5",
+        "ReagentCount_6",
+        "ReagentCount_7",
+        "ReagentCount_8"
+      ]
+    }
+  },
+  "sql": {
+    "new_content": "data/sql/custom/db_world/classic_tailoring_recipes.sql"
+  },
+  "manifest": "data/sql/custom/db_world/manifest.txt",
+  "dbc_dir": "dbc",
+  "client_patches": {
+    "root": [
+      "client_patches/regular_client/patch-Z.mpq",
+      "client_patches/hd_client/patch-Z.mpq"
+    ],
+    "locale": [
+      "client_patches/patch-enUS-Z.mpq",
+      "client_patches/patch-esES-Z.mpq"
+    ]
+  },
+  "expected_counts": {
+    "item_template": 77,
+    "item_template_locale": 77,
+    "item_dbc": 77,
+    "spell_dbc": 68,
+    "skilllineability_dbc": 59,
+    "spellitemenchantment_dbc": 9,
+    "trainer_spell": 123,
+    "npc_vendor": 18
+  }
+}

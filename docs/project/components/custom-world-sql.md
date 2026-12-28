@@ -54,6 +54,8 @@ The current manifest order is:
 28. `classic_jewelry_rebalance.sql`
 29. `classic_leatherworking_recipes.sql`
 30. `classic_leatherworking_rebalance.sql`
+31. `classic_tailoring_recipes.sql`
+32. `classic_tailoring_rebalance.sql`
 
 The raid group is ordered by its verified object dependencies: curio item
 definitions, vendor templates/spawns, vendor inventory, then curio loot.
@@ -148,6 +150,17 @@ repository when it matters.
   is intentionally relaxed to the native `Spell.BaseLevel` check against the
   target's `RequiredLevel` (fallback `ItemLevel`) capped at 60, so true iLvl
   gating is not implemented.
+- **Classic Tailoring 1–300:** `classic_tailoring_recipes.sql` owns 59 crafted
+  items (42 cloth equipment pieces, 8 profession bags and 9 permanent leg
+  spellthreads), 18 pattern recipe items, recipe/use spell/SLA/DBC overlay
+  data, 9 permanent leg spellthread enchantments, 123 non-specialization
+  trainer rows and 18 vendor pattern rows; `classic_tailoring_rebalance.sql`
+  owns 67 existing item fixed-stat updates and 33 existing recipe reagent
+  updates. They follow Classic Leatherworking and have no ordering dependency
+  on earlier custom SQL files; no module or core patch is required. The
+  spellthread garment gate uses the native `Spell.BaseLevel` check against the
+  target's `RequiredLevel` (fallback `ItemLevel`) and the SkillLineAbility
+  thresholds are clamped at 300 (both documented deviations from the workbook).
 
 ## Per-file manifest
 
@@ -756,6 +769,63 @@ repository when it matters.
   scripts/agent/profession_specs/classic-leatherworking-1-300.json`; rollback
   notes live in
   [`../features/classic-leatherworking-1-300.md`](../features/classic-leatherworking-1-300.md).
+
+### `classic_tailoring_recipes.sql`
+
+- **Verified purpose/tables:** creates 77 items `92600`-`92676` in
+  `item_template` (59 crafted items `92600`-`92658` and 18 pattern recipe
+  items `92659`-`92676`), esES names/descriptions in `item_template_locale`,
+  77 `item_dbc` overlay rows, 68 new `spell_dbc` rows `90600`-`90667` (59
+  recipe spells and 9 permanent spellthread use spells), 59
+  `skilllineability_dbc` rows `30600`-`30658` (skill `197`), 9
+  `spellitemenchantment_dbc` rows `4100`-`4108`, 123 `trainer_spell` rows for
+  trainers `72`/`73`/`74`, and 18 `npc_vendor` rows for the 18 patterns.
+- **Dependencies/assumptions:** requires base tables plus Tailoring skill line
+  `197`, trainer templates `72`/`73`/`74` (template `108`, Shadoweave
+  specialization, is intentionally untouched), existing vendors `2672`,
+  `6568`, `11189`, `7940`, `11536`, `15293`, `12944`, `11557`, `14921`, base
+  material items and base model/bag/thread reference items. Recipe/use spells
+  clone canonical Tailoring spell structures and hardcode full rows; they do
+  not query base rows at runtime. Patterns use class `9`/subclass `2`; the 14
+  level-300 reputation patterns bind on pickup (`bonding=1`) while the four
+  neutral-city patterns remain tradeable (`bonding=0`). Bags carry explicit
+  `ContainerSlots`, `BagFamily` and subclass; permanent spellthreads use
+  `SPELL_EFFECT_ENCHANT_ITEM` (`53`) in the native permanent enchant slot with
+  `Flags=1` and support 1–2 stat effects per enchantment. SkillLineAbility
+  thresholds are clamped to the classic cap (`High <= 300`, `Low < High`).
+- **Rerun/update safety:** transactional and idempotent for its owned ranges
+  (delete only owned new item/spell/SLA/enchantment/trainer/vendor rows before
+  recreating them); no base row is deleted.
+- **Verification:** apply twice in DEV and inspect trainer/vendor visibility,
+  bag filters and spellthread replacement behavior in `enUS`/`esES`; static
+  contract checked with `scripts/agent/validate_profession_feature.py --spec
+  scripts/agent/profession_specs/classic-tailoring-1-300.json`. Live DEV
+  checks (including trainer mapping audit) remain pending.
+
+### `classic_tailoring_rebalance.sql`
+
+- **Verified purpose/tables:** updates 67 existing `item_template` entries with
+  fixed stat slots from the feature workbook (stat columns only; armor,
+  resistances, level, models, effects and sets are preserved), and
+  inserts/updates 33 existing recipe `spell_dbc` rows with final reagent arrays
+  and counts.
+- **Dependencies/assumptions:** all 67 item entries and 33 recipe spells must
+  exist in base data (the recipe spells must be present in tracked
+  `Spell.dbc` for the client contract). Tracked `Spell.dbc` rows are updated to
+  match. The four cost-only bag recipes (`5764`, `5765`, `14046`, `14156`) have
+  no item stat update.
+- **Rerun/update safety:** absolute idempotent `UPDATE`s on stat/reagent
+  columns; `INSERT IGNORE` full `spell_dbc` row seed followed by targeted
+  reagent updates. Reapplying restores workbook values and can overwrite later
+  manual edits to those fields.
+- **Verification:** apply twice; verify 67 item updates, 33 recipe reagent
+  rows, zero modifications to existing item armor/resistances/spell effects,
+  and matching tracked `Spell.dbc` reagent arrays; test representative recipe
+  costs in game. Static contract checked with
+  `scripts/agent/validate_profession_feature.py --spec
+  scripts/agent/profession_specs/classic-tailoring-1-300.json`; rollback notes
+  live in
+  [`../features/classic-tailoring-1-300.md`](../features/classic-tailoring-1-300.md).
 
 ## Cross-cutting open issues and recommendations
 

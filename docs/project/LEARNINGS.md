@@ -311,6 +311,30 @@ keep `EquippedItemClass=4`, `EquippedItemSubclass=31`,
 is implemented; see
 [`features/classic-leatherworking-1-300.md`](features/classic-leatherworking-1-300.md).
 
+### Multi-stat enhancements use parallel Effect slots in SpellItemEnchantment.dbc
+
+A permanent or temporary enchantment can grant up to three fixed stats by
+repeating the same pattern for `n = 1..3`: `Effect_n = 5`
+(`SPELL_ITEM_ENCHANTMENT_TYPE_STAT`), `EffectArg_n = <ItemModType>` (for
+example `5` intellect, `6` spirit, `7` stamina, `43` MP5, `45` spell power),
+and `EffectPointsMin_n = EffectPointsMax_n = <value>`. Unused slots must be
+zeroed. The localized enchantment `Name` (client slots `+0`/`+6`) is what the
+client shows for the stat line, so it needs both enUS and esES text. The
+profession validator checks these fields through the optional
+`permanent_enhancements` spec key; see
+[`features/classic-tailoring-1-300.md`](features/classic-tailoring-1-300.md).
+
+### Profession filters and bag slots live in separate item_template fields
+
+Profession bag filters are not encoded in the display or name: a container is
+`class=1`, `InventoryType=18`, with `subclass` selecting the bag type (for
+example mining `6`, gems `5`, engineering `4`, inscription `8`) and
+`BagFamily` carrying the filter bitmask (`1024`, `512`, `128`, `16`
+respectively); `ContainerSlots` carries capacity and is independent of the
+reference item. Always set all four fields explicitly and validate them with
+the optional `container_items` spec key; see
+[`features/classic-tailoring-1-300.md`](features/classic-tailoring-1-300.md).
+
 ### Recipes above the classic cap need clamped SkillLineAbility thresholds
 
 Symptom: recipes with minimum skill 300 still grant skill points at skill 300

@@ -1,6 +1,6 @@
 # Contenido custom e inventario de identificadores
 
-**Revisión de fuentes versionadas:** 24 de diciembre de 2026.
+**Revisión de fuentes versionadas:** 28 de diciembre de 2026.
 **Ámbito:** contenido definido en este repositorio, sus contratos con DBC/cliente y los identificadores que consume o modifica. La base de conocimiento relacionada vive en [`docs/project/`](README.md).
 
 > [!IMPORTANT]
@@ -142,6 +142,15 @@ Cada ruta o ala tiene su propia curiosidad (`90010`–`90035`), su vendedor (`90
 - **80 objetos existentes ajustados** (estadísticas fijas; 5 piezas de malla pasan además a nivel 40) y **37 recetas existentes ajustadas** en sus materiales (42 filas de ahorro). Los ajustes conservan nombre, nivel de objeto, calidad, modelo, vinculación, armadura, resistencias, conjuntos y efectos existentes.
 - **Sin material nuevo, módulo ni parche de core:** los materiales de banda son objetos base existentes y los refuerzos usan el mecanismo nativo de encantamiento permanente. El contrato técnico, las desviaciones y la matriz de validación están en [`features/classic-leatherworking-1-300.md`](features/classic-leatherworking-1-300.md).
 
+#### 🧵 Sastrería clásica 1–300
+
+- **59 recetas nuevas** de Sastrería para habilidad 1–300 y nivel de uso 5–60: **42 prendas de tela** (30 inusuales, 7 raras y 5 épicas), **8 bolsas de profesión** (minería, gemas, ingeniería e inscripción; 12–18 huecos) y **9 hilos de piernas** permanentes. Las cinco prendas épicas (`S038`–`S042`) se ligan al recoger y exigen Sastrería `197` a 300 para equiparse.
+- **41 recetas se aprenden en instructores** (`TrainerId` `72`, `73` y `74`, sin especialización; la rama Sombras `108` queda intacta). **18 recetas** usan patrones (`Patrón: …`): 14 patrones de nivel 300 ligados al recoger vendidos por reputación a 5 oros (Alba Argenta, Círculo Cenarion, Hermandad del Torio, Bastión Fauces de Madera y Tribu Zandalar) y 4 patrones comerciables sin reputación vendidos por los proveedores de sastrería de Bahía del Botín, Gadgetzan, Vista Eterna y Cuna del Invierno.
+- **Bolsas (`S043`–`S050`):** objetos comerciables ligados al equipar, sin nivel de uso, filtrados por familia de profesión (`BagFamily` de minería, gemas, ingeniería e inscripción) y con la capacidad indicada por el libro.
+- **Hilos de piernas (`S051`–`S059`):** consumibles comerciables que aplican un encantamiento permanente en el espacio nativo de piernas (`SPELL_EFFECT_ENCHANT_ITEM`), consumen una unidad, exigen nivel de usuario y un umbral nativo de nivel de prenda (`BaseLevel` frente a `RequiredLevel`, hasta 60), sustituyen el encantamiento permanente existente (incluidos los refuerzos de Peletería), ligan la prenda encantada y no se acumulan en la misma pieza. Incluyen efectos múltiples (`+3 ESP y +2 INT`, `+12 PH y +4 AGU`, `+9 PH y +3 MP5`).
+- **71 objetos/recetas existentes ajustados:** 67 objetos solo actualizan estadísticas fijas (38 solo atributos y 29 atributos y coste) y 33 recetas solo actualizan materiales (29 de ellos también cambian atributos y 4 bolsas solo coste). Se conservan nombre, nivel de objeto, calidad, modelo, vinculación, requisitos, armadura, resistencias, conjuntos y efectos existentes (incluido el efecto `9398` de `14103`).
+- **Sin material nuevo, módulo ni parche de core:** los materiales son objetos base existentes; los hilos usan el mecanismo nativo de encantamiento permanente. El contrato técnico, las desviaciones (umbral de nivel de prenda nativo y topes de habilidad a 300) y la matriz de validación están en [`features/classic-tailoring-1-300.md`](features/classic-tailoring-1-300.md).
+
 ### <a id="transfiguracion"></a>✨ Transfiguración
 
 - La **Marca de Transfiguración** (`90001`) es la moneda propia del sistema de apariencias. Se obtiene al 100 % de jefes seleccionados de mazmorras de nivel alto y bandas clásicas:
@@ -217,6 +226,10 @@ Estos servicios proceden de módulos instalados; el catálogo los incluye porque
 | `spell_dbc` / `Spell.dbc` | `90500`–`90581` | 74 recetas nuevas de Peletería y 8 hechizos de uso de refuerzos permanentes | `classic_leatherworking_recipes.sql` y DBC | Presentes en `dbc/Spell.dbc` y en ambos parches de idioma; nombres/descripciones en `enUS` y `esES`. Despliegue no verificado. |
 | `skilllineability_dbc` / `SkillLineAbility.dbc` | `30500`–`30573` | 74 filas de recetas de Peletería (línea `165`) | `classic_leatherworking_recipes.sql` y DBC | Presentes en `dbc/SkillLineAbility.dbc` y en ambos parches raíz. Despliegue no verificado. |
 | `spellitemenchantment_dbc` / `SpellItemEnchantment.dbc` | `4000`–`4007` | 8 definiciones de refuerzos permanentes de pierna de Peletería | `classic_leatherworking_recipes.sql` y DBC | Presentes en `dbc/SpellItemEnchantment.dbc` y en ambos parches raíz; overlay de servidor en el SQL. Despliegue no verificado. |
+| `item_template` / `item_dbc` / `Item.dbc` | `92600`–`92658`, `92659`–`92676` | 59 objetos nuevos de Sastrería (prendas, bolsas e hilos) y 18 patrones (`Patrón: …`) | `classic_tailoring_recipes.sql` y DBC | Presentes en `dbc/Item.dbc` y en ambos parches raíz; el SQL también crea `item_dbc` y `item_template_locale` esES. Despliegue no verificado. |
+| `spell_dbc` / `Spell.dbc` | `90600`–`90667` | 59 recetas nuevas de Sastrería y 9 hechizos de uso de hilos de piernas | `classic_tailoring_recipes.sql` y DBC | Presentes en `dbc/Spell.dbc` y en ambos parches de idioma; nombres/descripciones en `enUS` y `esES`. Despliegue no verificado. |
+| `skilllineability_dbc` / `SkillLineAbility.dbc` | `30600`–`30658` | 59 filas de recetas de Sastrería (línea `197`) | `classic_tailoring_recipes.sql` y DBC | Presentes en `dbc/SkillLineAbility.dbc` y en ambos parches raíz. Despliegue no verificado. |
+| `spellitemenchantment_dbc` / `SpellItemEnchantment.dbc` | `4100`–`4108` | 9 definiciones de hilos de piernas permanentes de Sastrería (incluidos efectos múltiples) | `classic_tailoring_recipes.sql` y DBC | Presentes en `dbc/SpellItemEnchantment.dbc` y en ambos parches raíz; overlay de servidor en el SQL. Despliegue no verificado. |
 | `creature_template` | `90200`–`90203` | Jinetes Oscuros vendedores de bandas | `raid_gear_vendor_npc.sql` | Plantillas y modelos definidos; visualización depende de display `90100` y DBC/cliente. |
 | `creature_template` | `90210`–`90211` | Abraham West y Pancratius Ward, instructores de paladín Renegado | `forsaken_paladin.sql` | Modelos nativos `1583`/`1578`; usan `creature_default_trainer` 4 y 6. |
 | `creature_template` | `90300`–`90325` | Jinetes Oscuros vendedores de mazmorras | `dungeon_gear_vendor_npc.sql` | Plantillas y modelos definidos; visualización depende de display `90100`. |
@@ -259,6 +272,10 @@ La política vigente es [`ADR-0008`](decisions/ADR-0008-custom-id-allocation-pol
 | `spell_dbc` / `Spell.dbc` | `90500-90599` | Classic Leatherworking 1-300 | active | 82 IDs usados (`90500`–`90581`: 74 recetas y 8 hechizos de uso); cola `90582`-`90599` reservada. |
 | `skilllineability_dbc` / `SkillLineAbility.dbc` | `30500-30599` | Classic Leatherworking 1-300 | active | 74 IDs usados (`30500`–`30573`); cola `30574`-`30599` reservada. |
 | `spellitemenchantment_dbc` / `SpellItemEnchantment.dbc` | `4000-4099` | Classic Leatherworking 1-300 | active | 8 IDs usados (`4000`–`4007`); cola `4008`-`4099` reservada. |
+| `item_template` / `Item.dbc` | `92600-92699` | Classic Tailoring 1-300 | active | 77 IDs usados (`92600`–`92676`: 59 objetos y 18 patrones); cola `92677`-`92699` reservada. |
+| `spell_dbc` / `Spell.dbc` | `90600-90699` | Classic Tailoring 1-300 | active | 68 IDs usados (`90600`–`90667`: 59 recetas y 9 hechizos de uso); cola `90668`-`90699` reservada. |
+| `skilllineability_dbc` / `SkillLineAbility.dbc` | `30600-30699` | Classic Tailoring 1-300 | active | 59 IDs usados (`30600`–`30658`); cola `30659`-`30699` reservada. Las menciones SQL de `30647` son `displayid`/modelo de Peletería, no IDs de SLA. |
+| `spellitemenchantment_dbc` / `SpellItemEnchantment.dbc` | `4100-4199` | Classic Tailoring 1-300 | active | 9 IDs usados (`4100`–`4108`); cola `4109`-`4199` reservada. Las menciones SQL de `4127`/`4180`/`4148` son displayid/coordenadas, no IDs de encantamiento. |
 
 Usa `python3 scripts/agent/check_custom_id.py suggest --domain <dominio> --size 100` para obtener un candidato y añade aquí la fila antes de implementar. Formato de fila (sustituye los marcadores por el dominio y el bloque reales):
 
@@ -312,6 +329,9 @@ Estos IDs ya existían y no son asignaciones nuevas, pero están consumidos o al
 | `spell_dbc` / `Spell.dbc` | `2160`, `3761`, `3772`, `3773`, `3775`, `3776`, `7135`, `10509`, `10511`, `10518`, `10525`, `10533`, `10542`, `10552`, `10554`, `10556`, `10564`, `10568`, `10570`, `19050`, `19052`, `19060`, `19064`, `19070`, `19072`, `19075`, `19077`, `19082`, `19088`, `19089`, `19091`, `19100`, `19102`, `19103`, `24124`, `24125`, `24654` | 37 recetas existentes: array final de materiales y cantidades actualizado. | `classic_leatherworking_rebalance.sql` y DBC |
 | `creature_loot_template` | jefes `10440`, `11489`, `1853`, `10363`, `9017`, `11982`, `14507`, `12435`, `11983`, `15339`, `15510`, `15509` / objetos `92574`–`92595` | 12 filas nuevas de botín de patrones de Peletería al 20 % (mazmorra) o 35 % (banda), una copia máxima. | `classic_leatherworking_recipes.sql` |
 | `npc_vendor` | vendedores `11557`, `15179`, `10856`, `10857`, `12944`, `14921` / objetos `92574`–`92595` | 13 filas nuevas de venta de patrones de Peletería (no crean NPC nuevos). | `classic_leatherworking_recipes.sql` |
+| `item_template` | `4343`, `6238`, `6241`, `4307`, `2572`, `6239`, `6240`, `2580`, `4308`, `2569`, `2578`, `4309`, `6242`, `4310`, `5542`, `4313`, `4311`, `4314`, `4316`, `6264`, `4318`, `5766`, `7048`, `5770`, `4322`, `7065`, `7051`, `4325`, `7055`, `7056`, `7057`, `4326`, `7059`, `7061`, `7063`, `9998`, `9999`, `10001`, `10007`, `10024`, `10026`, `10027`, `10029`, `10033`, `13856`, `13857`, `13858`, `13860`, `14100`, `14101`, `14103`, `14132`, `13864`, `13865`, `14104`, `14137`, `19056`, `13866`, `13867`, `14128`, `14130`, `14138`, `14139`, `14140`, `18409`, `18486`, `19059` | 67 objetos existentes: solo estadísticas fijas actualizadas desde el libro; se conservan armadura, resistencias, nivel, modelo, vinculación, conjuntos y efectos. | `classic_tailoring_rebalance.sql` |
+| `spell_dbc` / `Spell.dbc` | `2395`, `3842`, `7633`, `3847`, `3850`, `7643`, `3852`, `8784`, `6693`, `8789`, `8774`, `6695`, `8793`, `8797`, `8802`, `12078`, `18405`, `18409`, `18415`, `18420`, `18439`, `18440`, `18444`, `18449`, `18446`, `18450`, `18447`, `18448`, `18452`, `18455`, `22869`, `22902`, `23665` | 33 recetas existentes: array final de materiales y cantidades actualizado. | `classic_tailoring_rebalance.sql` y DBC |
+| `npc_vendor` | vendedores `2672`, `6568`, `11189`, `7940`, `11536`, `15293`, `12944`, `11557`, `14921` / objetos `92659`–`92676` | 18 filas nuevas de venta de patrones de Sastrería (14 de reputación y 4 neutrales; no crean NPC nuevos). | `classic_tailoring_recipes.sql` |
 
 <a id="solapamientos"></a>
 ### Solapamientos numéricos intencionados

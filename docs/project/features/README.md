@@ -42,6 +42,10 @@ Current features:
   classic Leatherworking 1–300 recipes, 22 pattern recipes, permanent leg
   reinforcements, existing item/recipe adjustments and their SQL/DBC/client
   contract.
+- [`classic-tailoring-1-300.md`](classic-tailoring-1-300.md) — classic
+  Tailoring 1–300 recipes, profession bags, permanent leg spellthreads, 18
+  pattern recipes, existing item/recipe adjustments and their SQL/DBC/client
+  contract.
 
 Player-facing summaries, aggregate identifier ownership and collision rules for
 these features are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md);

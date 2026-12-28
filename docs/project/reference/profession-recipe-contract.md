@@ -5,10 +5,12 @@ Sastrería, etc.) en AzerothCore 3.3.5a. Resume el modelo de datos, las reglas
 de localización DBC/SQL, el contrato de parches MPQ y el validador reutilizable.
 Las features de referencia implementadas son
 [`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md),
-[`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md) y
+[`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md),
 [`../features/classic-leatherworking-1-300.md`](../features/classic-leatherworking-1-300.md)
+y [`../features/classic-tailoring-1-300.md`](../features/classic-tailoring-1-300.md)
 (recetas de vendedor y de botín, objetos de diseño/patrón, material de botín,
-calidad 4, categoría de límite de objeto y mejoras permanentes de pierna).
+bolsas de profesión, calidad 4, categoría de límite de objeto y mejoras
+permanentes de pierna con uno o varios efectos).
 
 ## 1. Datos que debe declarar cada feature
 
@@ -34,9 +36,11 @@ El spec declara como mínimo:
 - opcionales para recetas no enseñadas por instructor y contenido adicional:
   `recipe_item_range`, `material_ids`, `trainer_recipe_range` o
   `trainer_recipe_ranges` (varios tramos contiguos para conjuntos no
-  contiguos), `recipe_item_subclass` (por defecto `10`; Peletería usa `1`),
-  `recipe_item_binding_overrides` (mapa `id -> bonding` para patrones de botín
-  `binding=3` frente al `1` por defecto de diseños/patrones vendidos),
+  contiguos), `recipe_item_subclass` (por defecto `10`; Peletería usa `1` y
+  Sastrería `2`), `recipe_item_binding_overrides` (mapa `id -> bonding` para
+  patrones de botín `binding=3` o patrones de vendedor comerciables
+  `binding=0` frente al `1` por defecto de diseños/patrones ligados al
+  recoger),
   `classic_skill_cap` (techo de `TrivialSkillLineRankHigh` para no conceder
   puntos de habilidad más allá del límite clásico, p. ej. `300`),
   `vendor_recipes` (ítem de diseño, vendedores, facción, rango y precio),
@@ -45,7 +49,11 @@ El spec declara como mínimo:
   `spell_script_names`);
 - restricciones opcionales validadas por el spec:
   `unique_equipped_item_ids`, `skill_required_item_ids`,
-  `limit_category_items`, `recipe_item_use_spell` y
+  `limit_category_items`, `container_items` (ID de bolsa → `slots`,
+  `bag_family`, `subclass` y opcionalmente `bonding`, por defecto `2`),
+  `permanent_enhancements` (ID de consumible → `use_spell`, `enchantment`,
+  lista `effects` de pares `[stat, value]`, `required_level` y
+  `native_base_level`), `recipe_item_use_spell` y
   `recipe_item_learn_trigger`.
 
 Ejemplo mínimo:
@@ -154,7 +162,10 @@ Ejemplo mínimo:
     `EffectMiscValue_1 = <ID de SpellItemEnchantment>` y
     `EquippedItemClass`/`EquippedItemSubclass`/`EquippedItemInvTypes` acotando
     la pieza objetivo: aplica un encantamiento permanente, consume una unidad
-    y sustituye el encantamiento permanente previo del mismo espacio. El
+    y sustituye el encantamiento permanente previo del mismo espacio.
+    `Effect_1..3` de `SpellItemEnchantment` admiten hasta tres estadísticas
+    fijas (cada una con su `EffectArg_i`, `EffectPointsMin_i` y
+    `EffectPointsMax_i`), como los hilos de piernas de Sastrería. El
     `RequiredLevel` del objeto consumible fija el nivel mínimo de personaje
     para usarlo; `Spell.dbc` `BaseLevel` es la comprobación nativa de nivel de
     prenda, pero el core compara con `RequiredLevel` de la prenda (o
@@ -276,6 +287,12 @@ Parejas verificadas en este repositorio:
 - Herrería clásica: `SkillLine = 164` e instructores `58`, `59` y `60`.
 - Joyería clásica: `SkillLine = 755` e instructores `111`, `112` y `113`
   (IDs de la tabla `trainer`, no entradas de `creature_template`).
+- Sastrería clásica: `SkillLine = 197`; instructores no especializados `72`
+  (Grand Master), `73` (Master) y `74` (clásicos), con `108` como instructor
+  de especialización Sombras que no debe mezclarse con las recetas comunes.
+  Los patrones de nivel 300 usan `subclass = 2` y los cuatro patrones de
+  ciudades neutrales usan `bonding = 0` (comerciables) frente al `1` de los
+  patrones de reputación.
 - Peletería clásica: `SkillLine = 165`; en el dump base upstream las recetas
   clásicas comunes aparecen en los templates `61`, `62` y `63`, pero **el
   mapeo real de DEV puede diferir**: Akham (`16728`) usa `TrainerId=64` en DEV
