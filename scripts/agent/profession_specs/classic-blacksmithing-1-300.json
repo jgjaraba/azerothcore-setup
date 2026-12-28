@@ -2,16 +2,41 @@
   "feature": "Classic Blacksmithing 1-300",
   "feature_doc": "docs/project/features/classic-blacksmithing-1-300.md",
   "skill_line_id": 164,
-  "trainer_ids": [58, 59, 60],
+  "trainer_ids": [
+    616,
+    617,
+    618
+  ],
   "ranges": {
-    "item_template": [92200, 92311],
-    "item_template_locale": [92200, 92311],
-    "item_dbc": [92200, 92311],
-    "spell_dbc": [90200, 90324],
-    "skilllineability_dbc": [30200, 30311],
-    "spellitemenchantment_dbc": [3900, 3909]
+    "item_template": [
+      92200,
+      92311
+    ],
+    "item_template_locale": [
+      92200,
+      92311
+    ],
+    "item_dbc": [
+      92200,
+      92311
+    ],
+    "spell_dbc": [
+      90200,
+      90324
+    ],
+    "skilllineability_dbc": [
+      30200,
+      30311
+    ],
+    "spellitemenchantment_dbc": [
+      3900,
+      3909
+    ]
   },
-  "recipe_spell_range": [90200, 90311],
+  "recipe_spell_range": [
+    90200,
+    90311
+  ],
   "recipe_effect": 24,
   "item_name_matches_recipe": true,
   "item_locale_matches_recipe_name": true,
@@ -99,6 +124,30 @@
     "spell_dbc": 125,
     "skilllineability_dbc": 112,
     "spellitemenchantment_dbc": 10,
-    "trainer_spell": 336
+    "trainer_spell": 173
+  },
+  "trainer_recipe_sets": {
+    "616": [
+      [
+        90200,
+        90215
+      ]
+    ],
+    "617": [
+      [
+        90200,
+        90242
+      ],
+      [
+        90300,
+        90301
+      ]
+    ],
+    "618": [
+      [
+        90200,
+        90311
+      ]
+    ]
   }
 }

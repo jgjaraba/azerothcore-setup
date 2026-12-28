@@ -5,10 +5,12 @@ Sastrería, etc.) en AzerothCore 3.3.5a. Resume el modelo de datos, las reglas
 de localización DBC/SQL, el contrato de parches MPQ y el validador reutilizable.
 Las features de referencia implementadas son
 [`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md),
-[`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md) y
+[`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md),
 [`../features/classic-leatherworking-1-300.md`](../features/classic-leatherworking-1-300.md)
+y [`../features/classic-tailoring-1-300.md`](../features/classic-tailoring-1-300.md)
 (recetas de vendedor y de botín, objetos de diseño/patrón, material de botín,
-calidad 4, categoría de límite de objeto y mejoras permanentes de pierna).
+bolsas de profesión, calidad 4, categoría de límite de objeto y mejoras
+permanentes de pierna con uno o varios efectos).
 
 ## 1. Datos que debe declarar cada feature
 
@@ -34,9 +36,14 @@ El spec declara como mínimo:
 - opcionales para recetas no enseñadas por instructor y contenido adicional:
   `recipe_item_range`, `material_ids`, `trainer_recipe_range` o
   `trainer_recipe_ranges` (varios tramos contiguos para conjuntos no
-  contiguos), `recipe_item_subclass` (por defecto `10`; Peletería usa `1`),
-  `recipe_item_binding_overrides` (mapa `id -> bonding` para patrones de botín
-  `binding=3` frente al `1` por defecto de diseños/patrones vendidos),
+  contiguos), `trainer_recipe_sets` (mapa `trainer_id -> [[inicio, fin], ...]`
+  para repartir las recetas por plantilla de instructor de forma no
+  cartesiana; sustituye a `trainer_recipe_range(s)` y debe cubrir exactamente
+  `trainer_ids`), `recipe_item_subclass` (por defecto `10`; Peletería usa `1` y
+  Sastrería `2`), `recipe_item_binding_overrides` (mapa `id -> bonding` para
+  patrones de botín `binding=3` o patrones de vendedor comerciables
+  `binding=0` frente al `1` por defecto de diseños/patrones ligados al
+  recoger),
   `classic_skill_cap` (techo de `TrivialSkillLineRankHigh` para no conceder
   puntos de habilidad más allá del límite clásico, p. ej. `300`),
   `vendor_recipes` (ítem de diseño, vendedores, facción, rango y precio),
@@ -45,7 +52,11 @@ El spec declara como mínimo:
   `spell_script_names`);
 - restricciones opcionales validadas por el spec:
   `unique_equipped_item_ids`, `skill_required_item_ids`,
-  `limit_category_items`, `recipe_item_use_spell` y
+  `limit_category_items`, `container_items` (ID de bolsa → `slots`,
+  `bag_family`, `subclass` y opcionalmente `bonding`, por defecto `2`),
+  `permanent_enhancements` (ID de consumible → `use_spell`, `enchantment`,
+  lista `effects` de pares `[stat, value]`, `required_level` y
+  `native_base_level`), `recipe_item_use_spell` y
   `recipe_item_learn_trigger`.
 
 Ejemplo mínimo:
@@ -55,7 +66,7 @@ Ejemplo mínimo:
   "feature": "Synthetic profession feature",
   "feature_doc": "docs/project/features/synthetic.md",
   "skill_line_id": 164,
-  "trainer_ids": [58, 59, 60],
+  "trainer_ids": [616, 617, 618],
   "ranges": {
     "item_template": [92200, 92200],
     "item_template_locale": [92200, 92200],
@@ -139,12 +150,15 @@ Ejemplo mínimo:
   `SkillLine = skill_line_id`, `Spell = receta`, `MinSkillLineRank > 0` y
   `TrivialSkillLineRankHigh > TrivialSkillLineRankLow`; los IDs deben estar en
   el rango reservado y coincidir con `SkillLineAbility.dbc`.
-- **Instructores:** `trainer_spell` contiene exactamente el producto
-  `trainer_ids × recetas enseñadas por instructor`, con
+- **Instructores:** `trainer_spell` contiene exactamente las filas esperadas
+  por `trainer_ids × recetas enseñadas por instructor`, con
   `ReqSkillLine = skill_line_id`, `ReqSkillRank = SLA.MinSkillLineRank` y
-  `MoneyCost > 0`. La lista de recetas de instructor puede ser un tramo
-  (`trainer_recipe_range`) o varios tramos no contiguos
-  (`trainer_recipe_ranges`).
+  `MoneyCost > 0`. Sin `trainer_recipe_sets`, las recetas de instructor se
+  expresan como un tramo (`trainer_recipe_range`) o varios tramos no contiguos
+  (`trainer_recipe_ranges`) aplicados a todos los `trainer_ids`; con
+  `trainer_recipe_sets`, cada `trainer_id` declara sus propios tramos (por
+  ejemplo, reparto acumulativo por habilidad mínima del módulo
+  `mod-individual-progression`).
 - **Mejoras de objeto (opcional):** el hechizo de uso enlazado desde
   `item_template.spellid_1` puede usar:
   - `Effect_1 = 54` (`SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY`) con
@@ -154,7 +168,10 @@ Ejemplo mínimo:
     `EffectMiscValue_1 = <ID de SpellItemEnchantment>` y
     `EquippedItemClass`/`EquippedItemSubclass`/`EquippedItemInvTypes` acotando
     la pieza objetivo: aplica un encantamiento permanente, consume una unidad
-    y sustituye el encantamiento permanente previo del mismo espacio. El
+    y sustituye el encantamiento permanente previo del mismo espacio.
+    `Effect_1..3` de `SpellItemEnchantment` admiten hasta tres estadísticas
+    fijas (cada una con su `EffectArg_i`, `EffectPointsMin_i` y
+    `EffectPointsMax_i`), como los hilos de piernas de Sastrería. El
     `RequiredLevel` del objeto consumible fija el nivel mínimo de personaje
     para usarlo; `Spell.dbc` `BaseLevel` es la comprobación nativa de nivel de
     prenda, pero el core compara con `RequiredLevel` de la prenda (o
@@ -271,20 +288,33 @@ del objeto modelo.
 
 ## 6. Instructor y línea de habilidad
 
-Parejas verificadas en este repositorio:
+Parejas verificadas en este repositorio (con `mod-individual-progression`;
+su `data/sql/world/base/professions.sql` define `SET @TRAINER_ID := 600` y
+reasigna los instructores clásicos a plantillas `6xx`, por lo que los IDs
+upstream `58`/`59`/`60`, `61`/`62`/`63` y `72`/`73`/`74` no son los activos
+cuando se usa el módulo):
 
-- Herrería clásica: `SkillLine = 164` e instructores `58`, `59` y `60`.
+- Herrería clásica: `SkillLine = 164`; plantillas del módulo `616`
+  (Journeyman), `617` (Expert) y `618` (Artisan). Reparto acumulativo por
+  habilidad mínima: `616` <=75, `617` <=150 y `618` todas las recetas clásicas
+  (incluidas las propias de 215–300).
 - Joyería clásica: `SkillLine = 755` e instructores `111`, `112` y `113`
-  (IDs de la tabla `trainer`, no entradas de `creature_template`).
-- Peletería clásica: `SkillLine = 165`; en el dump base upstream las recetas
-  clásicas comunes aparecen en los templates `61`, `62` y `63`, pero **el
-  mapeo real de DEV puede diferir**: Akham (`16728`) usa `TrainerId=64` en DEV
-  aunque el dump upstream lo asigna a `61` y muestra `64` solo con subidas de
-  rango. Verificar siempre `creature_default_trainer`/`trainer_spell` en DEV e
-  incluir todos los templates de instructor no especializados que correspondan;
-  `105`/`106`/`107` son los instructores de especialización
+  (IDs de la tabla `trainer`, no entradas de `creature_template`). El módulo no
+  reasigna los instructores de Joyería; su SQL opcional de fases los oculta
+  hasta TBC.
+- Sastrería clásica: `SkillLine = 197`; plantillas del módulo `636`
+  (Journeyman), `637` (Expert) y `638` (Artisan), con `108` como instructor de
+  especialización Sombras que no debe mezclarse con las recetas comunes. El
+  instructor de Ventormenta Lawrence Schneider (`1300`) está mapeado a `636`.
+  Reparto acumulativo: `636` <=75, `637` <=150 y `638` todas las recetas
+  clásicas. Los patrones de nivel 300 usan `subclass = 2` y los cuatro patrones
+  de ciudades neutrales usan `bonding = 0` (comerciables) frente al `1` de los
+  patrones de reputación.
+- Peletería clásica: `SkillLine = 165`; plantillas del módulo `631`
+  (Journeyman), `632` (Expert) y `633` (Artisan); Akham (`16728`) está mapeado
+  a `632`. Reparto acumulativo: `631` <=75, `632` <=150 y `633` todas las
+  recetas clásicas. `105`/`106`/`107` son los instructores de especialización
   Dragonscale/Elemental/Tribal y no deben mezclarse con las recetas comunes.
-  La cobertura de Peletería para `64` queda pendiente de acceso a DEV.
   Los diseños de reputación base verificados
   se venden en Alba Argenta (`529`) por `10856`/`10857`/`11536`, Hermandad del
   Torio (`59`) por `12944` y Círculo Cenarion (`609`) por vendedores de
@@ -293,11 +323,18 @@ Parejas verificadas en este repositorio:
   reputación `Honorable=5`, `Reverenciado=6` y `Exaltado=7` se aplican en el
   ítem de diseño/patrón y el vendedor.
 
+El `professions.sql` del módulo elimina y recrea todas las filas
+`trainer_spell` de sus plantillas `6xx`; si se actualiza o reejecuta el módulo,
+hay que reaplicar la SQL de la feature para recuperar sus recetas. Los paquetes
+de features de profesiones deben usar `trainer_recipe_sets` cuando el módulo
+reparta las recetas por tramos de habilidad por instructor (en lugar de asumir
+el producto cartesiano de todos los instructores).
+
 Para otra profesión, antes de reservar IDs o escribir el spec, consultar la
-base DEV (`trainer_spell`, `creature_template`) o los datos de módulo
-correspondientes, registrar los instructores y la línea exactos en el spec y
-en la evidencia de la feature. No inferir los IDs de instructor por el nombre
-de la profesión.
+base DEV (`trainer_spell`, `creature_template`) y el `professions.sql` del
+módulo (`mod-individual-progression`) correspondientes, registrar los
+instructores y la línea exactos en el spec y en la evidencia de la feature. No
+inferir los IDs de instructor por el nombre de la profesión.
 
 ## 7. Verificación y cierre
 

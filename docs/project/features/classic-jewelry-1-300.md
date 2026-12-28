@@ -12,7 +12,12 @@ deployment steps.
   English/Spanish names, fixed stats, resistances, materials and reused model
   display IDs from the source design workbook.
   - 53 recipes (`J001`–`J053`) are taught by standard Jewelcrafting trainers
-    `111`, `112` and `113` with no specialization restriction.
+    `111`, `112` and `113` with no specialization restriction. Reviewed against
+    Grimfeather `mod-individual-progression`
+    (`data/sql/world/base/professions.sql`): that module does not remap
+    Jewelcrafting trainer IDs (it only reassigns the classic gathering/crafting
+    professions to 6xx templates), so `111`/`112`/`113` remain unchanged; its
+    optional phasing SQL hides Jewelcrafting trainers/vendors until TBC.
   - 21 recipes (`J054`–`J074`) are taught by **bind-on-pickup design items**
     (`Boceto: …` in Spanish). The 15 rare designs (`J054`–`J068`) cost 5 gold
     from reputation vendors; the six epic designs (`J069`–`J074`) drop from

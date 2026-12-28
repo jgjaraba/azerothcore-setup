@@ -3,9 +3,9 @@
   "feature_doc": "docs/project/features/classic-leatherworking-1-300.md",
   "skill_line_id": 165,
   "trainer_ids": [
-    61,
-    62,
-    63
+    631,
+    632,
+    633
   ],
   "ranges": {
     "item_template": [
@@ -44,16 +44,6 @@
   "extra_tables": [
     "npc_vendor",
     "creature_loot_template"
-  ],
-  "trainer_recipe_ranges": [
-    [
-      90500,
-      90545
-    ],
-    [
-      90566,
-      90571
-    ]
   ],
   "classic_skill_cap": 300,
   "recipe_effect": 24,
@@ -342,8 +332,36 @@
     "spell_dbc": 82,
     "skilllineability_dbc": 74,
     "spellitemenchantment_dbc": 8,
-    "trainer_spell": 156,
+    "trainer_spell": 74,
     "npc_vendor": 13,
     "creature_loot_template": 12
+  },
+  "trainer_recipe_sets": {
+    "631": [
+      [
+        90500,
+        90505
+      ]
+    ],
+    "632": [
+      [
+        90500,
+        90513
+      ],
+      [
+        90566,
+        90567
+      ]
+    ],
+    "633": [
+      [
+        90500,
+        90545
+      ],
+      [
+        90566,
+        90571
+      ]
+    ]
   }
 }

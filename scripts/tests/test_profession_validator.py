@@ -416,6 +416,7 @@ class ProfessionValidatorTests(unittest.TestCase):
         validator.run()
         self.assertEqual(validator.failures, [])
         self.assertEqual(validator.summary["new_items"], 112)
+        self.assertEqual(validator.summary["trainer_rows"], 173)
         self.assertEqual(validator.summary["existing_item_updates"], 76)
         self.assertEqual(validator.summary["existing_spell_updates"], 98)
 
@@ -451,10 +452,59 @@ class ProfessionValidatorTests(unittest.TestCase):
         self.assertEqual(validator.failures, [])
         self.assertEqual(validator.summary["new_items"], 96)
         self.assertEqual(validator.summary["new_spells"], 82)
-        self.assertEqual(validator.summary["trainer_rows"], 156)
+        self.assertEqual(validator.summary["trainer_rows"], 74)
         self.assertEqual(validator.summary["enchantment_rows"], 8)
         self.assertEqual(validator.summary["existing_item_updates"], 80)
         self.assertEqual(validator.summary["existing_spell_updates"], 37)
+
+    def test_repository_tailoring_spec_passes(self) -> None:
+        spec_path = ROOT / "scripts" / "agent" / "profession_specs" / "classic-tailoring-1-300.json"
+        validator = ProfessionValidator(ROOT, spec_path)
+        validator.run()
+        self.assertEqual(validator.failures, [])
+        self.assertEqual(validator.summary["new_items"], 77)
+        self.assertEqual(validator.summary["new_spells"], 68)
+        self.assertEqual(validator.summary["trainer_rows"], 63)
+        self.assertEqual(validator.summary["enchantment_rows"], 9)
+        self.assertEqual(validator.summary["existing_item_updates"], 67)
+        self.assertEqual(validator.summary["existing_spell_updates"], 33)
+
+    def test_catches_tailoring_container_and_spellthread_contract_mismatches(self) -> None:
+        source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-tailoring-1-300.json"
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        spec["container_items"]["92642"]["slots"] = 99
+        spec["permanent_enhancements"]["92651"]["native_base_level"] = 14
+        with tempfile.TemporaryDirectory() as tmp:
+            spec_path = Path(tmp) / "tailoring.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+        self.assertTrue(
+            any("container item 92642" in failure and "ContainerSlots" in failure for failure in validator.failures),
+            validator.failures,
+        )
+        self.assertTrue(
+            any("BaseLevel" in failure and "92651" in failure for failure in validator.failures),
+            validator.failures,
+        )
+
+    def test_catches_trainer_recipe_set_missing_row(self) -> None:
+        source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-tailoring-1-300.json"
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        spec["trainer_recipe_sets"]["636"] = [[90601, 90604]]
+        with tempfile.TemporaryDirectory() as tmp:
+            spec_path = Path(tmp) / "tailoring.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+        self.assertTrue(
+            any(
+                "trainer_spell has 1 unexpected row" in failure
+                and "(636, 90600)" in failure
+                for failure in validator.failures
+            ),
+            validator.failures,
+        )
 
 
 if __name__ == "__main__":
