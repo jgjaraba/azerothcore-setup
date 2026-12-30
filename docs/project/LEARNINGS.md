@@ -442,6 +442,49 @@ character; weapon temporary enhancements compete with poisons, sharpening
 stones, oils and imbues. Document non-default rules as explicit deviations in
 the feature contract.
 
+### Ranged scopes use native effect 53 with a ranged-weapon mask
+
+Permanent scope enchantments are `SPELL_EFFECT_ENCHANT_ITEM` (`53`) spells with
+`EquippedItemClass=2` and `EquippedItemSubclass=262156` (ranged weapons), plus
+a `SpellItemEnchantment.dbc` row (`Effect_1=5`, `EffectArg_1=20` ranged crit
+rating, `EffectPointsMin/Max_1` value, `Flags=1`, `MinLevel`). The item effect
+replaces any previous permanent ranged enchantment and is consumed on use.
+Declare it under `scope_enchantments` in the profession spec so the validator
+checks item class `7`/subclass `3`, binding `0`, `RequiredLevel`, use-spell
+effect/masks and enchantment fields; see
+[`features/classic-engineering-1-300.md`](features/classic-engineering-1-300.md).
+
+### Engineering branch gates combine trainer abilities, item requiredspell and loot conditions
+
+Specialization trainers use `trainer_spell.ReqAbility1` (`20222` Goblin,
+`20219` Gnomish) rather than a script; branch schematics and branch trinkets
+use `item_template.requiredspell` for native learn/equip/use enforcement, while
+branch bombs intentionally omit it so both specialists can use them. Boss
+schematic drops use `conditions` `CONDITION_SKILL` (`7`, skill `202` >= `300`)
+and, for branch schemas, `CONDITION_SPELL` (`25`, ability `20222`/`20219`) in
+the same `ElseGroup` so both are required (conditions in one `ElseGroup` are
+ANDed; different `ElseGroup` values are ORed). Declare these in
+`trainer_required_abilities` and `recipe_drops` `required_skill`/
+`required_spell`; see
+[`features/classic-engineering-1-300.md`](features/classic-engineering-1-300.md).
+
+### Shared engineering item cooldowns live in item_template spell categories
+
+Shared cooldowns are driven by `item_template.spellcategory_1` and
+`spellcategorycooldown_1` (not only the spell row): bombs use native category
+`24`/60 s, filters use potion category `4`/60 s (normalizing the workbook's
+120 s to the native protection-potion cadence), trinkets use shared `1141`/
+20 s plus 120 s self cooldown except Recoil Mortar `I036` (120 s self cooldown
+but bomb category `24`/60 s), signals use smoke-flare category `1168`/2 min,
+Evacuation Line shares `1199`/5 min with Parachute Cloak (`10518`), and the
+Maintenance Automaton shares `1193`/15 min with Field Repair Bot 74A
+(`18232`). `mod-individual-progression`'s `vanilla_item_changes.sql` overrides
+`10518` to a 30-min self cooldown, so reapply the Engineering rebalance after
+module updates. When adding a device that must share a native cooldown, update
+the existing item category/cooldown in the rebalance SQL as well as the new
+item. See
+[`features/classic-engineering-1-300.md`](features/classic-engineering-1-300.md).
+
 ## AzerothCore internals worth knowing
 
 ### Combo points are target-bound in upstream AzerothCore
@@ -499,6 +542,7 @@ and recreates `trainer_spell` for the `6xx` templates and rewrites
 - Leatherworking (`165`): `631` Journeyman (<=75), `632` Expert (<=150), `633` Artisan (all); Akham (`16728`) maps to `632`.
 - Tailoring (`197`): `636` Journeyman (<=75), `637` Expert (<=150), `638` Artisan (all); Lawrence Schneider (`1300`) maps to `636`.
 - Alchemy (`171`): `611` Journeyman (<=75), `612` Expert (<=150), `613` Artisan (all classical recipes).
+- Engineering (`202`): `626` Journeyman (<=75), `627` Expert (<=150), `628` Artisan (all common recipes); base specialist templates `103` Goblin (`ReqAbility1=20222`) and `109` Gnomish (`ReqAbility1=20219`) remain separate.
 
 Jewelcrafting (`755`) trainers `111`/`112`/`113` are not remapped by that
 module (its optional phasing SQL only hides them until TBC). Never treat an
@@ -507,7 +551,9 @@ upstream SQL dump as authoritative for trainer coverage: read the module's
 rows through `trainer_recipe_sets` by tier, and reapply the custom profession
 SQL after any module update because `professions.sql` overwrites the
 `trainer_spell` rows for those templates. Specialization templates
-(`105`/`106`/`107`, Tailoring `108`) stay excluded. See
+(`105`/`106`/`107`, Tailoring `108`, Engineering `103`/`109` for their branch
+recipes) stay separate; declare any required branch ability with
+`trainer_required_abilities`. See
 [`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md)
 and the Blacksmithing, Leatherworking, Tailoring and Alchemy feature documents.
 

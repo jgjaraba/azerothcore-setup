@@ -49,6 +49,10 @@ Current features:
 - [`classic-alchemy-1-300.md`](classic-alchemy-1-300.md) — classic Alchemy
   1–300 recipes, native elixir/flask/potion mechanics, 18 formula items,
   existing recipe/effect/skill adjustments and their SQL/DBC/client contract.
+- [`classic-engineering-1-300.md`](classic-engineering-1-300.md) — classic
+  Engineering 1–300 recipes, Goblin/Gnomish specialization trainers and
+  schematics, bomb/filter/trinket/scope/automaton mechanics, existing
+  recipe/cooldown adjustments and their SQL/DBC/client contract.
 
 Player-facing summaries, aggregate identifier ownership and collision rules for
 these features are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md);

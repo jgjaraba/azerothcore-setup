@@ -32,3 +32,5 @@ classic_tailoring_recipes.sql
 classic_tailoring_rebalance.sql
 classic_alchemy_recipes.sql
 classic_alchemy_rebalance.sql
+classic_engineering_recipes.sql
+classic_engineering_rebalance.sql

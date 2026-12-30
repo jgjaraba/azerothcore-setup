@@ -7,13 +7,15 @@ Las features de referencia implementadas son
 [`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md),
 [`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md),
 [`../features/classic-leatherworking-1-300.md`](../features/classic-leatherworking-1-300.md),
-[`../features/classic-tailoring-1-300.md`](../features/classic-tailoring-1-300.md)
-y [`../features/classic-alchemy-1-300.md`](../features/classic-alchemy-1-300.md)
-(recetas de vendedor y de botín, objetos de diseño/patrón, material de botín,
-bolsas de profesión, calidad 4, categoría de límite de objeto, mejoras
-permanentes de pierna con uno o varios efectos y consumibles con `spell_group`,
-efectos de uso/aura y actualizaciones existentes de `skilllineability_dbc` y
-`trainer_spell`).
+[`../features/classic-tailoring-1-300.md`](../features/classic-tailoring-1-300.md),
+[`../features/classic-alchemy-1-300.md`](../features/classic-alchemy-1-300.md)
+y [`../features/classic-engineering-1-300.md`](../features/classic-engineering-1-300.md)
+(recetas de vendedor y de botín, objetos de diseño/patrón/esquema, material de
+botín, bolsas de profesión, calidad 4, categoría de límite de objeto, mejoras
+permanentes de pierna y miras de arma a distancia con uno o varios efectos,
+instructores de especialización con `ReqAbility1`, consumibles con
+`spell_group`, efectos de uso/aura y actualizaciones existentes de
+`skilllineability_dbc`, `trainer_spell` y `item_template`).
 
 ## 1. Datos que debe declarar cada feature
 
@@ -42,25 +44,32 @@ El spec declara como mínimo:
   contiguos), `trainer_recipe_sets` (mapa `trainer_id -> [[inicio, fin], ...]`
   para repartir las recetas por plantilla de instructor de forma no
   cartesiana; sustituye a `trainer_recipe_range(s)` y debe cubrir exactamente
-  `trainer_ids`), `recipe_item_subclass` (por defecto `10`; Peletería usa `1` y
-  Sastrería `2`), `recipe_item_binding_overrides` (mapa `id -> bonding` para
+  `trainer_ids`), `recipe_item_subclass` (por defecto `10`; Peletería usa `1`,
+  Sastrería `2` e Ingeniería `3`), `recipe_item_binding_overrides` (mapa `id -> bonding` para
   patrones de botín `binding=3` o patrones de vendedor comerciables
   `binding=0` frente al `1` por defecto de diseños/patrones ligados al
   recoger),
   `classic_skill_cap` (techo de `TrivialSkillLineRankHigh` para no conceder
   puntos de habilidad más allá del límite clásico, p. ej. `300`),
   `vendor_recipes` (ítem de diseño, vendedores, facción, rango y precio),
-  `recipe_drops` (receta → diseño y jefes que lo sueltan), `loot_drops` y
-  `extra_tables` (`npc_vendor`, `creature_loot_template`,
+  `recipe_drops` (receta → diseño y jefes que lo sueltan; opcionalmente
+  `required_skill: [skill_id, value]` y `required_spell: <ability>` para exigir
+  filas `conditions` `CONDITION_SKILL`/`CONDITION_SPELL` por entrada), `loot_drops`
+  y `extra_tables` (`npc_vendor`, `creature_loot_template`,
+  `creature_template`, `creature_template_model`, `conditions`,
   `spell_script_names`);
 - restricciones opcionales validadas por el spec:
+  `trainer_required_abilities` (mapa `trainer_id -> ReqAbility1`; por defecto
+  `0`; el validador exige `ReqAbility2`/`ReqAbility3` a cero),
   `unique_equipped_item_ids`, `skill_required_item_ids`,
   `limit_category_items`, `container_items` (ID de bolsa → `slots`,
   `bag_family`, `subclass` y opcionalmente `bonding`, por defecto `2`),
   `permanent_enhancements` (ID de consumible → `use_spell`, `enchantment`,
   lista `effects` de pares `[stat, value]`, `required_level` y
-  `native_base_level`), `recipe_item_use_spell` y
-  `recipe_item_learn_trigger`.
+  `native_base_level`), `scope_enchantments` (ID de consumible → `use_spell`,
+  `enchantment`, `stat`, `value`, `required_level`,
+  `equipped_item_class`, `equipped_item_subclass`, `flags`), y
+  `recipe_item_use_spell`/`recipe_item_learn_trigger`.
 
 Ejemplo mínimo:
 
@@ -116,11 +125,15 @@ Ejemplo mínimo:
   (`bonding=1`) por defecto; cualquier excepción explícita (p. ej. BoU
   `bonding=3`, comerciables hasta aprenderlos) debe declararse en
   `recipe_item_binding_overrides`. Los nombres en español siguen el patrón base
-  `Boceto: <nombre>` o `Patrón: <nombre>`. El diseño debe existir en
-  `item_template`, `item_template_locale`, `Item.dbc` y `item_dbc`, y sus filas
-  `npc_vendor` deben ser el producto exacto ítem × lista de vendedores, con
-  `RequiredReputationFaction`/`RequiredReputationRank` y `BuyPrice`
-  coincidentes.
+  `Boceto: <nombre>`, `Patrón: <nombre>` o `Esquema: <nombre>`. El diseño debe
+  existir en `item_template`, `item_template_locale`, `Item.dbc` y `item_dbc`,
+  y sus filas `npc_vendor` deben ser el producto exacto ítem × lista de
+  vendedores, con `RequiredReputationFaction`/`RequiredReputationRank` y
+  `BuyPrice` coincidentes. Para recetas de especialización, el objeto de
+  esquema puede llevar `requiredspell` de la habilidad de rama (p. ej.
+  `20222` Goblin/`20219` Gnomo) para impedir que la otra rama lo aprenda; los
+  abalorios de rama pueden usar el mismo campo para exigir la especialización
+  nativa al equiparlos/usarlos.
 - **Materiales de botín:** un material nuevo se declara en `material_ids`,
   tiene fila propia en `item_template`/DBC y, si se usa como requisito de
   receta, aparece como reagente contiguo en las recetas que lo consumen. Los
@@ -135,6 +148,12 @@ Ejemplo mínimo:
   `recipe_item_binding_overrides` lo declara), no tiene facción/rango de
   reputación ni `BuyPrice`, y cada entrada debe tener su fila exacta en
   `creature_loot_template` (`Reference=0`, `QuestRequired=0`, `LootMode=1`).
+  Si el spec declara `required_skill` o `required_spell` para una receta de
+  botín, el validador exige para cada entrada la fila `conditions`
+  correspondiente (`SourceTypeOrReferenceId=1`, `SourceGroup=entry`,
+  `SourceEntry=recipe_item`, `ConditionTypeOrReference=7` para
+  `CONDITION_SKILL` o `25` para `CONDITION_SPELL`). Las condiciones del mismo
+  `ElseGroup` se combinan con AND; usar `ElseGroup` distintos para OR.
   El spec debe declarar exactamente una de `vendor_recipes` o `recipe_drops`
   por receta no enseñada por instructor.
 - **Restricciones de equipo nativas:** `unique_equipped_item_ids` exige
@@ -155,8 +174,9 @@ Ejemplo mínimo:
   el rango reservado y coincidir con `SkillLineAbility.dbc`.
 - **Instructores:** `trainer_spell` contiene exactamente las filas esperadas
   por `trainer_ids × recetas enseñadas por instructor`, con
-  `ReqSkillLine = skill_line_id`, `ReqSkillRank = SLA.MinSkillLineRank` y
-  `MoneyCost > 0`. Sin `trainer_recipe_sets`, las recetas de instructor se
+  `ReqSkillLine = skill_line_id`, `ReqSkillRank = SLA.MinSkillLineRank`,
+  `ReqAbility1` igual a `trainer_required_abilities[trainer_id]` (o `0` por
+  defecto) y `MoneyCost > 0`. Sin `trainer_recipe_sets`, las recetas de instructor se
   expresan como un tramo (`trainer_recipe_range`) o varios tramos no contiguos
   (`trainer_recipe_ranges`) aplicados a todos los `trainer_ids`; con
   `trainer_recipe_sets`, cada `trainer_id` declara sus propios tramos (por
@@ -189,7 +209,14 @@ Ejemplo mínimo:
     (`ENCHANTMENT_CAN_SOULBOUND`) para ligar la prenda encantada.
   Cada fila nueva de `spellitemenchantment_dbc` debe estar referenciada por un
   hechizo de uso (`53` o `54`) y por al menos un objeto nuevo, y cada hechizo
-  de uso nuevo debe estar referenciado por un objeto nuevo.
+  de uso nuevo debe estar referenciado por un objeto nuevo. Para miras de arma
+  a distancia se usa efecto `53` con `EquippedItemClass=2`,
+  `EquippedItemSubclass=262156` (armas a distancia) y una fila de
+  `SpellItemEnchantment` con estadística fija (`Effect_1=5`,
+  `EffectArg_1=20` índice de crítico a distancia, `EffectPointsMin/Max`,
+  `Flags=1`, `MinLevel`); declararlas en `scope_enchantments` permite al
+  validador comprobar clase/subclase `7/3`, `bonding=0`, `RequiredLevel`,
+  `spellid_1`/trigger `0`, efecto `53` y campos del encantamiento.
 - **Idempotencia:** el SQL de contenido nuevo es transaccional
   (`START TRANSACTION`/`COMMIT`) y cada `INSERT` de una tabla propia está
   precedido por un `DELETE` cuyas condiciones cubren todas las filas insertadas.
@@ -342,6 +369,13 @@ cuando se usa el módulo):
   a `632`. Reparto acumulativo: `631` <=75, `632` <=150 y `633` todas las
   recetas clásicas. `105`/`106`/`107` son los instructores de especialización
   Dragonscale/Elemental/Tribal y no deben mezclarse con las recetas comunes.
+- Ingeniería clásica: `SkillLine = 202`; recetas comunes en plantillas del
+  módulo `626` (Journeyman, <=75), `627` (Expert, <=150) y `628` (Artisan,
+  todas las comunes). Las seis recetas de especialización permanecen en las
+  plantillas base `103` Goblin (`ReqAbility1=20222`) y `109` Gnomo
+  (`ReqAbility1=20219`), con 3 recetas cada una y filas `trainer_spell` que
+  declaran `trainer_required_abilities`. Los esquemas de nivel 300 usan
+  `subclass=3`, `bonding=1` y `requiredspell` de rama cuando corresponde.
   Los diseños de reputación base verificados
   se venden en Alba Argenta (`529`) por `10856`/`10857`/`11536`, Hermandad del
   Torio (`59`) por `12944` y Círculo Cenarion (`609`) por vendedores de
@@ -355,7 +389,14 @@ El `professions.sql` del módulo elimina y recrea todas las filas
 hay que reaplicar la SQL de la feature para recuperar sus recetas. Los paquetes
 de features de profesiones deben usar `trainer_recipe_sets` cuando el módulo
 reparta las recetas por tramos de habilidad por instructor (en lugar de asumir
-el producto cartesiano de todos los instructores).
+el producto cartesiano de todos los instructores). Las plantillas de
+especialización que el módulo no reasigna (p. ej. `103`/`109` de Ingeniería)
+siguen existiendo en la base y pueden incluirse en `trainer_ids` junto a las
+plantillas `6xx`; declarar sus habilidades requeridas en
+`trainer_required_abilities`. Para recetas de botín restringidas por
+especialización, añadir además `conditions` `CONDITION_SPELL` con la habilidad
+de rama (`25`/`20222`/`20219`) en el mismo `ElseGroup` que la condición de
+habilidad `300`.
 
 Para otra profesión, antes de reservar IDs o escribir el spec, consultar la
 base DEV (`trainer_spell`, `creature_template`) y el `professions.sql` del

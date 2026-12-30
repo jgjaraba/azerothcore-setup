@@ -58,6 +58,8 @@ The current manifest order is:
 32. `classic_tailoring_rebalance.sql`
 33. `classic_alchemy_recipes.sql`
 34. `classic_alchemy_rebalance.sql`
+35. `classic_engineering_recipes.sql`
+36. `classic_engineering_rebalance.sql`
 
 The raid group is ordered by its verified object dependencies: curio item
 definitions, vendor templates/spawns, vendor inventory, then curio loot.
@@ -185,6 +187,21 @@ repository when it matters.
   exclusivity uses base `spell_group` groups 1/2; potion cooldown/lockout and
   recipe visibility use native core behavior, and shared base use spells are
   not mutated.
+- **Classic Engineering 1–300:** `classic_engineering_recipes.sql` owns 56
+  crafted items, 18 schematic recipe items, recipe/use spell/SLA/DBC overlay
+  data, 2 scope enchantments, 60 trainer rows (common module templates
+  626/627/628 plus base specialist templates 103 Goblin/109 Gnomish), 8 vendor
+  schematic rows, 10 boss schematic drops, 12 loot conditions, and the
+  repair-only summon template `90400`; `classic_engineering_rebalance.sql`
+  owns 29 existing recipe reagent/yield updates and 2 existing item cooldown
+  updates (`10518`/`18232`). They follow Classic Alchemy and have no ordering
+  dependency on earlier custom SQL files; common trainer rows depend on
+  `mod-individual-progression` `professions.sql`, and `10518` is overridden by
+  that module's `vanilla_item_changes.sql` (reapply Engineering SQL after
+  module updates); no core patch is required. Specialization gates use native
+  `ReqAbility1`/`requiredspell`/`conditions`, shared cooldowns use native item
+  spell categories, and deliberate workbook simplifications are documented in
+  the feature contract.
 
 ## Per-file manifest
 
@@ -935,6 +952,94 @@ repository when it matters.
   identical base use spells); test representative recipe effects/costs/yields
   and skill thresholds in game. Rollback notes live in
   [`../features/classic-alchemy-1-300.md`](../features/classic-alchemy-1-300.md).
+
+### `classic_engineering_recipes.sql`
+
+- **Verified purpose/tables:** creates 74 items `92800`–`92873` in
+  `item_template` (56 crafted items `92800`–`92855` and 18 schematics
+  `92856`–`92873`), esES names/descriptions in `item_template_locale`, 74
+  `item_dbc` overlay rows, 82 new `spell_dbc` rows `91000`–`91081` (56 recipe
+  spells `91000`–`91055` and 26 use spells `91056`–`91081`), 56
+  `skilllineability_dbc` rows `30800`–`30855` (skill `202`), 2
+  `spellitemenchantment_dbc` rows `4200`–`4201`, 60 `trainer_spell` rows for
+  base specialist templates `103` (Goblin, `ReqAbility1=20222`, 3 rows) and
+  `109` (Gnomish, `ReqAbility1=20219`, 3 rows) plus
+  `mod-individual-progression` common templates `626` (Journeyman, <=75, 7
+  rows), `627` (Expert, <=150, 15 rows) and `628` (Artisan, all 32 common
+  rows), 8 `npc_vendor` rows for vendor schematics, 10
+  `creature_loot_template` rows for boss schematic drops, 12 `conditions` rows
+  (10 `CONDITION_SKILL` Engineering `202` >= `300` rows and 2
+  `CONDITION_SPELL` branch rows `20222`/`20219` on `I052`/`I053`), and the
+  repair-only summon template `creature_template` `90400` (model display
+  `14379` in `creature_template_model`, esES row in
+  `creature_template_locale`).
+- **Dependencies/assumptions:** requires base world overlay tables plus
+  `trainer_spell`, `npc_vendor`, `creature_loot_template`, `conditions`,
+  `creature_template`, `creature_template_model`, `creature_template_locale`,
+  Engineering skill line `202`, module trainer templates `626`/`627`/`628`
+  (`data/sql/world/base/professions.sql`), base specialist templates
+  `103`/`109` with abilities `20222`/`20219`, vendors `11536`/`12944`/`15179`/
+  `14921`, boss entries `8983`/`1853`/`10363`/`10997`/`11988`/`12057`/`14020`/
+  `12017`/`15339`/`15348`, and base material/model item/display IDs. Recipe
+  and use spells clone canonical Engineering structures and hardcode full rows;
+  they do not query base rows at runtime. Schematics use class `9`/subclass `3`,
+  BoP `bonding=1`, `RequiredSkill=202`, `RequiredSkillRank=300`; branch
+  schematics and branch trinkets carry `requiredspell` `20222`/`20219` while
+  branch bombs remain usable by either specialist. Scopes use permanent
+  `SPELL_EFFECT_ENCHANT_ITEM` (`53`) with `EquippedItemClass=2`,
+  `EquippedItemSubclass=262156`, and `SpellItemEnchantment` rows `4200`/`4201`
+  (`EffectArg=20`, values 5/9, `Flags=1`). Bombs mirror native category
+  `24`/60000 and carry `SPELL_ATTR2_CANT_CRIT`; filters mirror potion category
+  `4`/60000 (native protection-potion cadence instead of workbook 120 s);
+  trinkets use `1141`/20000 plus 120 s self cooldown except `I036`, which uses
+  bomb category `24`/60000 with its own 120 s cooldown; signals use
+  `1168`/120000; evacuation line uses `1199`/300000; and the automaton uses
+  `1193`/900000. SkillLineAbility thresholds are clamped at the classic 300 cap
+  (`High <= 300`, `Low < High`).
+  The new template `90400` uses `npcflag=4096` (repair only) and no vendor flags.
+- **Rerun/update safety:** transactional and idempotent for its owned ranges
+  and rows (delete only items `92800`–`92873`, locales, item DBC rows, spells
+  `91000`–`91081`, SLA `30800`–`30855`, enchantments `4200`–`4201`, trainer
+  rows for `103`/`109`/`626`/`627`/`628` in `91000`–`91055`, its vendor/loot/
+  conditions rows and template/model/locale `90400` before recreating); no base
+  row is deleted. Reapply after updating `mod-individual-progression`, whose
+  `professions.sql` recreates all `trainer_spell` rows for `626`/`627`/`628`
+  and whose `vanilla_item_changes.sql` overrides item `10518` cooldown.
+- **Verification:** apply twice in DEV; query all item/locale/item_dbc/spell_dbc/
+  skilllineability_dbc/spellitemenchantment_dbc/trainer_spell/npc_vendor/
+  creature_loot_template/conditions/creature_template counts and sample rows;
+  verify common/specialist trainer visibility and abilities, branch schematic
+  acquisition/drop conditions, branch trinket equip/use gating, bomb shared
+  cooldown, filter/potion lockout, trinket cooldown, scope application/replacement,
+  evacuation line shared cooldown, signal visuals/cooldowns and repair-only
+  automaton behavior in `enUS`/`esES`. Static contract checked with
+  `scripts/agent/validate_profession_feature.py --spec
+  scripts/agent/profession_specs/classic-engineering-1-300.json`.
+
+### `classic_engineering_rebalance.sql`
+
+- **Verified purpose/tables:** seeds/updates 29 existing `spell_dbc` recipe rows
+  with final reagent arrays and fixed yield (`EffectBasePoints_1`,
+  `EffectDieSides_1`), and updates 2 existing `item_template` rows for shared
+  cooldown alignment (`10518` Parachute Cloak `spellcooldown_1=300000`,
+  `spellcategory_1=1199`, `spellcategorycooldown_1=300000`; `18232` Field Repair
+  Bot 74A `spellcategorycooldown_1=900000`). Existing requirements, names,
+  learning sources, statistics and effects are preserved; no use spell is
+  modified.
+- **Dependencies/assumptions:** all 29 recipe spells must exist in base data and
+  tracked `Spell.dbc`; tracked `Spell.dbc` rows are updated to match. Items
+  `10518` and `18232` must exist in base `item_template`.
+  `mod-individual-progression`'s `vanilla_item_changes.sql` overrides `10518`
+  with a 30-min self cooldown, so reapply this rebalance file after module
+  updates to restore the shared 5-min category `1199` cooldown.
+- **Rerun/update safety:** absolute idempotent `UPDATE`s after `INSERT IGNORE`
+  full `spell_dbc` row seeds; reapplying restores the feature values and can
+  overwrite later manual edits to those columns.
+- **Verification:** apply twice; verify 29 recipe reagent/yield updates, 2 item
+  cooldown updates, unchanged base use spells and matching tracked `Spell.dbc`
+  reagent/yield rows; test representative recipe costs/yields and the shared
+  cooldowns in game. Rollback notes live in
+  [`../features/classic-engineering-1-300.md`](../features/classic-engineering-1-300.md).
 
 ## Cross-cutting open issues and recommendations
 
