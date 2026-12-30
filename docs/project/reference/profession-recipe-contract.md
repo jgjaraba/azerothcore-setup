@@ -8,14 +8,17 @@ Las features de referencia implementadas son
 [`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md),
 [`../features/classic-leatherworking-1-300.md`](../features/classic-leatherworking-1-300.md),
 [`../features/classic-tailoring-1-300.md`](../features/classic-tailoring-1-300.md),
-[`../features/classic-alchemy-1-300.md`](../features/classic-alchemy-1-300.md)
-y [`../features/classic-engineering-1-300.md`](../features/classic-engineering-1-300.md)
-(recetas de vendedor y de botín, objetos de diseño/patrón/esquema, material de
-botín, bolsas de profesión, calidad 4, categoría de límite de objeto, mejoras
-permanentes de pierna y miras de arma a distancia con uno o varios efectos,
-instructores de especialización con `ReqAbility1`, consumibles con
-`spell_group`, efectos de uso/aura y actualizaciones existentes de
-`skilllineability_dbc`, `trainer_spell` y `item_template`).
+[`../features/classic-alchemy-1-300.md`](../features/classic-alchemy-1-300.md),
+[`../features/classic-engineering-1-300.md`](../features/classic-engineering-1-300.md)
+y [`../features/classic-enchanting-1-300.md`](../features/classic-enchanting-1-300.md)
+(recetas de vendedor y de botín, objetos de diseño/patrón/esquema/fórmula,
+material de botín, bolsas de profesión, calidad 4, categoría de límite de
+objeto, mejoras permanentes de pierna, miras de arma a distancia con uno o
+varios efectos, recetas de encantamiento con efecto `53` y pergaminos de
+vitela, auras ocultas de escuela, instructores de especialización con
+`ReqAbility1`, consumibles con `spell_group`, efectos de uso/aura y
+actualizaciones existentes de `skilllineability_dbc`, `trainer_spell` e
+`item_template`).
 
 ## 1. Datos que debe declarar cada feature
 
@@ -109,8 +112,32 @@ Ejemplo mínimo:
 ## 2. Modelo de datos
 
 - **Receta:** cada hechizo de `recipe_spell_range` existe en `spell_dbc` y
-  `Spell.dbc`, tiene `Effect_1 = 24` y `EffectItemType_1 = <ID de objeto>`. El
+  `Spell.dbc`. En el estilo por defecto (`recipe_style` ausente o
+  `create_item`) tiene `Effect_1 = 24` y `EffectItemType_1 = <ID de objeto>`; el
   mapeo receta→objeto debe ser biyectivo con el rango `item_template`.
+- **Recetas de encantamiento (`recipe_style: "enchanting"`, `recipe_effect:
+  53`):** cada receta nueva aplica un `SpellItemEnchantment` propio
+  (`EffectMiscValue_1` en el rango `spellitemenchantment_dbc`) y apunta
+  `EffectItemType_1` a un pergamino del rango `scroll_item_range` (clase `0`,
+  subclase `6`, `bonding=0`, `RequiredSkill=0`, `spellid_1` = receta). El spec
+  declara `enchanting_recipes[spell_id]` con `enchantment`, `scroll_item`,
+  `skill`, `totem_category` (vara rúnica `6`–`10` por tramo), `base_level`,
+  máscaras de objetivo, `effects`, `reagents` y nombres en ambos idiomas; el
+  validador comprueba efecto `53`, `EffectMiscValueB_1` (`14` armadura, `15`
+  arma), reaccionantes, niveles, máscaras, vara y filas de encantamiento. Las fórmulas (`recipe_item_range`) pueden
+  enseñar recetas nuevas o hechizos existentes declarados en
+  `existing_formula_spells` (`spell_id -> RequiredSkillRank`); para efectos
+  clásicos ajustados se declaran clones privados en
+  `existing_enchantment_clones` con `enchantment`, `effects`, `base_level` y
+  nombres, y las recetas nuevas pueden necesitar hechizos auxiliares ocultos
+  (`auxiliary_spells`, p. ej. auras de escuela) fuera de `recipe_spell_range`.
+  Los pergaminos se crean sobre vitela mediante `EffectItemType_1`; `BaseLevel`
+  impone el nivel mínimo nativo de la pieza (`RequiredLevel`, o `ItemLevel` si
+  es 0) y para recetas de nivel 60 el proyecto usa `55` como aproximación a la
+  regla de nivel 60 del libro. En las recetas de botín de Encantamiento el
+  libro puede exigir `bonding=3` (BoU) sin condiciones de profesión ni
+  `ITEM_FLAG_HIDE_UNUSABLE_RECIPE` (`Flags=64`) para que cualquier jugador vea
+  el botín; las fórmulas de vendedor BoP conservan `0x02000000|0x40`.
 - **Objeto:** `item_template` incluye todos los campos de contrato; el nombre
   `name` coincide con el nombre enUS de la receta y `item_template_locale`
   (`locale='esES'`) aporta el nombre en español. `Item.dbc` y el overlay
@@ -125,7 +152,9 @@ Ejemplo mínimo:
   (`bonding=1`) por defecto; cualquier excepción explícita (p. ej. BoU
   `bonding=3`, comerciables hasta aprenderlos) debe declararse en
   `recipe_item_binding_overrides`. Los nombres en español siguen el patrón base
-  `Boceto: <nombre>`, `Patrón: <nombre>` o `Esquema: <nombre>`. El diseño debe
+  `Boceto: <nombre>`, `Patrón: <nombre>`, `Esquema: <nombre>` o
+  `Fórmula: <nombre>`; los pergaminos de Encantamiento usan
+  `Pergamino: <nombre>` en español y `Scroll of <nombre>` en inglés. El diseño debe
   existir en `item_template`, `item_template_locale`, `Item.dbc` y `item_dbc`,
   y sus filas `npc_vendor` deben ser el producto exacto ítem × lista de
   vendedores, con `RequiredReputationFaction`/`RequiredReputationRank` y

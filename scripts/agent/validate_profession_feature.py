@@ -242,6 +242,12 @@ class ProfessionValidator:
         self.produced_item_ids: set[int] = set()
         self.vendor_recipes: dict[int, dict[str, Any]] = {}
         self.recipe_drops: dict[int, dict[str, Any]] = {}
+        self.recipe_style = "create_item"
+        self.existing_formula_spells: dict[int, int] = {}
+        self.scroll_item_ids: set[int] = set()
+        self.auxiliary_spells: dict[int, dict[str, Any]] = {}
+        self.enchanting_recipes: dict[int, dict[str, Any]] = {}
+        self.existing_enchantment_clones: dict[int, dict[str, Any]] = {}
 
     def fail(self, message: str) -> None:
         self.failures.append(message)
@@ -280,6 +286,7 @@ class ProfessionValidator:
             self._validate_recipes_and_trainers()
             self._validate_skilllineability()
             self._validate_enchantments()
+            self._validate_enchanting_content()
             self._validate_dbc_overlays()
             self._validate_existing_updates()
             self._validate_client_patches()
@@ -302,6 +309,9 @@ class ProfessionValidator:
         self.recipe_ids = _range_ids(spec["recipe_spell_range"], "recipe_spell_range")
         self.recipe_item_ids = _range_ids(spec["recipe_item_range"], "recipe_item_range") if spec.get("recipe_item_range") else set()
         self.material_ids = {int(value) for value in spec.get("material_ids", [])}
+        self.recipe_style = spec.get("recipe_style", "create_item")
+        if self.recipe_style not in ("create_item", "enchanting"):
+            raise ValueError(f"unsupported recipe_style: {self.recipe_style!r}")
         self.recipe_item_subclass = int(spec.get("recipe_item_subclass", 10))
         self.classic_skill_cap = (
             int(spec["classic_skill_cap"])
@@ -371,6 +381,35 @@ class ProfessionValidator:
         if not isinstance(raw_drops, Mapping):
             raise ValueError("recipe_drops must be an object")
         self.recipe_drops = {int(key): dict(value) for key, value in raw_drops.items()}
+        if self.recipe_style == "enchanting":
+            raw_existing_formula = spec.get("existing_formula_spells", {})
+            if not isinstance(raw_existing_formula, Mapping):
+                raise ValueError("existing_formula_spells must be an object")
+            self.existing_formula_spells = {
+                int(key): int(value) for key, value in raw_existing_formula.items()
+            }
+            raw_scroll_range = spec.get("scroll_item_range")
+            if raw_scroll_range is None:
+                raise ValueError("enchanting spec requires scroll_item_range")
+            self.scroll_item_ids = _range_ids(raw_scroll_range, "scroll_item_range")
+            raw_aux = spec.get("auxiliary_spells", {})
+            if not isinstance(raw_aux, Mapping):
+                raise ValueError("auxiliary_spells must be an object")
+            self.auxiliary_spells = {
+                int(key): dict(value) for key, value in raw_aux.items()
+            }
+            raw_recipes = spec.get("enchanting_recipes", {})
+            if not isinstance(raw_recipes, Mapping):
+                raise ValueError("enchanting_recipes must be an object")
+            self.enchanting_recipes = {
+                int(key): dict(value) for key, value in raw_recipes.items()
+            }
+            raw_clones = spec.get("existing_enchantment_clones", {})
+            if not isinstance(raw_clones, Mapping):
+                raise ValueError("existing_enchantment_clones must be an object")
+            self.existing_enchantment_clones = {
+                int(key): dict(value) for key, value in raw_clones.items()
+            }
         item_range = self.ranges.get("item_template", set())
         if not self.recipe_item_ids <= item_range:
             self.fail("recipe_item_range is not contained in item_template range")
@@ -378,13 +417,36 @@ class ProfessionValidator:
             self.fail("material_ids are not contained in item_template range")
         if self.recipe_item_ids & self.material_ids:
             self.fail("recipe_item_range and material_ids overlap")
+        if self.recipe_style == "enchanting":
+            if not self.scroll_item_ids <= item_range:
+                self.fail("scroll_item_range is not contained in item_template range")
+            if self.scroll_item_ids & self.recipe_item_ids:
+                self.fail("scroll_item_range and recipe_item_range overlap")
+            if self.scroll_item_ids & self.material_ids:
+                self.fail("scroll_item_range and material_ids overlap")
+            for helper_id in self.auxiliary_spells:
+                if helper_id in self.recipe_ids:
+                    self.fail(f"auxiliary spell {helper_id} overlaps recipe_spell_range")
+            if set(self.auxiliary_spells) & set(self.existing_formula_spells):
+                self.fail("auxiliary_spells overlaps existing_formula_spells")
+            if set(self.enchanting_recipes) != self.recipe_ids:
+                self.fail(
+                    "enchanting_recipes keys must match recipe_spell_range exactly: "
+                    f"missing {sorted(self.recipe_ids - set(self.enchanting_recipes))[:8]}, "
+                    f"extra {sorted(set(self.enchanting_recipes) - self.recipe_ids)[:8]}"
+                )
+            if set(self.existing_formula_spells) & self.recipe_ids:
+                self.fail("existing_formula_spells overlaps recipe_spell_range")
         if not self.trainer_recipe_ids <= self.recipe_ids:
             self.fail("trainer_recipe_range is not contained in recipe_spell_range")
         vendor_recipe_ids = set(self.vendor_recipes)
         drop_recipe_ids = set(self.recipe_drops)
-        if vendor_recipe_ids - self.recipe_ids:
+        allowed_formula_targets = set(self.recipe_ids) | set(
+            self.existing_formula_spells
+        )
+        if vendor_recipe_ids - allowed_formula_targets:
             self.fail("vendor_recipes contains spell IDs outside recipe_spell_range")
-        if drop_recipe_ids - self.recipe_ids:
+        if drop_recipe_ids - allowed_formula_targets:
             self.fail("recipe_drops contains spell IDs outside recipe_spell_range")
         if vendor_recipe_ids & drop_recipe_ids:
             self.fail("vendor_recipes overlaps recipe_drops")
@@ -395,6 +457,10 @@ class ProfessionValidator:
             raise ValueError("spec ranges must include spell_dbc")
         if not self.recipe_ids <= spell_ids:
             self.fail("recipe_spell_range is not contained in spell_dbc range")
+        if self.recipe_style == "enchanting":
+            for helper_id in self.auxiliary_spells:
+                if helper_id not in spell_ids:
+                    self.fail(f"auxiliary spell {helper_id} is not in spell_dbc range")
         trainer_ids = spec["trainer_ids"]
         if (
             not isinstance(trainer_ids, list)
@@ -773,7 +839,7 @@ class ProfessionValidator:
             if row.get("spelltrigger_1") != 0:
                 self.fail(f"recipe item {recipe_item_id}: spelltrigger_1 must be 0")
             linked_spell = row.get("spellid_2")
-            if linked_spell not in self.recipe_ids:
+            if linked_spell not in self.recipe_ids and linked_spell not in self.existing_formula_spells:
                 self.fail(
                     f"recipe item {recipe_item_id}: spellid_2={linked_spell!r} is not a recipe spell"
                 )
@@ -801,6 +867,9 @@ class ProfessionValidator:
                 self.fail(
                     f"recipe spell {recipe_id}: Effect_1={row.get('Effect_1')!r}, expected recipe effect {expected_effect}"
                 )
+            if self.recipe_style == "enchanting":
+                self._validate_recipe_reagents(recipe_id, row)
+                continue
             item_id = row.get("EffectItemType_1")
             if item_id not in self.produced_item_ids:
                 self.fail(
@@ -930,7 +999,7 @@ class ProfessionValidator:
                     f"multiple recipe items teach recipe spell {linked}: {recipe_item_by_spell[linked]} and {recipe_item_id}"
                 )
             recipe_item_by_spell[linked] = recipe_item_id
-        for recipe_id in sorted(self.recipe_ids):
+        for recipe_id in sorted(set(self.recipe_ids) | set(self.existing_formula_spells)):
             recipe_item_id = recipe_item_by_spell.get(recipe_id)
             vendor_config = self.vendor_recipes.get(recipe_id)
             drop_config = self.recipe_drops.get(recipe_id)
@@ -1005,6 +1074,27 @@ class ProfessionValidator:
             self.fail(
                 f"vendor_recipes/recipe_drops references recipe {recipe_id} without a design item"
             )
+        if self.recipe_style == "enchanting":
+            for spell_id, rank in sorted(self.existing_formula_spells.items()):
+                recipe_item_id = recipe_item_by_spell.get(spell_id)
+                if recipe_item_id is None:
+                    self.fail(
+                        f"existing formula spell {spell_id} has no formula item in recipe_item_range"
+                    )
+                    continue
+                row = self.items.get(recipe_item_id)
+                if row is not None and row.get("RequiredSkillRank") != int(rank):
+                    self.fail(
+                        f"existing formula item {recipe_item_id}: RequiredSkillRank="
+                        f"{row.get('RequiredSkillRank')!r}, expected {rank}"
+                    )
+                vendor_config = self.vendor_recipes.get(spell_id)
+                drop_config = self.recipe_drops.get(spell_id)
+                if (vendor_config is None) == (drop_config is None):
+                    self.fail(
+                        f"existing formula spell {spell_id} must have exactly one of "
+                        "vendor_recipes or recipe_drops"
+                    )
 
         # Vendor rows must be the exact design-item x vendor cartesian product.
         expected_vendor_rows: set[tuple[int, int]] = set()
@@ -1286,7 +1376,12 @@ class ProfessionValidator:
                     "scope_enchantments requires a spellitemenchantment_dbc range"
                 )
             return
-        missing = enchant_ids - set(use_spells)
+        clone_enchant_ids = {
+            int(config["enchantment"])
+            for config in self.existing_enchantment_clones.values()
+            if isinstance(config, Mapping) and "enchantment" in config
+        }
+        missing = enchant_ids - set(use_spells) - clone_enchant_ids
         if missing:
             self.fail(
                 f"unreferenced new spellitemenchantment ID(s): {sorted(missing)[:8]}"
@@ -1541,6 +1636,363 @@ class ProfessionValidator:
                                 f"spellitemenchantment {enchant_id}: {column}="
                                 f"{enchant_row.get(column)!r}, expected {expected}"
                             )
+
+    # ---------- Enchanting-specific recipe contract ----------
+
+    def _validate_enchanting_content(self) -> None:
+        if self.recipe_style != "enchanting":
+            return
+        spell_dbc = self.load_dbc("Spell.dbc")
+        if spell_dbc is None:
+            return
+        spell_dbc_map = self._dbc_map_cache.get("Spell.dbc", {})
+        enchant_rows = {
+            row.get("ID"): row
+            for row in self.table_rows.get("spellitemenchantment_dbc", [])
+        }
+        enchant_range = self.ranges.get("spellitemenchantment_dbc", set())
+
+        def check_enchant_effects(
+            enchant_id: int, effects: Any, label: str
+        ) -> None:
+            row = enchant_rows.get(enchant_id)
+            if row is None:
+                self.fail(f"{label}: missing spellitemenchantment_dbc row {enchant_id}")
+                return
+            if (
+                not isinstance(effects, list)
+                or not effects
+                or len(effects) > 3
+                or any(
+                    not isinstance(effect, list)
+                    or len(effect) != 3
+                    or not all(isinstance(value, int) for value in effect)
+                    for effect in effects
+                )
+            ):
+                self.fail(f"{label}: effects must be 1-3 [type, arg, value] triples")
+                return
+            for index in range(1, 4):
+                if index <= len(effects):
+                    typ, arg, value = effects[index - 1]
+                    points = 0 if typ == 3 else value
+                    expected = {
+                        f"Effect_{index}": typ,
+                        f"EffectArg_{index}": arg,
+                        f"EffectPointsMin_{index}": points,
+                        f"EffectPointsMax_{index}": points,
+                    }
+                else:
+                    expected = {
+                        f"Effect_{index}": 0,
+                        f"EffectArg_{index}": 0,
+                        f"EffectPointsMin_{index}": 0,
+                        f"EffectPointsMax_{index}": 0,
+                    }
+                for column, expected_value in expected.items():
+                    if row.get(column) != expected_value:
+                        self.fail(
+                            f"{label}: spellitemenchantment {enchant_id} "
+                            f"{column}={row.get(column)!r}, expected {expected_value}"
+                        )
+            for column, expected_value in (
+                ("Charges", 0), ("Flags", 0), ("MinLevel", 0)
+            ):
+                if row.get(column) != expected_value:
+                    self.fail(
+                        f"{label}: spellitemenchantment {enchant_id} "
+                        f"{column}={row.get(column)!r}, expected {expected_value}"
+                    )
+
+        referenced_scrolls: set[int] = set()
+        for recipe_id, config in sorted(self.enchanting_recipes.items()):
+            row = self.spells.get(recipe_id)
+            if row is None:
+                self.fail(f"enchanting recipe {recipe_id}: missing spell_dbc row")
+                continue
+            enchant_id = int(config["enchantment"])
+            scroll_item = int(config["scroll_item"])
+            referenced_scrolls.add(scroll_item)
+            if row.get("Effect_1") != 53:
+                self.fail(
+                    f"enchanting recipe {recipe_id}: Effect_1={row.get('Effect_1')!r}, expected 53"
+                )
+            if row.get("Effect_2") != 0 or row.get("Effect_3") != 0:
+                self.fail(
+                    f"enchanting recipe {recipe_id}: Effect_2/Effect_3 must be 0"
+                )
+            if row.get("EffectMiscValue_1") != enchant_id:
+                self.fail(
+                    f"enchanting recipe {recipe_id}: EffectMiscValue_1={row.get('EffectMiscValue_1')!r}, expected {enchant_id}"
+                )
+            if row.get("EffectItemType_1") != scroll_item:
+                self.fail(
+                    f"enchanting recipe {recipe_id}: EffectItemType_1={row.get('EffectItemType_1')!r}, expected scroll item {scroll_item}"
+                )
+            if row.get("Name_Lang_enUS") != config.get("name_en"):
+                self.fail(
+                    f"enchanting recipe {recipe_id}: enUS name {row.get('Name_Lang_enUS')!r} != {config.get('name_en')!r}"
+                )
+            if row.get("Name_Lang_esES") != config.get("name_es"):
+                self.fail(
+                    f"enchanting recipe {recipe_id}: esES name {row.get('Name_Lang_esES')!r} != {config.get('name_es')!r}"
+                )
+            for field_name in (
+                "BaseLevel", "EquippedItemClass", "EquippedItemSubclass",
+                "EquippedItemInvTypes", "RequiredTotemCategoryID_2",
+            ):
+                config_key = {
+                    "BaseLevel": "base_level",
+                    "EquippedItemClass": "equipped_item_class",
+                    "EquippedItemSubclass": "equipped_item_subclass",
+                    "EquippedItemInvTypes": "equipped_item_inv_types",
+                    "RequiredTotemCategoryID_2": None,
+                }[field_name]
+                expected = 0 if config_key is None else int(config[config_key])
+                if row.get(field_name) != expected:
+                    self.fail(
+                        f"enchanting recipe {recipe_id}: {field_name}={row.get(field_name)!r}, expected {expected}"
+                    )
+            expected_totem = int(config["totem_category"])
+            if row.get("RequiredTotemCategoryID_1") != expected_totem:
+                self.fail(
+                    f"enchanting recipe {recipe_id}: RequiredTotemCategoryID_1="
+                    f"{row.get('RequiredTotemCategoryID_1')!r}, expected {expected_totem}"
+                )
+            expected_misc_b = 15 if int(config["equipped_item_class"]) == 2 else 14
+            if row.get("EffectMiscValueB_1") != expected_misc_b:
+                self.fail(
+                    f"enchanting recipe {recipe_id}: EffectMiscValueB_1="
+                    f"{row.get('EffectMiscValueB_1')!r}, expected {expected_misc_b}"
+                )
+            sla = self.slas_by_spell.get(recipe_id)
+            if sla is not None and sla.get("MinSkillLineRank") != int(config["skill"]):
+                self.fail(
+                    f"enchanting recipe {recipe_id}: SLA MinSkillLineRank={sla.get('MinSkillLineRank')!r}, expected {config['skill']}"
+                )
+            expected_reagents = [
+                [int(item), int(count)] for item, count in config.get("reagents", [])
+            ]
+            actual_reagents = []
+            for index in range(1, 9):
+                item_id = row.get(f"Reagent_{index}")
+                count = row.get(f"ReagentCount_{index}")
+                if isinstance(item_id, int) and item_id != 0:
+                    actual_reagents.append([item_id, count])
+            if actual_reagents != expected_reagents:
+                self.fail(
+                    f"enchanting recipe {recipe_id}: reagents {actual_reagents} != expected {expected_reagents}"
+                )
+            check_enchant_effects(
+                enchant_id, config.get("effects"), f"enchanting recipe {recipe_id}"
+            )
+            enchant_row = enchant_rows.get(enchant_id)
+            if enchant_row is not None:
+                if enchant_row.get("Name_Lang_enUS") != config.get("enchant_name_en"):
+                    self.fail(
+                        f"spellitemenchantment {enchant_id}: enUS name "
+                        f"{enchant_row.get('Name_Lang_enUS')!r} != {config.get('enchant_name_en')!r}"
+                    )
+                if enchant_row.get("Name_Lang_esES") != config.get("enchant_name_es"):
+                    self.fail(
+                        f"spellitemenchantment {enchant_id}: esES name "
+                        f"{enchant_row.get('Name_Lang_esES')!r} != {config.get('enchant_name_es')!r}"
+                    )
+            scroll_row = self.items.get(scroll_item)
+            if scroll_row is None:
+                self.fail(f"enchanting recipe {recipe_id}: missing scroll item {scroll_item}")
+            else:
+                expected_scroll = {
+                    "class": 0,
+                    "subclass": 6,
+                    "bonding": 0,
+                    "RequiredSkill": 0,
+                    "spellid_1": recipe_id,
+                    "spelltrigger_1": 0,
+                    "name": "Scroll of " + str(config.get("name_en")),
+                }
+                for column, expected_value in expected_scroll.items():
+                    if scroll_row.get(column) != expected_value:
+                        self.fail(
+                            f"scroll item {scroll_item}: {column}={scroll_row.get(column)!r}, expected {expected_value}"
+                        )
+                scroll_locale = self.item_locales.get(scroll_item)
+                expected_locale_name = "Pergamino: " + str(config.get("name_es"))
+                if scroll_locale is not None and scroll_locale.get("Name") != expected_locale_name:
+                    self.fail(
+                        f"scroll item {scroll_item}: esES name {scroll_locale.get('Name')!r} != {expected_locale_name!r}"
+                    )
+
+        if referenced_scrolls != self.scroll_item_ids:
+            missing = sorted(self.scroll_item_ids - referenced_scrolls)
+            extra = sorted(referenced_scrolls - self.scroll_item_ids)
+            self.fail(
+                f"scroll_item_range does not match recipe references: missing={missing[:8]}, extra={extra[:8]}"
+            )
+        if len(referenced_scrolls) != len(
+            [int(cfg["scroll_item"]) for cfg in self.enchanting_recipes.values()]
+        ):
+            self.fail("multiple enchanting recipes reference the same scroll item")
+
+        for spell_id, config in sorted(self.auxiliary_spells.items()):
+            row = self.spells.get(spell_id)
+            if row is None:
+                self.fail(f"auxiliary spell {spell_id}: missing spell_dbc row")
+                continue
+            expected_fields = {
+                "Effect_1": 6,
+                "EffectAura_1": 13,
+                "EffectMiscValue_1": int(config["school_mask"]),
+                "EffectBasePoints_1": int(config["value"]) - 1,
+                "EffectItemType_1": 0,
+                "Name_Lang_enUS": config.get("name_en"),
+                "Name_Lang_esES": config.get("name_es"),
+            }
+            for column, expected_value in expected_fields.items():
+                if row.get(column) != expected_value:
+                    self.fail(
+                        f"auxiliary spell {spell_id}: {column}={row.get(column)!r}, expected {expected_value!r}"
+                    )
+
+        vendor_formula_ids = {
+            int(config["recipe_item"]) for config in self.vendor_recipes.values()
+        }
+        drop_formula_ids = {
+            int(config["recipe_item"]) for config in self.recipe_drops.values()
+        }
+        formula_spells: dict[int, list[int]] = {}
+        for formula_id in sorted(self.recipe_item_ids):
+            row = self.items.get(formula_id)
+            if row is None:
+                continue
+            if formula_id in vendor_formula_ids:
+                expected_flags = 0x02000000 | 0x40
+            elif formula_id in drop_formula_ids:
+                expected_flags = 0x40
+            else:
+                expected_flags = None
+            if expected_flags is not None and row.get("Flags") != expected_flags:
+                self.fail(
+                    f"formula item {formula_id}: Flags={row.get('Flags')!r}, "
+                    f"expected {expected_flags}"
+                )
+            linked_spell = row.get("spellid_2")
+            formula_spells.setdefault(linked_spell, []).append(formula_id)
+            expected_rank = None
+            if linked_spell in self.recipe_ids:
+                target_row = self.spells.get(linked_spell)
+                if target_row is None:
+                    continue
+                target_name_en = target_row.get("Name_Lang_enUS")
+                target_name_es = target_row.get("Name_Lang_esES")
+                sla = self.slas_by_spell.get(linked_spell)
+                if sla is not None:
+                    expected_rank = sla.get("MinSkillLineRank")
+            elif linked_spell in self.existing_formula_spells:
+                raw = spell_dbc_map.get(linked_spell)
+                if raw is None:
+                    self.fail(
+                        f"existing formula spell {linked_spell}: not present in Spell.dbc"
+                    )
+                    continue
+                fields = unpack_record(raw)
+                target_name_en = read_dbc_string(spell_dbc.string_block, int(fields[136]))
+                target_name_es = read_dbc_string(spell_dbc.string_block, int(fields[142]))
+                expected_rank = self.existing_formula_spells[linked_spell]
+            else:
+                continue
+            if row.get("name") != "Formula: " + str(target_name_en):
+                self.fail(
+                    f"formula item {formula_id}: name {row.get('name')!r} != "
+                    f"'Formula: {target_name_en}'"
+                )
+            locale_row = self.item_locales.get(formula_id)
+            if locale_row is not None and locale_row.get("Name") != "Fórmula: " + str(target_name_es):
+                self.fail(
+                    f"formula item {formula_id}: esES name {locale_row.get('Name')!r} != "
+                    f"'Fórmula: {target_name_es}'"
+                )
+            if expected_rank is not None and row.get("RequiredSkillRank") != expected_rank:
+                self.fail(
+                    f"formula item {formula_id}: RequiredSkillRank="
+                    f"{row.get('RequiredSkillRank')!r}, expected {expected_rank}"
+                )
+            if not str(row.get("description", "")).startswith("Teaches you how to "):
+                self.fail(f"formula item {formula_id}: missing English teaching description")
+            if locale_row is not None and not str(locale_row.get("Description", "")).startswith("Te enseña a "):
+                self.fail(f"formula item {formula_id}: missing Spanish teaching description")
+        for recipe_id in sorted(self.recipe_ids):
+            formulas = formula_spells.get(recipe_id, [])
+            if recipe_id in self.trainer_recipe_ids:
+                if formulas:
+                    self.fail(f"trainer recipe {recipe_id} must not have a formula item")
+            elif len(formulas) != 1:
+                self.fail(
+                    f"non-trainer recipe {recipe_id} must have exactly one formula item, got {len(formulas)}"
+                )
+        for spell_id in sorted(self.existing_formula_spells):
+            formulas = formula_spells.get(spell_id, [])
+            if len(formulas) != 1:
+                self.fail(
+                    f"existing formula spell {spell_id} must have exactly one new formula item, got {len(formulas)}"
+                )
+
+        clone_ids: set[int] = set()
+        for spell_id, config in sorted(self.existing_enchantment_clones.items()):
+            enchant_id = int(config["enchantment"])
+            if enchant_id in clone_ids:
+                self.fail(f"duplicate existing_enchantment_clones enchantment {enchant_id}")
+            clone_ids.add(enchant_id)
+            if enchant_id not in enchant_range:
+                self.fail(
+                    f"existing clone {spell_id}: enchantment {enchant_id} is not in spellitemenchantment range"
+                )
+            check_enchant_effects(
+                enchant_id, config.get("effects"), f"existing clone {spell_id}"
+            )
+            enchant_row = enchant_rows.get(enchant_id)
+            if enchant_row is not None:
+                if enchant_row.get("Name_Lang_enUS") != config.get("name_en"):
+                    self.fail(
+                        f"existing clone enchantment {enchant_id}: enUS name "
+                        f"{enchant_row.get('Name_Lang_enUS')!r} != {config.get('name_en')!r}"
+                    )
+                if enchant_row.get("Name_Lang_esES") != config.get("name_es"):
+                    self.fail(
+                        f"existing clone enchantment {enchant_id}: esES name "
+                        f"{enchant_row.get('Name_Lang_esES')!r} != {config.get('name_es')!r}"
+                    )
+            raw = spell_dbc_map.get(spell_id)
+            if raw is None:
+                self.fail(f"existing clone spell {spell_id}: not present in Spell.dbc")
+                continue
+            fields = unpack_record(raw)
+            if int(fields[71]) != 53:
+                self.fail(f"existing clone spell {spell_id}: tracked Spell.dbc Effect_1 is not 53")
+            if int(fields[110]) != enchant_id:
+                self.fail(
+                    f"existing clone spell {spell_id}: tracked Spell.dbc EffectMiscValue_1="
+                    f"{int(fields[110])}, expected {enchant_id}"
+                )
+            if int(fields[38]) != int(config["base_level"]):
+                self.fail(
+                    f"existing clone spell {spell_id}: tracked Spell.dbc BaseLevel="
+                    f"{int(fields[38])}, expected {config['base_level']}"
+                )
+        new_enchant_refs = {
+            int(config["enchantment"]) for config in self.enchanting_recipes.values()
+        }
+        if new_enchant_refs & clone_ids:
+            self.fail(
+                f"enchanting_recipes and existing_enchantment_clones share enchantment ID(s): "
+                f"{sorted(new_enchant_refs & clone_ids)[:8]}"
+            )
+        if new_enchant_refs | clone_ids != enchant_range:
+            self.fail(
+                "spellitemenchantment range is not covered exactly by new recipes and existing clones: "
+                f"missing={sorted(enchant_range - (new_enchant_refs | clone_ids))[:8]}, "
+                f"extra={sorted((new_enchant_refs | clone_ids) - enchant_range)[:8]}"
+            )
 
     # ---------- DBC overlay and locale checks ----------
 
@@ -1868,6 +2320,33 @@ class ProfessionValidator:
             self.fail(
                 f"{relative}: unexpected UPDATE table(s): {sorted(unexpected_updates)}"
             )
+        if self.recipe_style == "enchanting":
+            spell_updates_by_target: dict[int, dict[str, Any]] = {}
+            for update in sql.updates:
+                if update.table != "spell_dbc":
+                    continue
+                target = _single_equality_target(update.where, "ID")
+                if target is not None:
+                    spell_updates_by_target[target] = update.assignments
+            for spell_id, config in sorted(self.existing_enchantment_clones.items()):
+                assignments = spell_updates_by_target.get(spell_id)
+                if assignments is None:
+                    self.fail(
+                        f"{relative}: missing spell_dbc UPDATE for enchanted clone spell {spell_id}"
+                    )
+                    continue
+                expected_enchant = int(config["enchantment"])
+                if assignments.get("EffectMiscValue_1") != expected_enchant:
+                    self.fail(
+                        f"{relative}: spell_dbc UPDATE ID {spell_id} EffectMiscValue_1="
+                        f"{assignments.get('EffectMiscValue_1')!r}, expected {expected_enchant}"
+                    )
+                expected_base = int(config["base_level"])
+                if assignments.get("BaseLevel") != expected_base:
+                    self.fail(
+                        f"{relative}: spell_dbc UPDATE ID {spell_id} BaseLevel="
+                        f"{assignments.get('BaseLevel')!r}, expected {expected_base}"
+                    )
         self.summary["existing_item_updates"] = update_counter.get("item_template", 0)
         self.summary["existing_spell_updates"] = update_counter.get("spell_dbc", 0)
 
@@ -1892,15 +2371,53 @@ class ProfessionValidator:
             )
             return
         fields = unpack_record(raw)
+        locale_groups = TABLE_LOCALE_GROUPS.get(table, {})
         for column, value in sorted(update.assignments.items()):
             if column not in column_indices:
                 self.fail(f"{table} UPDATE target {target}: unknown column {column!r}")
                 continue
             field_index = column_indices[column]
+            locale_match = None
+            for group, start in locale_groups.items():
+                if start <= field_index < start + 16:
+                    locale_match = (group, start, field_index - start)
+                    break
+            if locale_match is not None:
+                _group, start, offset = locale_match
+                if offset == SQL_LOCALE_LABEL_SLOTS["esES"]:
+                    dbc_field_index = start + DBC_LOCALE_SLOTS["esES"]
+                else:
+                    dbc_field_index = field_index
+                expected_text = read_dbc_string(
+                    dbc.string_block, int(fields[dbc_field_index])
+                )
+                if str(value) != expected_text:
+                    self.fail(
+                        f"{table} UPDATE target {target}: {column}={value!r} does not match tracked DBC text {expected_text!r}"
+                    )
+                continue
             if not _numeric_matches(value, int(fields[field_index])):
                 self.fail(
                     f"{table} UPDATE target {target}: {column}={value!r} does not match tracked DBC value {int(fields[field_index])}"
                 )
+        if locale_groups:
+            for group, start in locale_groups.items():
+                label_col = columns[start + SQL_LOCALE_LABEL_SLOTS["esES"]]
+                positional_col = columns[start + DBC_LOCALE_SLOTS["esES"]]
+                if label_col in update.assignments or positional_col in update.assignments:
+                    if (
+                        label_col not in update.assignments
+                        or positional_col not in update.assignments
+                    ):
+                        self.fail(
+                            f"{table} UPDATE target {target}: Spanish locale update must set "
+                            f"both {positional_col} (+6) and {label_col} (+9)"
+                        )
+                    elif update.assignments[label_col] != update.assignments[positional_col]:
+                        self.fail(
+                            f"{table} UPDATE target {target}: {positional_col} and "
+                            f"{label_col} must contain the same Spanish text"
+                        )
 
     # ---------- rollback docs ----------
 
