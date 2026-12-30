@@ -1,0 +1,422 @@
+{
+  "feature": "Classic Engineering 1-300",
+  "feature_doc": "docs/project/features/classic-engineering-1-300.md",
+  "skill_line_id": 202,
+  "trainer_ids": [
+    103,
+    109,
+    626,
+    627,
+    628
+  ],
+  "trainer_required_abilities": {
+    "103": 20222,
+    "109": 20219
+  },
+  "ranges": {
+    "item_template": [
+      92800,
+      92873
+    ],
+    "item_template_locale": [
+      92800,
+      92873
+    ],
+    "item_dbc": [
+      92800,
+      92873
+    ],
+    "spell_dbc": [
+      91000,
+      91081
+    ],
+    "skilllineability_dbc": [
+      30800,
+      30855
+    ],
+    "spellitemenchantment_dbc": [
+      4200,
+      4201
+    ]
+  },
+  "recipe_spell_range": [
+    91000,
+    91055
+  ],
+  "recipe_item_range": [
+    92856,
+    92873
+  ],
+  "extra_tables": [
+    "npc_vendor",
+    "creature_loot_template",
+    "conditions",
+    "creature_template",
+    "creature_template_model",
+    "creature_template_locale"
+  ],
+  "classic_skill_cap": 300,
+  "recipe_effect": 24,
+  "recipe_item_use_spell": 483,
+  "recipe_item_learn_trigger": 6,
+  "recipe_item_subclass": 3,
+  "recipe_item_binding_overrides": {},
+  "item_name_matches_recipe": true,
+  "item_locale_matches_recipe_name": true,
+  "recipe_item_one_to_one": true,
+  "check_disenchant_tiers": true,
+  "scope_enchantments": {
+    "92836": {
+      "use_spell": 91072,
+      "enchantment": 4200,
+      "stat": 20,
+      "value": 5,
+      "required_level": 57,
+      "equipped_item_class": 2,
+      "equipped_item_subclass": 262156,
+      "flags": 1
+    },
+    "92853": {
+      "use_spell": 91081,
+      "enchantment": 4201,
+      "stat": 20,
+      "value": 9,
+      "required_level": 60,
+      "equipped_item_class": 2,
+      "equipped_item_subclass": 262156,
+      "flags": 1
+    }
+  },
+  "vendor_recipes": {
+    "91038": {
+      "recipe_item": 92856,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "91039": {
+      "recipe_item": 92857,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "91040": {
+      "recipe_item": 92858,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 4,
+      "buy_price": 30000
+    },
+    "91041": {
+      "recipe_item": 92859,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 90000
+    },
+    "91042": {
+      "recipe_item": 92860,
+      "vendors": [
+        15179
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 4,
+      "buy_price": 30000
+    },
+    "91043": {
+      "recipe_item": 92861,
+      "vendors": [
+        15179
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 6,
+      "buy_price": 90000
+    },
+    "91048": {
+      "recipe_item": 92866,
+      "vendors": [
+        14921
+      ],
+      "required_reputation_faction": 270,
+      "required_reputation_rank": 5,
+      "buy_price": 60000
+    },
+    "91049": {
+      "recipe_item": 92867,
+      "vendors": [
+        14921
+      ],
+      "required_reputation_faction": 270,
+      "required_reputation_rank": 5,
+      "buy_price": 60000
+    }
+  },
+  "recipe_drops": {
+    "91044": {
+      "recipe_item": 92862,
+      "entries": [
+        8983
+      ],
+      "chance": 25,
+      "min_count": 1,
+      "max_count": 1,
+      "required_skill": [
+        202,
+        300
+      ]
+    },
+    "91045": {
+      "recipe_item": 92863,
+      "entries": [
+        1853
+      ],
+      "chance": 25,
+      "min_count": 1,
+      "max_count": 1,
+      "required_skill": [
+        202,
+        300
+      ]
+    },
+    "91046": {
+      "recipe_item": 92864,
+      "entries": [
+        10363
+      ],
+      "chance": 30,
+      "min_count": 1,
+      "max_count": 1,
+      "required_skill": [
+        202,
+        300
+      ]
+    },
+    "91047": {
+      "recipe_item": 92865,
+      "entries": [
+        10997
+      ],
+      "chance": 25,
+      "min_count": 1,
+      "max_count": 1,
+      "required_skill": [
+        202,
+        300
+      ]
+    },
+    "91050": {
+      "recipe_item": 92868,
+      "entries": [
+        11988
+      ],
+      "chance": 45,
+      "min_count": 1,
+      "max_count": 1,
+      "required_skill": [
+        202,
+        300
+      ]
+    },
+    "91051": {
+      "recipe_item": 92869,
+      "entries": [
+        12057
+      ],
+      "chance": 40,
+      "min_count": 1,
+      "max_count": 1,
+      "required_skill": [
+        202,
+        300
+      ],
+      "required_spell": 20222
+    },
+    "91052": {
+      "recipe_item": 92870,
+      "entries": [
+        14020
+      ],
+      "chance": 50,
+      "min_count": 1,
+      "max_count": 1,
+      "required_skill": [
+        202,
+        300
+      ],
+      "required_spell": 20219
+    },
+    "91053": {
+      "recipe_item": 92871,
+      "entries": [
+        12017
+      ],
+      "chance": 45,
+      "min_count": 1,
+      "max_count": 1,
+      "required_skill": [
+        202,
+        300
+      ]
+    },
+    "91054": {
+      "recipe_item": 92872,
+      "entries": [
+        15339
+      ],
+      "chance": 50,
+      "min_count": 1,
+      "max_count": 1,
+      "required_skill": [
+        202,
+        300
+      ]
+    },
+    "91055": {
+      "recipe_item": 92873,
+      "entries": [
+        15348
+      ],
+      "chance": 40,
+      "min_count": 1,
+      "max_count": 1,
+      "required_skill": [
+        202,
+        300
+      ]
+    }
+  },
+  "existing_updates": {
+    "sql": "data/sql/custom/db_world/classic_engineering_rebalance.sql",
+    "spell_dbc": {
+      "count": 29,
+      "allowed_columns": [
+        "Reagent_1",
+        "Reagent_2",
+        "Reagent_3",
+        "Reagent_4",
+        "Reagent_5",
+        "Reagent_6",
+        "Reagent_7",
+        "Reagent_8",
+        "ReagentCount_1",
+        "ReagentCount_2",
+        "ReagentCount_3",
+        "ReagentCount_4",
+        "ReagentCount_5",
+        "ReagentCount_6",
+        "ReagentCount_7",
+        "ReagentCount_8",
+        "EffectBasePoints_1",
+        "EffectDieSides_1"
+      ]
+    },
+    "item_template": {
+      "count": 2,
+      "allowed_columns": [
+        "spellcooldown_1",
+        "spellcategory_1",
+        "spellcategorycooldown_1"
+      ]
+    }
+  },
+  "sql": {
+    "new_content": "data/sql/custom/db_world/classic_engineering_recipes.sql"
+  },
+  "manifest": "data/sql/custom/db_world/manifest.txt",
+  "dbc_dir": "dbc",
+  "client_patches": {
+    "root": [
+      "client_patches/regular_client/patch-Z.mpq",
+      "client_patches/hd_client/patch-Z.mpq"
+    ],
+    "locale": [
+      "client_patches/patch-enUS-Z.mpq",
+      "client_patches/patch-esES-Z.mpq"
+    ]
+  },
+  "expected_counts": {
+    "item_template": 74,
+    "item_template_locale": 74,
+    "item_dbc": 74,
+    "spell_dbc": 82,
+    "skilllineability_dbc": 56,
+    "spellitemenchantment_dbc": 2,
+    "trainer_spell": 60,
+    "npc_vendor": 8,
+    "creature_loot_template": 10,
+    "conditions": 12,
+    "creature_template": 1,
+    "creature_template_model": 1,
+    "creature_template_locale": 1
+  },
+  "trainer_recipe_sets": {
+    "103": [
+      [
+        91020,
+        91020
+      ],
+      [
+        91026,
+        91026
+      ],
+      [
+        91035,
+        91035
+      ]
+    ],
+    "109": [
+      [
+        91021,
+        91021
+      ],
+      [
+        91025,
+        91025
+      ],
+      [
+        91034,
+        91034
+      ]
+    ],
+    "626": [
+      [
+        91000,
+        91006
+      ]
+    ],
+    "627": [
+      [
+        91000,
+        91014
+      ]
+    ],
+    "628": [
+      [
+        91000,
+        91019
+      ],
+      [
+        91022,
+        91024
+      ],
+      [
+        91027,
+        91033
+      ],
+      [
+        91036,
+        91037
+      ]
+    ]
+  }
+}

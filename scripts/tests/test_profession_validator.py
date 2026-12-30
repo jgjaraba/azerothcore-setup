@@ -482,6 +482,75 @@ class ProfessionValidatorTests(unittest.TestCase):
         self.assertEqual(validator.summary["existing_item_updates"], 19)
         self.assertEqual(validator.summary["existing_spell_updates"], 33)
 
+    def test_repository_engineering_spec_passes(self) -> None:
+        spec_path = ROOT / "scripts" / "agent" / "profession_specs" / "classic-engineering-1-300.json"
+        validator = ProfessionValidator(ROOT, spec_path)
+        validator.run()
+        self.assertEqual(validator.failures, [])
+        self.assertEqual(validator.summary["new_items"], 74)
+        self.assertEqual(validator.summary["new_spells"], 82)
+        self.assertEqual(validator.summary["recipe_spells"], 56)
+        self.assertEqual(validator.summary["skilllineability_rows"], 56)
+        self.assertEqual(validator.summary["enchantment_rows"], 2)
+        self.assertEqual(validator.summary["trainer_rows"], 60)
+        self.assertEqual(validator.summary["existing_item_updates"], 2)
+        self.assertEqual(validator.summary["existing_spell_updates"], 29)
+
+    def test_catches_engineering_trainer_ability_mismatch(self) -> None:
+        source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-engineering-1-300.json"
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        spec["trainer_required_abilities"]["103"] = 20219
+        with tempfile.TemporaryDirectory() as tmp:
+            spec_path = Path(tmp) / "engineering.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+        self.assertTrue(
+            any(
+                "trainer_spell (103, 91020): ReqAbility1=20222, expected 20219" in failure
+                for failure in validator.failures
+            ),
+            validator.failures,
+        )
+
+    def test_catches_engineering_scope_and_drop_condition_mismatches(self) -> None:
+        source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-engineering-1-300.json"
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        first_scope = next(iter(spec["scope_enchantments"].values()))
+        first_scope["value"] = 999
+        first_drop = next(iter(spec["recipe_drops"].values()))
+        first_drop["required_skill"] = [202, 299]
+        with tempfile.TemporaryDirectory() as tmp:
+            spec_path = Path(tmp) / "engineering.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+        self.assertTrue(
+            any("scope spellitemenchantment 4200" in failure for failure in validator.failures),
+            validator.failures,
+        )
+        self.assertTrue(
+            any("conditions missing drop skill gate" in failure for failure in validator.failures),
+            validator.failures,
+        )
+
+    def test_catches_engineering_scope_without_enchantment_range(self) -> None:
+        source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-engineering-1-300.json"
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        spec["ranges"].pop("spellitemenchantment_dbc")
+        with tempfile.TemporaryDirectory() as tmp:
+            spec_path = Path(tmp) / "engineering.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+        self.assertTrue(
+            any(
+                "scope_enchantments requires a spellitemenchantment_dbc range" in failure
+                for failure in validator.failures
+            ),
+            validator.failures,
+        )
+
     def test_catches_trainer_update_outside_configured_templates(self) -> None:
         source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-alchemy-1-300.json"
         spec = json.loads(source.read_text(encoding="utf-8"))

@@ -351,6 +351,18 @@ class ProfessionValidator:
             )
         else:
             self.trainer_recipe_ids = set(self.recipe_ids)
+        raw_trainer_abilities = spec.get("trainer_required_abilities", {})
+        if not isinstance(raw_trainer_abilities, Mapping):
+            raise ValueError("trainer_required_abilities must be an object")
+        self.trainer_required_abilities = {
+            int(key): int(value) for key, value in raw_trainer_abilities.items()
+        }
+        raw_scope_enchantments = spec.get("scope_enchantments", {})
+        if not isinstance(raw_scope_enchantments, Mapping):
+            raise ValueError("scope_enchantments must be an object")
+        self.scope_enchantments = {
+            int(key): dict(value) for key, value in raw_scope_enchantments.items()
+        }
         raw_vendor = spec.get("vendor_recipes", {})
         if not isinstance(raw_vendor, Mapping):
             raise ValueError("vendor_recipes must be an object")
@@ -393,6 +405,11 @@ class ProfessionValidator:
         self.trainer_ids = sorted(set(trainer_ids))
         if len(self.trainer_ids) != len(trainer_ids):
             self.fail("trainer_ids contains duplicates")
+        for trainer_id in self.trainer_required_abilities:
+            if trainer_id not in self.trainer_ids:
+                self.fail(
+                    f"trainer_required_abilities trainer {trainer_id} is not in trainer_ids"
+                )
         if self.trainer_recipe_ids_by_trainer:
             if set(self.trainer_recipe_ids_by_trainer) != set(self.trainer_ids):
                 self.fail(
@@ -816,6 +833,90 @@ class ProfessionValidator:
                     f"new crafted items not produced by any recipe: {missing[:8]}"
                 )
 
+        # Optional loot conditions declared per dropped recipe.
+        condition_rows = self.table_rows.get("conditions", [])
+
+        def matching_condition_rows(
+            entry: int,
+            item_id: int,
+            condition_type: int,
+            value1_check=lambda value: True,
+        ) -> list[dict[str, object]]:
+            return [
+                row
+                for row in condition_rows
+                if row.get("SourceTypeOrReferenceId") == 1
+                and row.get("SourceGroup") == entry
+                and row.get("SourceEntry") == item_id
+                and row.get("SourceId", 0) == 0
+                and row.get("ConditionTypeOrReference") == condition_type
+                and row.get("ConditionTarget", 0) == 0
+                and row.get("NegativeCondition", 0) == 0
+                and value1_check(row.get("ConditionValue1"))
+            ]
+
+        for recipe_id, config in sorted(self.recipe_drops.items()):
+            item_id = int(config["recipe_item"])
+            entries = [int(entry) for entry in config.get("entries", [])]
+            required_skill = config.get("required_skill")
+            required_spell = config.get("required_spell")
+            if required_skill is not None:
+                if (
+                    not isinstance(required_skill, list)
+                    or len(required_skill) != 2
+                    or not all(isinstance(value, int) for value in required_skill)
+                ):
+                    self.fail(
+                        f"recipe_drops {recipe_id}: required_skill must be [skill_id, value]"
+                    )
+                    required_skill = None
+            if required_spell is not None:
+                required_spell = int(required_spell)
+            for entry in entries:
+                skill_rows = []
+                if required_skill is not None:
+                    skill_id, skill_value = required_skill
+                    skill_rows = matching_condition_rows(
+                        entry,
+                        item_id,
+                        7,
+                        lambda value1: (
+                            value1 == skill_id
+                        ),
+                    )
+                    skill_rows = [
+                        row
+                        for row in skill_rows
+                        if row.get("ConditionValue2") == skill_value
+                    ]
+                    if not skill_rows:
+                        self.fail(
+                            f"conditions missing drop skill gate ({entry}, {item_id}) "
+                            f"skill {skill_id} >= {skill_value}"
+                        )
+                spell_rows = []
+                if required_spell is not None:
+                    spell_rows = matching_condition_rows(
+                        entry,
+                        item_id,
+                        25,
+                        lambda value1: value1 == required_spell,
+                    )
+                    if not spell_rows:
+                        self.fail(
+                            f"conditions missing drop specialization gate ({entry}, {item_id}) "
+                            f"spell {required_spell}"
+                        )
+                if skill_rows and spell_rows:
+                    skill_groups = {row.get("ElseGroup", 0) for row in skill_rows}
+                    spell_groups = {row.get("ElseGroup", 0) for row in spell_rows}
+                    if not skill_groups & spell_groups:
+                        self.fail(
+                            f"conditions for drop ({entry}, {item_id}) must place skill and "
+                            f"specialization gates in the same ElseGroup (AND), got "
+                            f"skill {sorted(skill_groups)} and spell {sorted(spell_groups)}"
+                        )
+
         # Recipe items must map one-to-one to vendor recipes; trainer recipes
         # must not use design items.
         recipe_item_by_spell: dict[int, int] = {}
@@ -1033,6 +1134,15 @@ class ProfessionValidator:
                 self.fail(
                     f"trainer_spell ({trainer_id}, {recipe_id}): MoneyCost must be positive, got {row.get('MoneyCost')!r}"
                 )
+            expected_ability = self.trainer_required_abilities.get(trainer_id, 0)
+            if row.get("ReqAbility1", 0) != expected_ability:
+                self.fail(
+                    f"trainer_spell ({trainer_id}, {recipe_id}): ReqAbility1={row.get('ReqAbility1', 0)!r}, expected {expected_ability}"
+                )
+            if row.get("ReqAbility2", 0) or row.get("ReqAbility3", 0):
+                self.fail(
+                    f"trainer_spell ({trainer_id}, {recipe_id}): expected ReqAbility2/3 to be 0"
+                )
             required_rank = slug_by_spell.get(recipe_id)
             if required_rank is not None and row.get("ReqSkillRank") != required_rank:
                 self.fail(
@@ -1171,6 +1281,10 @@ class ProfessionValidator:
                 self.fail(
                     "permanent_enhancements requires a spellitemenchantment_dbc range"
                 )
+            if self.spec.get("scope_enchantments"):
+                self.fail(
+                    "scope_enchantments requires a spellitemenchantment_dbc range"
+                )
             return
         missing = enchant_ids - set(use_spells)
         if missing:
@@ -1201,6 +1315,100 @@ class ProfessionValidator:
                                     f"item {item_id}: {field}={spell_id} references an invalid enchantment"
                                 )
                     # Base-game spells are allowed and not cross-checked here.
+
+        scope = self.spec.get("scope_enchantments", {})
+        if isinstance(scope, Mapping):
+            enchant_rows = {
+                row.get("ID"): row
+                for row in self.table_rows.get("spellitemenchantment_dbc", [])
+            }
+            for item_id_text, raw_config in sorted(scope.items()):
+                item_id = int(item_id_text)
+                item = self.items.get(item_id)
+                if item is None:
+                    self.fail(f"scope_enchantments references missing item {item_id}")
+                    continue
+                if not isinstance(raw_config, Mapping):
+                    self.fail(
+                        f"scope_enchantments item {item_id}: config must be an object"
+                    )
+                    continue
+                required_keys = {
+                    "use_spell", "enchantment", "stat", "value",
+                    "required_level", "equipped_item_class",
+                    "equipped_item_subclass", "flags",
+                }
+                missing_keys = sorted(required_keys - set(raw_config))
+                if missing_keys:
+                    self.fail(
+                        f"scope_enchantments item {item_id}: missing key(s) {missing_keys}"
+                    )
+                    continue
+                use_spell_id = int(raw_config["use_spell"])
+                enchant_id = int(raw_config["enchantment"])
+                stat = int(raw_config["stat"])
+                value = int(raw_config["value"])
+                required_level = int(raw_config["required_level"])
+                equipped_class = int(raw_config["equipped_item_class"])
+                equipped_subclass = int(raw_config["equipped_item_subclass"])
+                flags = int(raw_config["flags"])
+                if item.get("class") != 7 or item.get("subclass") != 3:
+                    self.fail(
+                        f"scope item {item_id}: expected class 7 subclass 3, got "
+                        f"{item.get('class')!r}/{item.get('subclass')!r}"
+                    )
+                if item.get("bonding") != 0:
+                    self.fail(
+                        f"scope item {item_id}: expected binding=0, got {item.get('bonding')!r}"
+                    )
+                if item.get("RequiredLevel") != required_level:
+                    self.fail(
+                        f"scope item {item_id}: RequiredLevel={item.get('RequiredLevel')!r}, "
+                        f"expected {required_level}"
+                    )
+                if item.get("spellid_1") != use_spell_id or item.get("spelltrigger_1") != 0:
+                    self.fail(
+                        f"scope item {item_id}: spellid_1/spelltrigger_1 must be "
+                        f"{use_spell_id}/0, got {item.get('spellid_1')!r}/{item.get('spelltrigger_1')!r}"
+                    )
+                use_row = self.spells.get(use_spell_id)
+                if use_row is None:
+                    self.fail(f"scope item {item_id}: missing use spell {use_spell_id}")
+                else:
+                    expected_spell_fields = {
+                        "Effect_1": 53,
+                        "Effect_2": 0,
+                        "Effect_3": 0,
+                        "EffectMiscValue_1": enchant_id,
+                        "EquippedItemClass": equipped_class,
+                        "EquippedItemSubclass": equipped_subclass,
+                        "EquippedItemInvTypes": 0,
+                    }
+                    for column, expected in expected_spell_fields.items():
+                        if use_row.get(column) != expected:
+                            self.fail(
+                                f"scope use spell {use_spell_id} ({item_id}): "
+                                f"{column}={use_row.get(column)!r}, expected {expected}"
+                            )
+                enchant_row = enchant_rows.get(enchant_id)
+                if enchant_row is None:
+                    self.fail(
+                        f"scope item {item_id}: missing spellitemenchantment_dbc {enchant_id}"
+                    )
+                    continue
+                expected_enchant_fields = {
+                    "Effect_1": 5, "Effect_2": 0, "Effect_3": 0,
+                    "EffectArg_1": stat, "EffectArg_2": 0, "EffectArg_3": 0,
+                    "EffectPointsMin_1": value, "EffectPointsMin_2": 0, "EffectPointsMin_3": 0,
+                    "EffectPointsMax_1": value, "EffectPointsMax_2": 0, "EffectPointsMax_3": 0,
+                    "Flags": flags, "MinLevel": required_level,
+                }
+                for column, expected in expected_enchant_fields.items():
+                    if enchant_row.get(column) != expected:
+                        self.fail(
+                            f"scope spellitemenchantment {enchant_id} ({item_id}): "
+                            f"{column}={enchant_row.get(column)!r}, expected {expected}"
+                        )
 
         permanent = self.spec.get("permanent_enhancements", {})
         if isinstance(permanent, Mapping):
