@@ -225,6 +225,36 @@ localized slots, overlay equality, reagent coherence, trainer rows,
 disenchant tiers and client patch membership. Spec and contract example:
 [`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md).
 
+### Enchanting recipes are effect-53 spells with enchantment rows and scroll items
+
+Symptom: a custom Enchanting recipe has no scroll/vellum option, applies the
+wrong effect, rejects valid target items, or mutating it changes other items.
+
+Cause: an Enchanting recipe is a `Spell.dbc` row with `Effect_1=53`,
+`EffectMiscValue_1` pointing to its `SpellItemEnchantment` row, and
+`EffectItemType_1` pointing to the scroll item created when cast on a vellum.
+The scroll item (`class=0`, `subclass=6`, `bonding=0`, `RequiredSkill=0`) must
+have `spellid_1` equal to the recipe spell. `BaseLevel` is checked in
+`SpellEffects.cpp` against the target item's `RequiredLevel` (falling back to
+`ItemLevel` only when `RequiredLevel=0`), and the same check also runs on the
+vellum itself, so a level-restricted enchant needs a vellum whose item level
+passes `BaseLevel` (Vellum III for level-55/60 gates). Changed classic effects
+must clone the `SpellItemEnchantment` row and repoint only the adjusted spell
+instead of editing a shared row. Copying an armor template for a weapon recipe
+also copies `EffectMiscValueB_1=14`; weapon recipes need `15` (armor `14`), and
+each new recipe must set its `RequiredTotemCategoryID_1` rod tier rather than
+inheriting a fixed copper rod (`6` copper, `7` silver, `8` gold, `9`
+truesilver, `10` arcanite, following the workbook skill thresholds). Workbook-
+required BoU loot formulas (`bonding=3`) must not carry `conditions` or
+`ITEM_FLAG_HIDE_UNUSABLE_RECIPE` when all players must see the drop; vendor
+formulas keep `0x02000000|0x40`.
+
+Check: use the `recipe_style: "enchanting"` spec contract with
+`validate_profession_feature.py` (`enchanting_recipes`, `scroll_item_range`,
+`auxiliary_spells`, `existing_enchantment_clones`, `existing_formula_spells`)
+and verify both spell/enchantment/scroll and locale layers; see
+[`features/classic-enchanting-1-300.md`](features/classic-enchanting-1-300.md).
+
 ### Recipe design items teach a recipe without a separate teaching spell
 
 Symptom: a vendor-bought profession design does nothing or cannot be learned

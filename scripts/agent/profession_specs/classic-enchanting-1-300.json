@@ -1,0 +1,2368 @@
+{
+  "feature": "Classic Enchanting 1-300",
+  "feature_doc": "docs/project/features/classic-enchanting-1-300.md",
+  "skill_line_id": 333,
+  "trainer_ids": [
+    621,
+    622,
+    623
+  ],
+  "recipe_style": "enchanting",
+  "ranges": {
+    "item_template": [
+      92900,
+      92976
+    ],
+    "item_template_locale": [
+      92900,
+      92976
+    ],
+    "item_dbc": [
+      92900,
+      92976
+    ],
+    "spell_dbc": [
+      91100,
+      91150
+    ],
+    "skilllineability_dbc": [
+      30900,
+      30947
+    ],
+    "spellitemenchantment_dbc": [
+      4300,
+      4361
+    ]
+  },
+  "extra_tables": [
+    "npc_vendor",
+    "creature_loot_template"
+  ],
+  "recipe_spell_range": [
+    91100,
+    91147
+  ],
+  "recipe_item_range": [
+    92948,
+    92976
+  ],
+  "scroll_item_range": [
+    92900,
+    92947
+  ],
+  "existing_formula_spells": {
+    "25086": 300,
+    "25081": 300,
+    "25082": 300,
+    "25083": 300,
+    "25084": 300,
+    "25078": 300,
+    "25074": 300,
+    "25079": 300,
+    "25073": 300,
+    "25080": 300,
+    "25072": 300
+  },
+  "recipe_effect": 53,
+  "recipe_item_use_spell": 483,
+  "recipe_item_learn_trigger": 6,
+  "recipe_item_subclass": 8,
+  "recipe_item_binding_overrides": {
+    "92954": 3,
+    "92955": 3,
+    "92956": 3,
+    "92957": 3,
+    "92958": 3,
+    "92959": 3,
+    "92960": 3,
+    "92961": 3,
+    "92962": 3,
+    "92963": 3,
+    "92964": 3,
+    "92965": 3,
+    "92966": 3,
+    "92970": 3,
+    "92971": 3,
+    "92972": 3,
+    "92974": 3
+  },
+  "classic_skill_cap": 300,
+  "check_disenchant_tiers": true,
+  "item_name_matches_recipe": false,
+  "recipe_item_one_to_one": false,
+  "auxiliary_spells": {
+    "91148": {
+      "school_mask": 64,
+      "value": 20,
+      "name_en": "Arcane Spell Power",
+      "name_es": "Poder con hechizos Arcanos"
+    },
+    "91149": {
+      "school_mask": 8,
+      "value": 20,
+      "name_en": "Nature Spell Power",
+      "name_es": "Poder con hechizos de Naturaleza"
+    },
+    "91150": {
+      "school_mask": 2,
+      "value": 20,
+      "name_en": "Holy Spell Power",
+      "name_es": "Poder con hechizos Sagrados"
+    }
+  },
+  "enchanting_recipes": {
+    "91100": {
+      "enchantment": 4300,
+      "scroll_item": 92900,
+      "skill": 1,
+      "totem_category": 6,
+      "base_level": 5,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 512,
+      "effects": [
+        [
+          5,
+          5,
+          1
+        ]
+      ],
+      "reagents": [
+        [
+          10940,
+          2
+        ]
+      ],
+      "name_en": "Enchant Bracer - Apprentice's Spark",
+      "name_es": "Encantar brazales: chispa de aprendiz",
+      "enchant_name_en": "+1 Intellect",
+      "enchant_name_es": "+1 intelecto"
+    },
+    "91101": {
+      "enchantment": 4301,
+      "scroll_item": 92901,
+      "skill": 25,
+      "totem_category": 6,
+      "base_level": 5,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1048608,
+      "effects": [
+        [
+          5,
+          7,
+          1
+        ]
+      ],
+      "reagents": [
+        [
+          10940,
+          2
+        ],
+        [
+          10938,
+          1
+        ]
+      ],
+      "name_en": "Enchant Chest - Steady Pulse",
+      "name_es": "Encantar pechera: pulso firme",
+      "enchant_name_en": "+1 Stamina",
+      "enchant_name_es": "+1 aguante"
+    },
+    "91102": {
+      "enchantment": 4302,
+      "scroll_item": 92902,
+      "skill": 40,
+      "totem_category": 6,
+      "base_level": 8,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 65536,
+      "effects": [
+        [
+          5,
+          6,
+          1
+        ]
+      ],
+      "reagents": [
+        [
+          10940,
+          1
+        ],
+        [
+          10938,
+          1
+        ]
+      ],
+      "name_en": "Enchant Cloak - Novice's Veil",
+      "name_es": "Encantar capa: velo de novicio",
+      "enchant_name_en": "+1 Spirit",
+      "enchant_name_es": "+1 espíritu"
+    },
+    "91103": {
+      "enchantment": 4303,
+      "scroll_item": 92903,
+      "skill": 55,
+      "totem_category": 6,
+      "base_level": 10,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1024,
+      "effects": [
+        [
+          5,
+          38,
+          2
+        ]
+      ],
+      "reagents": [
+        [
+          10940,
+          2
+        ],
+        [
+          10938,
+          1
+        ]
+      ],
+      "name_en": "Enchant Gloves - Firm Grip",
+      "name_es": "Encantar guantes: buen agarre",
+      "enchant_name_en": "+2 Attack Power",
+      "enchant_name_es": "+2 poder de ataque"
+    },
+    "91104": {
+      "enchantment": 4304,
+      "scroll_item": 92904,
+      "skill": 65,
+      "totem_category": 6,
+      "base_level": 10,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 64,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          4,
+          0,
+          12
+        ],
+        [
+          5,
+          7,
+          1
+        ]
+      ],
+      "reagents": [
+        [
+          10940,
+          3
+        ],
+        [
+          10938,
+          1
+        ]
+      ],
+      "name_en": "Enchant Shield - Copper Ward",
+      "name_es": "Encantar escudo: guardia de cobre",
+      "enchant_name_en": "+12 Armor and +1 Stamina",
+      "enchant_name_es": "+12 armadura y +1 aguante"
+    },
+    "91105": {
+      "enchantment": 4305,
+      "scroll_item": 92905,
+      "skill": 75,
+      "totem_category": 6,
+      "base_level": 12,
+      "equipped_item_class": 2,
+      "equipped_item_subclass": 189939,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          45,
+          3
+        ]
+      ],
+      "reagents": [
+        [
+          10940,
+          3
+        ],
+        [
+          10939,
+          1
+        ]
+      ],
+      "name_en": "Enchant Weapon - Luminous Ink",
+      "name_es": "Encantar arma: tinta luminosa",
+      "enchant_name_en": "+3 Spell Power",
+      "enchant_name_es": "+3 poder con hechizos"
+    },
+    "91106": {
+      "enchantment": 4306,
+      "scroll_item": 92906,
+      "skill": 85,
+      "totem_category": 6,
+      "base_level": 15,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 256,
+      "effects": [
+        [
+          5,
+          3,
+          1
+        ],
+        [
+          5,
+          7,
+          1
+        ]
+      ],
+      "reagents": [
+        [
+          10940,
+          3
+        ],
+        [
+          10939,
+          1
+        ]
+      ],
+      "name_en": "Enchant Boots - Courier's Stride",
+      "name_es": "Encantar botas: paso del correo",
+      "enchant_name_en": "+1 Agility and +1 Stamina",
+      "enchant_name_es": "+1 agilidad y +1 aguante"
+    },
+    "91107": {
+      "enchantment": 4307,
+      "scroll_item": 92907,
+      "skill": 95,
+      "totem_category": 6,
+      "base_level": 16,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1024,
+      "effects": [
+        [
+          5,
+          45,
+          2
+        ]
+      ],
+      "reagents": [
+        [
+          10940,
+          2
+        ],
+        [
+          10939,
+          1
+        ]
+      ],
+      "name_en": "Enchant Gloves - Acolyte's Hands",
+      "name_es": "Encantar guantes: manos de acólito",
+      "enchant_name_en": "+2 Spell Power",
+      "enchant_name_es": "+2 poder con hechizos"
+    },
+    "91108": {
+      "enchantment": 4308,
+      "scroll_item": 92908,
+      "skill": 105,
+      "totem_category": 7,
+      "base_level": 18,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 65536,
+      "effects": [
+        [
+          5,
+          7,
+          2
+        ]
+      ],
+      "reagents": [
+        [
+          10940,
+          3
+        ],
+        [
+          10998,
+          1
+        ]
+      ],
+      "name_en": "Enchant Cloak - Forest Sentinel",
+      "name_es": "Encantar capa: centinela del bosque",
+      "enchant_name_en": "+2 Stamina",
+      "enchant_name_es": "+2 aguante"
+    },
+    "91109": {
+      "enchantment": 4309,
+      "scroll_item": 92909,
+      "skill": 115,
+      "totem_category": 7,
+      "base_level": 20,
+      "equipped_item_class": 2,
+      "equipped_item_subclass": 1378,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          4,
+          4
+        ]
+      ],
+      "reagents": [
+        [
+          10940,
+          4
+        ],
+        [
+          10998,
+          1
+        ],
+        [
+          10978,
+          1
+        ]
+      ],
+      "name_en": "Enchant 2H Weapon - Peon's Oath",
+      "name_es": "Encantar arma 2M: juramento del peón",
+      "enchant_name_en": "+4 Strength",
+      "enchant_name_es": "+4 fuerza"
+    },
+    "91110": {
+      "enchantment": 4310,
+      "scroll_item": 92910,
+      "skill": 125,
+      "totem_category": 7,
+      "base_level": 22,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 512,
+      "effects": [
+        [
+          5,
+          38,
+          5
+        ]
+      ],
+      "reagents": [
+        [
+          11083,
+          2
+        ],
+        [
+          10998,
+          1
+        ]
+      ],
+      "name_en": "Enchant Bracer - Wild Pulse",
+      "name_es": "Encantar brazales: pulso salvaje",
+      "enchant_name_en": "+5 Attack Power",
+      "enchant_name_es": "+5 poder de ataque"
+    },
+    "91111": {
+      "enchantment": 4311,
+      "scroll_item": 92911,
+      "skill": 135,
+      "totem_category": 7,
+      "base_level": 24,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 64,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          45,
+          3
+        ]
+      ],
+      "reagents": [
+        [
+          11083,
+          2
+        ],
+        [
+          10998,
+          1
+        ]
+      ],
+      "name_en": "Enchant Shield - Litany",
+      "name_es": "Encantar escudo: letanía",
+      "enchant_name_en": "+3 Spell Power",
+      "enchant_name_es": "+3 poder con hechizos"
+    },
+    "91112": {
+      "enchantment": 4312,
+      "scroll_item": 92912,
+      "skill": 145,
+      "totem_category": 7,
+      "base_level": 26,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 256,
+      "effects": [
+        [
+          5,
+          5,
+          2
+        ],
+        [
+          5,
+          6,
+          1
+        ]
+      ],
+      "reagents": [
+        [
+          11083,
+          2
+        ],
+        [
+          11082,
+          1
+        ]
+      ],
+      "name_en": "Enchant Boots - Meditative Stride",
+      "name_es": "Encantar botas: paso meditado",
+      "enchant_name_en": "+2 Intellect and +1 Spirit",
+      "enchant_name_es": "+2 intelecto y +1 espíritu"
+    },
+    "91113": {
+      "enchantment": 4313,
+      "scroll_item": 92913,
+      "skill": 155,
+      "totem_category": 8,
+      "base_level": 28,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1024,
+      "effects": [
+        [
+          5,
+          31,
+          2
+        ]
+      ],
+      "reagents": [
+        [
+          11083,
+          3
+        ],
+        [
+          11082,
+          1
+        ]
+      ],
+      "name_en": "Enchant Gloves - Trained Sight",
+      "name_es": "Encantar guantes: vista entrenada",
+      "enchant_name_en": "+2 Hit Rating",
+      "enchant_name_es": "+2 índice de golpe"
+    },
+    "91114": {
+      "enchantment": 4314,
+      "scroll_item": 92914,
+      "skill": 165,
+      "totem_category": 8,
+      "base_level": 30,
+      "equipped_item_class": 2,
+      "equipped_item_subclass": 189939,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          45,
+          7
+        ]
+      ],
+      "reagents": [
+        [
+          11083,
+          3
+        ],
+        [
+          11082,
+          1
+        ],
+        [
+          11084,
+          1
+        ]
+      ],
+      "name_en": "Enchant Weapon - Amber Focus",
+      "name_es": "Encantar arma: foco de ámbar",
+      "enchant_name_en": "+7 Spell Power",
+      "enchant_name_es": "+7 poder con hechizos"
+    },
+    "91115": {
+      "enchantment": 4315,
+      "scroll_item": 92915,
+      "skill": 175,
+      "totem_category": 8,
+      "base_level": 32,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 65536,
+      "effects": [
+        [
+          5,
+          38,
+          6
+        ]
+      ],
+      "reagents": [
+        [
+          11083,
+          2
+        ],
+        [
+          11134,
+          1
+        ]
+      ],
+      "name_en": "Enchant Cloak - Wolf's Instinct",
+      "name_es": "Encantar capa: instinto del lobo",
+      "enchant_name_en": "+6 Attack Power",
+      "enchant_name_es": "+6 poder de ataque"
+    },
+    "91116": {
+      "enchantment": 4316,
+      "scroll_item": 92916,
+      "skill": 185,
+      "totem_category": 8,
+      "base_level": 34,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1048608,
+      "effects": [
+        [
+          5,
+          1,
+          25
+        ],
+        [
+          5,
+          0,
+          30
+        ]
+      ],
+      "reagents": [
+        [
+          11137,
+          2
+        ],
+        [
+          11134,
+          1
+        ]
+      ],
+      "name_en": "Enchant Chest - Vigil",
+      "name_es": "Encantar pechera: vigilia",
+      "enchant_name_en": "+25 Health and +30 Mana",
+      "enchant_name_es": "+25 salud y +30 maná"
+    },
+    "91117": {
+      "enchantment": 4317,
+      "scroll_item": 92917,
+      "skill": 195,
+      "totem_category": 8,
+      "base_level": 36,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 512,
+      "effects": [
+        [
+          5,
+          45,
+          5
+        ]
+      ],
+      "reagents": [
+        [
+          11137,
+          2
+        ],
+        [
+          11135,
+          1
+        ]
+      ],
+      "name_en": "Enchant Bracer - Resonance",
+      "name_es": "Encantar brazales: resonancia",
+      "enchant_name_en": "+5 Spell Power",
+      "enchant_name_es": "+5 poder con hechizos"
+    },
+    "91118": {
+      "enchantment": 4318,
+      "scroll_item": 92918,
+      "skill": 205,
+      "totem_category": 9,
+      "base_level": 38,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 64,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          12,
+          4
+        ],
+        [
+          5,
+          7,
+          2
+        ]
+      ],
+      "reagents": [
+        [
+          11137,
+          3
+        ],
+        [
+          11135,
+          1
+        ],
+        [
+          11139,
+          1
+        ]
+      ],
+      "name_en": "Enchant Shield - Silver Wall",
+      "name_es": "Encantar escudo: muro de plata",
+      "enchant_name_en": "+4 Defense Rating and +2 Stamina",
+      "enchant_name_es": "+4 índice de defensa y +2 aguante"
+    },
+    "91119": {
+      "enchantment": 4319,
+      "scroll_item": 92919,
+      "skill": 215,
+      "totem_category": 9,
+      "base_level": 40,
+      "equipped_item_class": 2,
+      "equipped_item_subclass": 1378,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          4,
+          8
+        ],
+        [
+          5,
+          5,
+          3
+        ]
+      ],
+      "reagents": [
+        [
+          11137,
+          4
+        ],
+        [
+          11174,
+          2
+        ],
+        [
+          11139,
+          1
+        ]
+      ],
+      "name_en": "Enchant 2H Weapon - Storm Hammer",
+      "name_es": "Encantar arma 2M: martillo de tormenta",
+      "enchant_name_en": "+8 Strength and +3 Intellect",
+      "enchant_name_es": "+8 fuerza y +3 intelecto"
+    },
+    "91120": {
+      "enchantment": 4320,
+      "scroll_item": 92920,
+      "skill": 225,
+      "totem_category": 9,
+      "base_level": 42,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1024,
+      "effects": [
+        [
+          5,
+          45,
+          6
+        ]
+      ],
+      "reagents": [
+        [
+          11137,
+          3
+        ],
+        [
+          11174,
+          2
+        ]
+      ],
+      "name_en": "Enchant Gloves - Mana Weave",
+      "name_es": "Encantar guantes: tejido de maná",
+      "enchant_name_en": "+6 Spell Power",
+      "enchant_name_es": "+6 poder con hechizos"
+    },
+    "91121": {
+      "enchantment": 4321,
+      "scroll_item": 92921,
+      "skill": 235,
+      "totem_category": 9,
+      "base_level": 44,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 65536,
+      "effects": [
+        [
+          5,
+          32,
+          3
+        ]
+      ],
+      "reagents": [
+        [
+          11176,
+          2
+        ],
+        [
+          11175,
+          1
+        ]
+      ],
+      "name_en": "Enchant Cloak - Hawk's Eye",
+      "name_es": "Encantar capa: ojo de halcón",
+      "enchant_name_en": "+3 Critical Strike Rating",
+      "enchant_name_es": "+3 índice de golpe crítico"
+    },
+    "91122": {
+      "enchantment": 4322,
+      "scroll_item": 92922,
+      "skill": 245,
+      "totem_category": 9,
+      "base_level": 46,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 256,
+      "effects": [
+        [
+          5,
+          7,
+          4
+        ],
+        [
+          5,
+          6,
+          2
+        ]
+      ],
+      "reagents": [
+        [
+          11176,
+          3
+        ],
+        [
+          11175,
+          1
+        ]
+      ],
+      "name_en": "Enchant Boots - Deep Roots",
+      "name_es": "Encantar botas: raíces profundas",
+      "enchant_name_en": "+4 Stamina and +2 Spirit",
+      "enchant_name_es": "+4 aguante y +2 espíritu"
+    },
+    "91123": {
+      "enchantment": 4323,
+      "scroll_item": 92923,
+      "skill": 255,
+      "totem_category": 9,
+      "base_level": 48,
+      "equipped_item_class": 2,
+      "equipped_item_subclass": 189939,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          45,
+          14
+        ]
+      ],
+      "reagents": [
+        [
+          11176,
+          4
+        ],
+        [
+          16202,
+          2
+        ],
+        [
+          11178,
+          1
+        ]
+      ],
+      "name_en": "Enchant Weapon - Crystal Beacon",
+      "name_es": "Encantar arma: faro de cristal",
+      "enchant_name_en": "+14 Spell Power",
+      "enchant_name_es": "+14 poder con hechizos"
+    },
+    "91124": {
+      "enchantment": 4324,
+      "scroll_item": 92924,
+      "skill": 265,
+      "totem_category": 9,
+      "base_level": 50,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 512,
+      "effects": [
+        [
+          5,
+          38,
+          10
+        ]
+      ],
+      "reagents": [
+        [
+          11176,
+          3
+        ],
+        [
+          16202,
+          2
+        ]
+      ],
+      "name_en": "Enchant Bracer - Saber Fang",
+      "name_es": "Encantar brazales: diente de sable",
+      "enchant_name_en": "+10 Attack Power",
+      "enchant_name_es": "+10 poder de ataque"
+    },
+    "91125": {
+      "enchantment": 4325,
+      "scroll_item": 92925,
+      "skill": 270,
+      "totem_category": 9,
+      "base_level": 51,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 64,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          43,
+          2
+        ]
+      ],
+      "reagents": [
+        [
+          16204,
+          3
+        ],
+        [
+          16202,
+          1
+        ],
+        [
+          14343,
+          1
+        ]
+      ],
+      "name_en": "Enchant Shield - Temperance",
+      "name_es": "Encantar escudo: templanza",
+      "enchant_name_en": "+5 Intellect and +2 Mana every 5 seconds",
+      "enchant_name_es": "+5 intelecto y +2 maná cada 5 s"
+    },
+    "91126": {
+      "enchantment": 4326,
+      "scroll_item": 92926,
+      "skill": 275,
+      "totem_category": 9,
+      "base_level": 52,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1024,
+      "effects": [
+        [
+          5,
+          37,
+          4
+        ]
+      ],
+      "reagents": [
+        [
+          16204,
+          3
+        ],
+        [
+          16202,
+          2
+        ]
+      ],
+      "name_en": "Enchant Gloves - Duelist's Discipline",
+      "name_es": "Encantar guantes: disciplina del duelista",
+      "enchant_name_en": "+4 Expertise Rating",
+      "enchant_name_es": "+4 índice de pericia"
+    },
+    "91127": {
+      "enchantment": 4327,
+      "scroll_item": 92927,
+      "skill": 280,
+      "totem_category": 9,
+      "base_level": 54,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 65536,
+      "effects": [
+        [
+          5,
+          45,
+          5
+        ]
+      ],
+      "reagents": [
+        [
+          16204,
+          3
+        ],
+        [
+          16203,
+          1
+        ]
+      ],
+      "name_en": "Enchant Cloak - Scholar's Mantle",
+      "name_es": "Encantar capa: manto del erudito",
+      "enchant_name_en": "+5 Spell Power",
+      "enchant_name_es": "+5 poder con hechizos"
+    },
+    "91128": {
+      "enchantment": 4328,
+      "scroll_item": 92928,
+      "skill": 285,
+      "totem_category": 9,
+      "base_level": 55,
+      "equipped_item_class": 2,
+      "equipped_item_subclass": 1378,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          38,
+          16
+        ],
+        [
+          5,
+          7,
+          5
+        ]
+      ],
+      "reagents": [
+        [
+          16204,
+          4
+        ],
+        [
+          16203,
+          1
+        ],
+        [
+          14343,
+          2
+        ]
+      ],
+      "name_en": "Enchant 2H Weapon - Bear Fang",
+      "name_es": "Encantar arma 2M: colmillo de oso",
+      "enchant_name_en": "+16 Attack Power and +5 Stamina",
+      "enchant_name_es": "+16 poder de ataque y +5 aguante"
+    },
+    "91129": {
+      "enchantment": 4329,
+      "scroll_item": 92929,
+      "skill": 290,
+      "totem_category": 10,
+      "base_level": 56,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1048608,
+      "effects": [
+        [
+          5,
+          1,
+          70
+        ],
+        [
+          5,
+          12,
+          3
+        ]
+      ],
+      "reagents": [
+        [
+          16204,
+          5
+        ],
+        [
+          16203,
+          1
+        ],
+        [
+          7076,
+          1
+        ]
+      ],
+      "name_en": "Enchant Chest - Granite Heart",
+      "name_es": "Encantar pechera: corazón de granito",
+      "enchant_name_en": "+70 Health and +3 Defense Rating",
+      "enchant_name_es": "+70 salud y +3 índice de defensa"
+    },
+    "91130": {
+      "enchantment": 4330,
+      "scroll_item": 92930,
+      "skill": 290,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 512,
+      "effects": [
+        [
+          5,
+          7,
+          6
+        ],
+        [
+          5,
+          12,
+          4
+        ]
+      ],
+      "reagents": [
+        [
+          16204,
+          4
+        ],
+        [
+          16203,
+          2
+        ],
+        [
+          12811,
+          1
+        ]
+      ],
+      "name_en": "Enchant Bracer - Dawn's Oath",
+      "name_es": "Encantar brazales: juramento del Alba",
+      "enchant_name_en": "+6 Stamina and +4 Defense Rating",
+      "enchant_name_es": "+6 aguante y +4 índice de defensa"
+    },
+    "91131": {
+      "enchantment": 4331,
+      "scroll_item": 92931,
+      "skill": 295,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 256,
+      "effects": [
+        [
+          5,
+          31,
+          5
+        ],
+        [
+          5,
+          7,
+          3
+        ]
+      ],
+      "reagents": [
+        [
+          16204,
+          5
+        ],
+        [
+          16203,
+          2
+        ],
+        [
+          14344,
+          1
+        ]
+      ],
+      "name_en": "Enchant Boots - Watcher's March",
+      "name_es": "Encantar botas: marcha del vigía",
+      "enchant_name_en": "+5 Hit Rating and +3 Stamina",
+      "enchant_name_es": "+5 índice de golpe y +3 aguante"
+    },
+    "91132": {
+      "enchantment": 4332,
+      "scroll_item": 92932,
+      "skill": 295,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 64,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          15,
+          6
+        ],
+        [
+          5,
+          7,
+          5
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          2
+        ],
+        [
+          16203,
+          2
+        ],
+        [
+          11371,
+          4
+        ]
+      ],
+      "name_en": "Enchant Shield - Black Anvil",
+      "name_es": "Encantar escudo: yunque negro",
+      "enchant_name_en": "+6 Shield Block Rating and +5 Stamina",
+      "enchant_name_es": "+6 índice de bloqueo con escudo y +5 aguante"
+    },
+    "91133": {
+      "enchantment": 4333,
+      "scroll_item": 92933,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 65536,
+      "effects": [
+        [
+          5,
+          7,
+          6
+        ],
+        [
+          4,
+          3,
+          6
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          2
+        ],
+        [
+          12803,
+          2
+        ],
+        [
+          16204,
+          4
+        ]
+      ],
+      "name_en": "Enchant Cloak - Bark Skin",
+      "name_es": "Encantar capa: piel de corteza",
+      "enchant_name_en": "+6 Stamina and +6 Nature Resistance",
+      "enchant_name_es": "+6 aguante y +6 resistencia a la Naturaleza"
+    },
+    "91134": {
+      "enchantment": 4334,
+      "scroll_item": 92934,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1024,
+      "effects": [
+        [
+          5,
+          31,
+          6
+        ],
+        [
+          5,
+          38,
+          6
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          3
+        ],
+        [
+          16203,
+          2
+        ],
+        [
+          7082,
+          2
+        ]
+      ],
+      "name_en": "Enchant Gloves - Jungle Marksmanship",
+      "name_es": "Encantar guantes: puntería de la selva",
+      "enchant_name_en": "+6 Hit Rating and +6 Attack Power",
+      "enchant_name_es": "+6 índice de golpe y +6 poder de ataque"
+    },
+    "91135": {
+      "enchantment": 4335,
+      "scroll_item": 92935,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1024,
+      "effects": [
+        [
+          3,
+          91149,
+          20
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          4
+        ],
+        [
+          12803,
+          4
+        ],
+        [
+          17011,
+          1
+        ]
+      ],
+      "name_en": "Enchant Gloves - Nature's Power",
+      "name_es": "Encantar guantes: poder de Naturaleza",
+      "enchant_name_en": "+20 Nature Spell Power",
+      "enchant_name_es": "+20 poder con hechizos de Naturaleza"
+    },
+    "91136": {
+      "enchantment": 4336,
+      "scroll_item": 92936,
+      "skill": 295,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 512,
+      "effects": [
+        [
+          5,
+          45,
+          8
+        ],
+        [
+          5,
+          43,
+          2
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          2
+        ],
+        [
+          16203,
+          2
+        ],
+        [
+          7080,
+          2
+        ]
+      ],
+      "name_en": "Enchant Bracer - Tidal Rhythm",
+      "name_es": "Encantar brazales: ritmo de la marea",
+      "enchant_name_en": "+8 Spell Power and +2 Mana every 5 seconds",
+      "enchant_name_es": "+8 poder con hechizos y +2 maná cada 5 s"
+    },
+    "91137": {
+      "enchantment": 4337,
+      "scroll_item": 92937,
+      "skill": 295,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 2,
+      "equipped_item_subclass": 189939,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          45,
+          18
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          2
+        ],
+        [
+          16203,
+          2
+        ],
+        [
+          12811,
+          1
+        ]
+      ],
+      "name_en": "Enchant Weapon - Chapel Light",
+      "name_es": "Encantar arma: luz de la capilla",
+      "enchant_name_en": "+18 Spell Power",
+      "enchant_name_es": "+18 poder con hechizos"
+    },
+    "91138": {
+      "enchantment": 4338,
+      "scroll_item": 92938,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1024,
+      "effects": [
+        [
+          5,
+          37,
+          6
+        ],
+        [
+          5,
+          4,
+          4
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          3
+        ],
+        [
+          16203,
+          2
+        ],
+        [
+          7076,
+          2
+        ]
+      ],
+      "name_en": "Enchant Gloves - General's Grasp",
+      "name_es": "Encantar guantes: presa del general",
+      "enchant_name_en": "+6 Expertise Rating and +4 Strength",
+      "enchant_name_es": "+6 índice de pericia y +4 fuerza"
+    },
+    "91139": {
+      "enchantment": 4339,
+      "scroll_item": 92939,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 65536,
+      "effects": [
+        [
+          5,
+          36,
+          5
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          2
+        ],
+        [
+          16203,
+          2
+        ],
+        [
+          14343,
+          2
+        ]
+      ],
+      "name_en": "Enchant Cloak - Library's Echo",
+      "name_es": "Encantar capa: eco de la biblioteca",
+      "enchant_name_en": "+5 Haste Rating",
+      "enchant_name_es": "+5 índice de celeridad"
+    },
+    "91140": {
+      "enchantment": 4340,
+      "scroll_item": 92940,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 64,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          45,
+          8
+        ],
+        [
+          5,
+          43,
+          3
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          3
+        ],
+        [
+          16203,
+          2
+        ],
+        [
+          12811,
+          1
+        ]
+      ],
+      "name_en": "Enchant Shield - Exorcist's Prayer",
+      "name_es": "Encantar escudo: plegaria del exorcista",
+      "enchant_name_en": "+8 Spell Power and +3 Mana every 5 seconds",
+      "enchant_name_es": "+8 poder con hechizos y +3 maná cada 5 s"
+    },
+    "91141": {
+      "enchantment": 4341,
+      "scroll_item": 92941,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1048608,
+      "effects": [
+        [
+          5,
+          0,
+          60
+        ],
+        [
+          5,
+          43,
+          3
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          3
+        ],
+        [
+          16203,
+          3
+        ],
+        [
+          7080,
+          2
+        ]
+      ],
+      "name_en": "Enchant Chest - Mentor's Reserve",
+      "name_es": "Encantar pechera: reserva del mentor",
+      "enchant_name_en": "+60 Mana and +3 Mana every 5 seconds",
+      "enchant_name_es": "+60 maná y +3 maná cada 5 s"
+    },
+    "91142": {
+      "enchantment": 4342,
+      "scroll_item": 92942,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1024,
+      "effects": [
+        [
+          3,
+          91148,
+          20
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          4
+        ],
+        [
+          16203,
+          4
+        ],
+        [
+          17010,
+          1
+        ]
+      ],
+      "name_en": "Enchant Gloves - Arcane Power",
+      "name_es": "Encantar guantes: poder Arcano",
+      "enchant_name_en": "+20 Arcane Spell Power",
+      "enchant_name_es": "+20 poder con hechizos Arcanos"
+    },
+    "91143": {
+      "enchantment": 4343,
+      "scroll_item": 92943,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 2,
+      "equipped_item_subclass": 1378,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          4,
+          18
+        ],
+        [
+          5,
+          7,
+          6
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          5
+        ],
+        [
+          7078,
+          3
+        ],
+        [
+          17010,
+          2
+        ]
+      ],
+      "name_en": "Enchant 2H Weapon - Core Fury",
+      "name_es": "Encantar arma 2M: furia del Núcleo",
+      "enchant_name_en": "+18 Strength and +6 Stamina",
+      "enchant_name_es": "+18 fuerza y +6 aguante"
+    },
+    "91144": {
+      "enchantment": 4344,
+      "scroll_item": 92944,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 65536,
+      "effects": [
+        [
+          4,
+          0,
+          55
+        ],
+        [
+          5,
+          12,
+          5
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          3
+        ],
+        [
+          7076,
+          2
+        ],
+        [
+          18562,
+          2
+        ]
+      ],
+      "name_en": "Enchant Cloak - Blackwing Scales",
+      "name_es": "Encantar capa: escamas del Vuelo Negro",
+      "enchant_name_en": "+55 Armor and +5 Defense Rating",
+      "enchant_name_es": "+55 armadura y +5 índice de defensa"
+    },
+    "91145": {
+      "enchantment": 4345,
+      "scroll_item": 92945,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 2,
+      "equipped_item_subclass": 189939,
+      "equipped_item_inv_types": 0,
+      "effects": [
+        [
+          5,
+          45,
+          24
+        ],
+        [
+          5,
+          36,
+          5
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          5
+        ],
+        [
+          16203,
+          3
+        ],
+        [
+          18562,
+          2
+        ]
+      ],
+      "name_en": "Enchant Weapon - Red's Breath",
+      "name_es": "Encantar arma: aliento del Rojo",
+      "enchant_name_en": "+24 Spell Power and +5 Haste Rating",
+      "enchant_name_es": "+24 poder con hechizos y +5 índice de celeridad"
+    },
+    "91146": {
+      "enchantment": 4346,
+      "scroll_item": 92946,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 512,
+      "effects": [
+        [
+          5,
+          32,
+          5
+        ],
+        [
+          5,
+          7,
+          5
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          3
+        ],
+        [
+          12808,
+          2
+        ],
+        [
+          19726,
+          1
+        ]
+      ],
+      "name_en": "Enchant Bracer - Loa's Blood",
+      "name_es": "Encantar brazales: sangre del loa",
+      "enchant_name_en": "+5 Critical Strike Rating and +5 Stamina",
+      "enchant_name_es": "+5 índice de golpe crítico y +5 aguante"
+    },
+    "91147": {
+      "enchantment": 4347,
+      "scroll_item": 92947,
+      "skill": 300,
+      "totem_category": 10,
+      "base_level": 55,
+      "equipped_item_class": 4,
+      "equipped_item_subclass": 31,
+      "equipped_item_inv_types": 1024,
+      "effects": [
+        [
+          3,
+          91150,
+          20
+        ]
+      ],
+      "reagents": [
+        [
+          14344,
+          4
+        ],
+        [
+          12811,
+          2
+        ],
+        [
+          20858,
+          2
+        ]
+      ],
+      "name_en": "Enchant Gloves - Holy Power",
+      "name_es": "Encantar guantes: poder Sagrado",
+      "enchant_name_en": "+20 Holy Spell Power",
+      "enchant_name_es": "+20 poder con hechizos Sagrados"
+    }
+  },
+  "existing_enchantment_clones": {
+    "7771": {
+      "enchantment": 4348,
+      "effects": [
+        [
+          4,
+          0,
+          20
+        ]
+      ],
+      "base_level": 12,
+      "name_en": "+20 Armor",
+      "name_es": "+20 armadura"
+    },
+    "7857": {
+      "enchantment": 4349,
+      "effects": [
+        [
+          5,
+          1,
+          30
+        ]
+      ],
+      "base_level": 22,
+      "name_en": "+30 Health",
+      "name_es": "+30 salud"
+    },
+    "7863": {
+      "enchantment": 4350,
+      "effects": [
+        [
+          5,
+          7,
+          2
+        ]
+      ],
+      "base_level": 23,
+      "name_en": "+2 Stamina",
+      "name_es": "+2 aguante"
+    },
+    "13421": {
+      "enchantment": 4351,
+      "effects": [
+        [
+          4,
+          0,
+          25
+        ]
+      ],
+      "base_level": 21,
+      "name_en": "+25 Armor",
+      "name_es": "+25 armadura"
+    },
+    "13485": {
+      "enchantment": 4352,
+      "effects": [
+        [
+          5,
+          5,
+          2
+        ],
+        [
+          5,
+          6,
+          2
+        ]
+      ],
+      "base_level": 24,
+      "name_en": "+2 Intellect and +2 Spirit",
+      "name_es": "+2 intelecto y +2 espíritu"
+    },
+    "13607": {
+      "enchantment": 4353,
+      "effects": [
+        [
+          5,
+          0,
+          45
+        ]
+      ],
+      "base_level": 27,
+      "name_en": "+45 Mana",
+      "name_es": "+45 maná"
+    },
+    "13663": {
+      "enchantment": 4354,
+      "effects": [
+        [
+          5,
+          0,
+          65
+        ]
+      ],
+      "base_level": 35,
+      "name_en": "+65 Mana",
+      "name_es": "+65 maná"
+    },
+    "13858": {
+      "enchantment": 4355,
+      "effects": [
+        [
+          5,
+          1,
+          55
+        ]
+      ],
+      "base_level": 42,
+      "name_en": "+55 Health",
+      "name_es": "+55 salud"
+    },
+    "13917": {
+      "enchantment": 4356,
+      "effects": [
+        [
+          5,
+          0,
+          90
+        ]
+      ],
+      "base_level": 44,
+      "name_en": "+90 Mana",
+      "name_es": "+90 maná"
+    },
+    "20015": {
+      "enchantment": 4357,
+      "effects": [
+        [
+          4,
+          0,
+          90
+        ]
+      ],
+      "base_level": 55,
+      "name_en": "+90 Armor",
+      "name_es": "+90 armadura"
+    },
+    "20028": {
+      "enchantment": 4358,
+      "effects": [
+        [
+          5,
+          0,
+          120
+        ]
+      ],
+      "base_level": 56,
+      "name_en": "+120 Mana",
+      "name_es": "+120 maná"
+    },
+    "20035": {
+      "enchantment": 4359,
+      "effects": [
+        [
+          5,
+          6,
+          12
+        ],
+        [
+          5,
+          43,
+          4
+        ]
+      ],
+      "base_level": 55,
+      "name_en": "+12 Spirit and +4 Mana every 5 seconds",
+      "name_es": "+12 espíritu y +4 maná cada 5 s"
+    },
+    "20036": {
+      "enchantment": 4360,
+      "effects": [
+        [
+          5,
+          5,
+          12
+        ],
+        [
+          5,
+          45,
+          8
+        ]
+      ],
+      "base_level": 55,
+      "name_en": "+12 Intellect and +8 Spell Power",
+      "name_es": "+12 intelecto y +8 poder con hechizos"
+    },
+    "22750": {
+      "enchantment": 4361,
+      "effects": [
+        [
+          5,
+          45,
+          22
+        ],
+        [
+          5,
+          43,
+          4
+        ]
+      ],
+      "base_level": 55,
+      "name_en": "+22 Spell Power and +4 Mana every 5 seconds",
+      "name_es": "+22 poder con hechizos y +4 maná cada 5 s"
+    }
+  },
+  "vendor_recipes": {
+    "91130": {
+      "recipe_item": 92948,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "91131": {
+      "recipe_item": 92949,
+      "vendors": [
+        15419
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 6,
+      "buy_price": 80000
+    },
+    "91132": {
+      "recipe_item": 92950,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 5,
+      "buy_price": 60000
+    },
+    "91133": {
+      "recipe_item": 92951,
+      "vendors": [
+        11557
+      ],
+      "required_reputation_faction": 576,
+      "required_reputation_rank": 6,
+      "buy_price": 80000
+    },
+    "91134": {
+      "recipe_item": 92952,
+      "vendors": [
+        14921
+      ],
+      "required_reputation_faction": 270,
+      "required_reputation_rank": 5,
+      "buy_price": 80000
+    },
+    "91135": {
+      "recipe_item": 92953,
+      "vendors": [
+        15419
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 6,
+      "buy_price": 100000
+    },
+    "25081": {
+      "recipe_item": 92967,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 6,
+      "buy_price": 100000
+    },
+    "25082": {
+      "recipe_item": 92968,
+      "vendors": [
+        15419
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 6,
+      "buy_price": 100000
+    },
+    "25083": {
+      "recipe_item": 92969,
+      "vendors": [
+        11557
+      ],
+      "required_reputation_faction": 576,
+      "required_reputation_rank": 6,
+      "buy_price": 100000
+    },
+    "25079": {
+      "recipe_item": 92973,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 100000
+    },
+    "25080": {
+      "recipe_item": 92975,
+      "vendors": [
+        14921
+      ],
+      "required_reputation_faction": 270,
+      "required_reputation_rank": 6,
+      "buy_price": 100000
+    },
+    "25072": {
+      "recipe_item": 92976,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 6,
+      "buy_price": 100000
+    }
+  },
+  "recipe_drops": {
+    "91136": {
+      "recipe_item": 92954,
+      "entries": [
+        13280
+      ],
+      "chance": 15.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "91137": {
+      "recipe_item": 92955,
+      "entries": [
+        10813
+      ],
+      "chance": 15.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "91138": {
+      "recipe_item": 92956,
+      "entries": [
+        10363
+      ],
+      "chance": 20.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "91139": {
+      "recipe_item": 92957,
+      "entries": [
+        11486
+      ],
+      "chance": 15.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "91140": {
+      "recipe_item": 92958,
+      "entries": [
+        10505
+      ],
+      "chance": 15.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "91141": {
+      "recipe_item": 92959,
+      "entries": [
+        1853
+      ],
+      "chance": 15.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "91142": {
+      "recipe_item": 92960,
+      "entries": [
+        12118
+      ],
+      "chance": 30.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "91143": {
+      "recipe_item": 92961,
+      "entries": [
+        11502
+      ],
+      "chance": 30.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "91144": {
+      "recipe_item": 92962,
+      "entries": [
+        11583
+      ],
+      "chance": 30.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "91145": {
+      "recipe_item": 92963,
+      "entries": [
+        13020
+      ],
+      "chance": 25.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "91146": {
+      "recipe_item": 92964,
+      "entries": [
+        14834
+      ],
+      "chance": 30.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "91147": {
+      "recipe_item": 92965,
+      "entries": [
+        15263
+      ],
+      "chance": 30.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "25086": {
+      "recipe_item": 92966,
+      "entries": [
+        10363
+      ],
+      "chance": 12.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "25084": {
+      "recipe_item": 92970,
+      "entries": [
+        10505
+      ],
+      "chance": 12.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "25078": {
+      "recipe_item": 92971,
+      "entries": [
+        12118
+      ],
+      "chance": 25.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "25074": {
+      "recipe_item": 92972,
+      "entries": [
+        13280
+      ],
+      "chance": 12.0,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "25073": {
+      "recipe_item": 92974,
+      "entries": [
+        1853
+      ],
+      "chance": 12.0,
+      "min_count": 1,
+      "max_count": 1
+    }
+  },
+  "trainer_recipe_sets": {
+    "621": [
+      [
+        91100,
+        91105
+      ]
+    ],
+    "622": [
+      [
+        91100,
+        91112
+      ]
+    ],
+    "623": [
+      [
+        91100,
+        91129
+      ]
+    ]
+  },
+  "existing_updates": {
+    "sql": "data/sql/custom/db_world/classic_enchanting_rebalance.sql",
+    "spell_dbc": {
+      "count": 40,
+      "allowed_columns": [
+        "Reagent_1",
+        "Reagent_2",
+        "Reagent_3",
+        "Reagent_4",
+        "Reagent_5",
+        "Reagent_6",
+        "Reagent_7",
+        "Reagent_8",
+        "ReagentCount_1",
+        "ReagentCount_2",
+        "ReagentCount_3",
+        "ReagentCount_4",
+        "ReagentCount_5",
+        "ReagentCount_6",
+        "ReagentCount_7",
+        "ReagentCount_8",
+        "BaseLevel",
+        "EffectMiscValue_1",
+        "Description_Lang_enUS",
+        "Description_Lang_zhCN",
+        "Description_Lang_esES"
+      ]
+    },
+    "skilllineability_dbc": {
+      "count": 40,
+      "allowed_columns": [
+        "MinSkillLineRank"
+      ]
+    }
+  },
+  "sql": {
+    "new_content": "data/sql/custom/db_world/classic_enchanting_recipes.sql"
+  },
+  "manifest": "data/sql/custom/db_world/manifest.txt",
+  "dbc_dir": "dbc",
+  "client_patches": {
+    "root": [
+      "client_patches/regular_client/patch-Z.mpq",
+      "client_patches/hd_client/patch-Z.mpq"
+    ],
+    "locale": [
+      "client_patches/patch-enUS-Z.mpq",
+      "client_patches/patch-esES-Z.mpq"
+    ]
+  },
+  "expected_counts": {
+    "item_template": 77,
+    "item_template_locale": 77,
+    "item_dbc": 77,
+    "spell_dbc": 51,
+    "skilllineability_dbc": 48,
+    "spellitemenchantment_dbc": 62,
+    "trainer_spell": 49,
+    "npc_vendor": 12,
+    "creature_loot_template": 17
+  }
+}

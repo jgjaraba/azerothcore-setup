@@ -53,6 +53,10 @@ Current features:
   Engineering 1–300 recipes, Goblin/Gnomish specialization trainers and
   schematics, bomb/filter/trinket/scope/automaton mechanics, existing
   recipe/cooldown adjustments and their SQL/DBC/client contract.
+- [`classic-enchanting-1-300.md`](classic-enchanting-1-300.md) — classic
+  Enchanting 1–300 enchantments, scrolls and formula items, recovery routes,
+  existing recipe/enchantment/SLA adjustments and their SQL/DBC/client
+  contract.
 
 Player-facing summaries, aggregate identifier ownership and collision rules for
 these features are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md);

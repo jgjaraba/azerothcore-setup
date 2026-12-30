@@ -60,6 +60,8 @@ The current manifest order is:
 34. `classic_alchemy_rebalance.sql`
 35. `classic_engineering_recipes.sql`
 36. `classic_engineering_rebalance.sql`
+37. `classic_enchanting_recipes.sql`
+38. `classic_enchanting_rebalance.sql`
 
 The raid group is ordered by its verified object dependencies: curio item
 definitions, vendor templates/spawns, vendor inventory, then curio loot.
@@ -202,6 +204,20 @@ repository when it matters.
   `ReqAbility1`/`requiredspell`/`conditions`, shared cooldowns use native item
   spell categories, and deliberate workbook simplifications are documented in
   the feature contract.
+- **Classic Enchanting 1–300:** `classic_enchanting_recipes.sql` owns 48 new
+  enchantment recipe spells (effect `53`), 48 scroll items, 29 formula items
+  (`N31`–`N48` plus 11 recovery formulas for existing skill-300 spells), 62
+  `SpellItemEnchantment` rows (48 new + 14 private clones), 3 hidden school
+  power aura spells, 48 SLA rows, 49 cumulative module trainer rows
+  (`621`/`622`/`623`), 12 vendor formula rows and 17 boss formula drops (BoU
+  drops intentionally without `conditions`); `classic_enchanting_rebalance.sql`
+  owns 40 existing enchantment spell updates (final reagents, `BaseLevel`, 14
+  private clone repoints and 15 localized descriptions) and 40 existing SLA
+  minimum-skill updates. They follow Classic Engineering and have no ordering
+  dependency on earlier custom SQL files; trainer rows depend on
+  `mod-individual-progression` `professions.sql` (reapply after module
+  updates) and no core patch is required. Existing item rows and existing
+  `trainer_spell` rows are not mutated by the rebalance SQL.
 
 ## Per-file manifest
 
@@ -1040,6 +1056,57 @@ repository when it matters.
   reagent/yield rows; test representative recipe costs/yields and the shared
   cooldowns in game. Rollback notes live in
   [`../features/classic-engineering-1-300.md`](../features/classic-engineering-1-300.md).
+
+### `classic_enchanting_recipes.sql`
+
+- **Verified purpose/tables:** creates 77 items `92900`-`92976` in
+  `item_template` (48 scrolls `92900`-`92947` and 29 formulas `92948`-`92976`),
+  esES names/descriptions in `item_template_locale`, 77 `item_dbc` overlay
+  rows, 51 new `spell_dbc` rows `91100`-`91150` (48 effect-53 recipes
+  `91100`-`91147` plus 3 hidden school power auras `91148`-`91150`), 62
+  `spellitemenchantment_dbc` rows `4300`-`4361` (48 new recipes and 14 private
+  clones for existing adjusted spells), 48 `skilllineability_dbc` rows
+  `30900`-`30947` (skill `333`), 49 `trainer_spell` rows for module templates
+  `621`/`622`/`623`, 12 `npc_vendor` formula rows and 17
+  `creature_loot_template` drops (BoU, no `conditions`).
+- **Dependencies/assumptions:** requires base spells `7457`, `25064`-`25066`
+  and the 40 adjusted classic spell IDs; existing vendors `11536`, `11557`,
+  `12944`, `14921`, `15419`; boss entries listed in the feature contract;
+  `mod-individual-progression` trainer templates `621`/`622`/`623`; and base
+  material IDs from the workbook. Existing base formula items and routes for
+  the 11 recovered spells are preserved untouched.
+- **Rerun/update safety:** transactional, idempotent cleanup deletes only the
+  owned item/spell/SLA/enchantment ranges, its trainer rows for
+  `621`/`622`/`623`, its vendor rows and its loot rows before recreating them.
+  `professions.sql` from the module recreates trainer rows, so reapply this
+  file after module updates.
+- **Verification:** apply twice; query the exact row counts and localized
+  names, effect-53/enchantment/scroll links, trainer costs and vendor/loot
+  rows, then perform the in-game acceptance matrix in
+  [`../features/classic-enchanting-1-300.md`](../features/classic-enchanting-1-300.md).
+
+### `classic_enchanting_rebalance.sql`
+
+- **Verified purpose/tables:** seeds/updates 40 existing `spell_dbc` rows
+  (`7457`, `7748`, `7771`, `7788`, `7745`, `13421`, `7857`, `7863`, `13485`,
+  `13503`, `13607`, `13622`, `13644`, `13648`, `13663`, `13693`, `13700`,
+  `13836`, `13858`, `13887`, `13917`, `13937`, `13941`, `13943`, `20015`,
+  `20028`, `20035`, `20036`, `22750`, `25072`-`25074`, `25078`-`25084`,
+  `25086`) with final reagent arrays, `BaseLevel`, 14 private clone repoints and
+  15 localized descriptions; seeds/updates 40 existing
+  `skilllineability_dbc` `MinSkillLineRank` rows. It mutates no base
+  `item_template`, base `trainer_spell` or shared base
+  `SpellItemEnchantment` row.
+- **Dependencies/assumptions:** all 40 spells and their base SLA rows must exist
+  in base/tracked DBC; tracked `Spell.dbc` and `SkillLineAbility.dbc` are
+  updated to match. Rollback requires restoring the 40 affected rows from
+  backup or inverse SQL plus the prior tracked DBC/archive revisions.
+- **Rerun/update safety:** absolute idempotent `UPDATE`s after `INSERT IGNORE`
+  full overlay row seeds; reapplying restores feature values and can overwrite
+  later manual edits to those columns.
+- **Verification:** apply twice; inspect the 40 spell/SLA rows and tracked DBC
+  parity, then verify reagents, target `BaseLevel`, cloned enchantment stats
+  and descriptions in game.
 
 ## Cross-cutting open issues and recommendations
 

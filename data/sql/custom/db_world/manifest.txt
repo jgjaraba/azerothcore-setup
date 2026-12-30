@@ -34,3 +34,5 @@ classic_alchemy_recipes.sql
 classic_alchemy_rebalance.sql
 classic_engineering_recipes.sql
 classic_engineering_rebalance.sql
+classic_enchanting_recipes.sql
+classic_enchanting_rebalance.sql

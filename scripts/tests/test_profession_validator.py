@@ -496,6 +496,48 @@ class ProfessionValidatorTests(unittest.TestCase):
         self.assertEqual(validator.summary["existing_item_updates"], 2)
         self.assertEqual(validator.summary["existing_spell_updates"], 29)
 
+    def test_repository_enchanting_spec_passes(self) -> None:
+        spec_path = ROOT / "scripts" / "agent" / "profession_specs" / "classic-enchanting-1-300.json"
+        validator = ProfessionValidator(ROOT, spec_path)
+        validator.run()
+        self.assertEqual(validator.failures, [])
+        self.assertEqual(validator.summary["new_items"], 77)
+        self.assertEqual(validator.summary["new_spells"], 51)
+        self.assertEqual(validator.summary["recipe_spells"], 48)
+        self.assertEqual(validator.summary["skilllineability_rows"], 48)
+        self.assertEqual(validator.summary["enchantment_rows"], 62)
+        self.assertEqual(validator.summary["trainer_rows"], 49)
+        self.assertEqual(validator.summary["existing_item_updates"], 0)
+        self.assertEqual(validator.summary["existing_spell_updates"], 40)
+
+    def test_catches_enchanting_clone_and_recipe_effect_mismatches(self) -> None:
+        source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-enchanting-1-300.json"
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        first_recipe = next(iter(spec["enchanting_recipes"]))
+        # N01 is +1 Intellect; ask the validator to expect +2 instead.
+        spec["enchanting_recipes"][first_recipe]["effects"][0][2] = 2
+        spec["existing_enchantment_clones"]["7771"]["base_level"] = 56
+        with tempfile.TemporaryDirectory() as tmp:
+            spec_path = Path(tmp) / "enchanting.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+        self.assertTrue(
+            any(
+                "spellitemenchantment 4300 EffectPointsMin_1=1, expected 2" in failure
+                for failure in validator.failures
+            ),
+            validator.failures,
+        )
+        self.assertTrue(
+            any(
+                "existing clone spell 7771: tracked Spell.dbc BaseLevel=12, expected 56"
+                in failure
+                for failure in validator.failures
+            ),
+            validator.failures,
+        )
+
     def test_catches_engineering_trainer_ability_mismatch(self) -> None:
         source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-engineering-1-300.json"
         spec = json.loads(source.read_text(encoding="utf-8"))
