@@ -92,6 +92,7 @@ contracts, not task logs. New feature documents start from
 | [`features/classic-jewelry-1-300.md`](features/classic-jewelry-1-300.md) | Classic Jewelry 1–300 recipes, design items, item/recipe adjustments, Molten Core recipe drops, one-of-six category and DBC/client contract |
 | [`features/classic-leatherworking-1-300.md`](features/classic-leatherworking-1-300.md) | Classic Leatherworking 1–300 recipes, pattern items, permanent leg reinforcements, item/recipe adjustments and DBC/client contract |
 | [`features/classic-tailoring-1-300.md`](features/classic-tailoring-1-300.md) | Classic Tailoring 1–300 recipes, bags, permanent leg spellthreads, pattern items, item/recipe adjustments and DBC/client contract |
+| [`features/classic-alchemy-1-300.md`](features/classic-alchemy-1-300.md) | Classic Alchemy 1–300 recipes, consumable mechanics, formula items, existing recipe/effect/skill adjustments and DBC/client contract |
 
 ### Guides and reference
 

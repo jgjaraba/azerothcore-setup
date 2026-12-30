@@ -175,6 +175,48 @@ def _single_equality_target(where: str, column: str) -> int | None:
     return int(match.group(1))
 
 
+def _where_equality_target(where: str, column: str) -> int | None:
+    """Extract `column = <int>` from a WHERE clause that may also have ANDs."""
+    pattern = (
+        rf"(?:^|\bAND\b)\s*`?{re.escape(column)}`?\s*=\s*(-?\d+)"
+        rf"(?=\s*(?:\bAND\b|$))"
+    )
+    match = re.search(pattern, where.strip(), re.IGNORECASE)
+    if not match:
+        return None
+    return int(match.group(1))
+
+
+def _parse_trainer_spell_where(where: str) -> tuple[int, tuple[int, ...]] | None:
+    """Require the exact `SpellId = <id> AND TrainerId IN (...)` shape.
+
+    Returns `(spell_id, sorted_trainer_ids)` or ``None`` when the WHERE clause
+    contains extra predicates, an OR, a non-IN trainer predicate or malformed
+    trainer IDs. This keeps existing trainer updates bounded to the spec's
+    configured trainer templates instead of accepting any clause containing
+    the word ``TrainerId``.
+    """
+    id_list = r"\d+(?:\s*,\s*\d+)*"
+    patterns = (
+        rf"`?SpellId`?\s*=\s*(-?\d+)\s+AND\s+`?TrainerId`?\s+IN\s*\(\s*({id_list})\s*\)",
+        rf"`?TrainerId`?\s+IN\s*\(\s*({id_list})\s*\)\s+AND\s+`?SpellId`?\s*=\s*(-?\d+)",
+    )
+    text = where.strip()
+    for index, pattern in enumerate(patterns):
+        match = re.fullmatch(pattern, text, re.IGNORECASE)
+        if not match:
+            continue
+        if index == 0:
+            spell_text, trainer_text = match.group(1), match.group(2)
+        else:
+            trainer_text, spell_text = match.group(1), match.group(2)
+        trainer_ids = tuple(
+            sorted(int(part.strip()) for part in trainer_text.split(","))
+        )
+        return int(spell_text), trainer_ids
+    return None
+
+
 class ProfessionValidator:
     def __init__(self, repo_root: Path, spec_path: Path):
         self.repo_root = repo_root
@@ -1558,9 +1600,34 @@ class ProfessionValidator:
                     f"{relative}: existing_updates.{table} must declare allowed_columns"
                 )
             targets: list[int] = []
-            id_column = "entry" if table == "item_template" else "ID"
+            id_column = config.get("target_column", "entry" if table == "item_template" else "ID")
+            allow_extra = bool(config.get("allow_extra_conditions"))
             for update in (candidate for candidate in sql.updates if candidate.table == table):
-                target = _single_equality_target(update.where, id_column)
+                if table == "trainer_spell":
+                    parsed = _parse_trainer_spell_where(update.where)
+                    if parsed is None:
+                        self.fail(
+                            f"{relative}:{update.line}: trainer_spell UPDATE must match "
+                            "`SpellId = <id> AND TrainerId IN (<trainer_ids>)`"
+                        )
+                        continue
+                    target, trainer_ids = parsed
+                    expected_trainers = tuple(
+                        sorted(int(value) for value in self.spec.get("trainer_ids", ()))
+                    )
+                    if not expected_trainers:
+                        self.fail(
+                            f"{relative}:{update.line}: spec has no trainer_ids for trainer_spell validation"
+                        )
+                    elif trainer_ids != expected_trainers:
+                        self.fail(
+                            f"{relative}:{update.line}: trainer_spell UPDATE TrainerId set "
+                            f"{list(trainer_ids)} != configured trainer_ids {list(expected_trainers)}"
+                        )
+                elif allow_extra:
+                    target = _where_equality_target(update.where, id_column)
+                else:
+                    target = _single_equality_target(update.where, id_column)
                 if target is None:
                     self.fail(
                         f"{relative}:{update.line}: {table} UPDATE must target a single {id_column} = <id>"
@@ -1578,15 +1645,15 @@ class ProfessionValidator:
                     )
                 if not update.assignments:
                     self.fail(f"{relative}:{update.line}: {table} UPDATE has no assignments")
-                if table == "spell_dbc":
-                    self._validate_existing_spell_update(update, target)
+                if table in ("spell_dbc", "skilllineability_dbc"):
+                    self._validate_existing_dbc_update(update, target, table)
             if len(targets) != len(set(targets)):
                 self.fail(f"{relative}: duplicate {table} UPDATE targets")
-            if table == "spell_dbc" and targets:
-                missing_insert = sorted(set(targets) - inserted_ids_by_table.get("spell_dbc", set()))
+            if table in ("spell_dbc", "skilllineability_dbc") and targets:
+                missing_insert = sorted(set(targets) - inserted_ids_by_table.get(table, set()))
                 if missing_insert:
                     self.fail(
-                        f"{relative}: spell_dbc UPDATE targets without an INSERT IGNORE overlay row: {missing_insert[:8]}"
+                        f"{relative}: {table} UPDATE targets without an INSERT IGNORE overlay row: {missing_insert[:8]}"
                     )
         unexpected_updates = set(update_counter) - set(configured_tables)
         if unexpected_updates:
@@ -1596,34 +1663,35 @@ class ProfessionValidator:
         self.summary["existing_item_updates"] = update_counter.get("item_template", 0)
         self.summary["existing_spell_updates"] = update_counter.get("spell_dbc", 0)
 
-    def _validate_existing_spell_update(
+    def _validate_existing_dbc_update(
         self,
         update: Any,
         target: int,
+        table: str,
     ) -> None:
-        dbc_name = "Spell.dbc"
+        dbc_name = TABLE_DBC[table]
         dbc = self.load_dbc(dbc_name)
         if dbc is None:
             return
-        columns = self._table_columns("spell_dbc")
+        columns = self._table_columns(table)
         if columns is None:
             return
         column_indices = {name: index for index, name in enumerate(columns)}
         raw = self._dbc_map_cache.get(dbc_name, {}).get(target)
         if raw is None:
             self.fail(
-                f"existing spell_dbc UPDATE target {target} is not present in {dbc_name}"
+                f"existing {table} UPDATE target {target} is not present in {dbc_name}"
             )
             return
         fields = unpack_record(raw)
         for column, value in sorted(update.assignments.items()):
             if column not in column_indices:
-                self.fail(f"spell_dbc UPDATE target {target}: unknown column {column!r}")
+                self.fail(f"{table} UPDATE target {target}: unknown column {column!r}")
                 continue
             field_index = column_indices[column]
             if not _numeric_matches(value, int(fields[field_index])):
                 self.fail(
-                    f"spell_dbc UPDATE target {target}: {column}={value!r} does not match tracked DBC value {int(fields[field_index])}"
+                    f"{table} UPDATE target {target}: {column}={value!r} does not match tracked DBC value {int(fields[field_index])}"
                 )
 
     # ---------- rollback docs ----------

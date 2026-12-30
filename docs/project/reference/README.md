@@ -10,7 +10,9 @@ duplicating a feature contract.
 
 Profession recipe features are validated with
 `scripts/agent/validate_profession_feature.py`; the implemented reference is
-[`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md).
+[`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md),
+with the consumable-variant reference in
+[`../features/classic-alchemy-1-300.md`](../features/classic-alchemy-1-300.md).
 
 MorphSummon is module-provided content. The player-facing summary and its
 identifier ownership live in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md);

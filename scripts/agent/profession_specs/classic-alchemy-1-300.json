@@ -1,0 +1,315 @@
+{
+  "feature": "Classic Alchemy 1-300",
+  "feature_doc": "docs/project/features/classic-alchemy-1-300.md",
+  "skill_line_id": 171,
+  "trainer_ids": [
+    611,
+    612,
+    613
+  ],
+  "ranges": {
+    "item_template": [
+      92700,
+      92774
+    ],
+    "item_template_locale": [
+      92700,
+      92774
+    ],
+    "item_dbc": [
+      92700,
+      92774
+    ],
+    "spell_dbc": [
+      90800,
+      90931
+    ],
+    "skilllineability_dbc": [
+      30700,
+      30756
+    ]
+  },
+  "recipe_spell_range": [
+    90800,
+    90856
+  ],
+  "recipe_item_range": [
+    92757,
+    92774
+  ],
+  "extra_tables": [
+    "npc_vendor",
+    "creature_loot_template",
+    "conditions",
+    "spell_group"
+  ],
+  "classic_skill_cap": 300,
+  "recipe_effect": 24,
+  "recipe_item_use_spell": 483,
+  "recipe_item_learn_trigger": 6,
+  "recipe_item_subclass": 6,
+  "recipe_item_binding_overrides": {},
+  "item_name_matches_recipe": true,
+  "item_locale_matches_recipe_name": true,
+  "recipe_item_one_to_one": true,
+  "check_disenchant_tiers": true,
+  "vendor_recipes": {
+    "90839": {
+      "recipe_item": 92757,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90840": {
+      "recipe_item": 92758,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 80000
+    },
+    "90841": {
+      "recipe_item": 92759,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90842": {
+      "recipe_item": 92760,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 4,
+      "buy_price": 30000
+    },
+    "90843": {
+      "recipe_item": 92761,
+      "vendors": [
+        15179
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 5,
+      "buy_price": 50000
+    },
+    "90844": {
+      "recipe_item": 92762,
+      "vendors": [
+        15179
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 6,
+      "buy_price": 80000
+    },
+    "90851": {
+      "recipe_item": 92769,
+      "vendors": [
+        14921
+      ],
+      "required_reputation_faction": 270,
+      "required_reputation_rank": 5,
+      "buy_price": 60000
+    }
+  },
+  "recipe_drops": {
+    "90845": {
+      "recipe_item": 92763,
+      "entries": [
+        1853
+      ],
+      "chance": 25,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90846": {
+      "recipe_item": 92764,
+      "entries": [
+        10363
+      ],
+      "chance": 25,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90847": {
+      "recipe_item": 92765,
+      "entries": [
+        13280
+      ],
+      "chance": 20,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90848": {
+      "recipe_item": 92766,
+      "entries": [
+        11988
+      ],
+      "chance": 40,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90849": {
+      "recipe_item": 92767,
+      "entries": [
+        11982
+      ],
+      "chance": 40,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90850": {
+      "recipe_item": 92768,
+      "entries": [
+        13020
+      ],
+      "chance": 50,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90852": {
+      "recipe_item": 92770,
+      "entries": [
+        14509
+      ],
+      "chance": 30,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90853": {
+      "recipe_item": 92771,
+      "entries": [
+        15348
+      ],
+      "chance": 40,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90854": {
+      "recipe_item": 92772,
+      "entries": [
+        15339
+      ],
+      "chance": 50,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90855": {
+      "recipe_item": 92773,
+      "entries": [
+        14020
+      ],
+      "chance": 45,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90856": {
+      "recipe_item": 92774,
+      "entries": [
+        9019
+      ],
+      "chance": 25,
+      "min_count": 1,
+      "max_count": 1
+    }
+  },
+  "existing_updates": {
+    "sql": "data/sql/custom/db_world/classic_alchemy_rebalance.sql",
+    "spell_dbc": {
+      "count": 33,
+      "allowed_columns": [
+        "Reagent_1",
+        "Reagent_2",
+        "Reagent_3",
+        "Reagent_4",
+        "Reagent_5",
+        "Reagent_6",
+        "Reagent_7",
+        "Reagent_8",
+        "ReagentCount_1",
+        "ReagentCount_2",
+        "ReagentCount_3",
+        "ReagentCount_4",
+        "ReagentCount_5",
+        "ReagentCount_6",
+        "ReagentCount_7",
+        "ReagentCount_8",
+        "EffectBasePoints_1",
+        "EffectDieSides_1"
+      ]
+    },
+    "item_template": {
+      "count": 19,
+      "allowed_columns": [
+        "spellid_1",
+        "RequiredSkillRank"
+      ]
+    },
+    "skilllineability_dbc": {
+      "count": 33,
+      "allowed_columns": [
+        "MinSkillLineRank"
+      ]
+    },
+    "trainer_spell": {
+      "count": 15,
+      "allowed_columns": [
+        "ReqSkillRank"
+      ],
+      "target_column": "SpellId"
+    }
+  },
+  "sql": {
+    "new_content": "data/sql/custom/db_world/classic_alchemy_recipes.sql"
+  },
+  "manifest": "data/sql/custom/db_world/manifest.txt",
+  "dbc_dir": "dbc",
+  "client_patches": {
+    "root": [
+      "client_patches/regular_client/patch-Z.mpq",
+      "client_patches/hd_client/patch-Z.mpq"
+    ],
+    "locale": [
+      "client_patches/patch-enUS-Z.mpq",
+      "client_patches/patch-esES-Z.mpq"
+    ]
+  },
+  "expected_counts": {
+    "item_template": 75,
+    "item_template_locale": 75,
+    "item_dbc": 75,
+    "spell_dbc": 132,
+    "skilllineability_dbc": 57,
+    "trainer_spell": 60,
+    "npc_vendor": 7,
+    "creature_loot_template": 11,
+    "conditions": 11,
+    "spell_group": 50
+  },
+  "trainer_recipe_sets": {
+    "611": [
+      [
+        90800,
+        90806
+      ]
+    ],
+    "612": [
+      [
+        90800,
+        90813
+      ]
+    ],
+    "613": [
+      [
+        90800,
+        90838
+      ]
+    ]
+  }
+}

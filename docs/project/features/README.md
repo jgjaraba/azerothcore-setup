@@ -46,6 +46,9 @@ Current features:
   Tailoring 1–300 recipes, profession bags, permanent leg spellthreads, 18
   pattern recipes, existing item/recipe adjustments and their SQL/DBC/client
   contract.
+- [`classic-alchemy-1-300.md`](classic-alchemy-1-300.md) — classic Alchemy
+  1–300 recipes, native elixir/flask/potion mechanics, 18 formula items,
+  existing recipe/effect/skill adjustments and their SQL/DBC/client contract.
 
 Player-facing summaries, aggregate identifier ownership and collision rules for
 these features are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md);

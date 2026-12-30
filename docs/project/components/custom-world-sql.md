@@ -56,6 +56,8 @@ The current manifest order is:
 30. `classic_leatherworking_rebalance.sql`
 31. `classic_tailoring_recipes.sql`
 32. `classic_tailoring_rebalance.sql`
+33. `classic_alchemy_recipes.sql`
+34. `classic_alchemy_rebalance.sql`
 
 The raid group is ordered by its verified object dependencies: curio item
 definitions, vendor templates/spawns, vendor inventory, then curio loot.
@@ -166,6 +168,23 @@ repository when it matters.
   spellthread garment gate uses the native `Spell.BaseLevel` check against the
   target's `RequiredLevel` (fallback `ItemLevel`) and the SkillLineAbility
   thresholds are clamped at 300 (both documented deviations from the workbook).
+- **Classic Alchemy 1–300:** `classic_alchemy_recipes.sql` owns 57 crafted
+  consumables, 18 formula recipe items, recipe/use spell/SLA/DBC overlay data,
+  132 new spell rows (57 recipes, 57 use spells and 18 private use-spell clones
+  for adjusted existing items), 11 `conditions` boss-drop skill gates, 50
+  native `spell_group` battle/guardian/flask memberships, 60
+  non-specialization module trainer rows (611/612/613), 7 vendor formula rows
+  and 11 boss formula drops; `classic_alchemy_rebalance.sql` owns 33 existing
+  recipe reagent/yield updates, 19 existing `item_template` updates (18 item
+  repoints to private use-spell clones plus `3830` `RequiredSkillRank=140`),
+  33 existing `skilllineability_dbc` minimum-skill updates and 15
+  `trainer_spell` requirement updates. They follow Classic Tailoring and have
+  no ordering dependency on earlier custom SQL files; trainer and requirement
+  rows depend on `mod-individual-progression` `professions.sql` (reapply after
+  module updates) and no core patch is required. Battle/guardian/flask
+  exclusivity uses base `spell_group` groups 1/2; potion cooldown/lockout and
+  recipe visibility use native core behavior, and shared base use spells are
+  not mutated.
 
 ## Per-file manifest
 
@@ -843,6 +862,79 @@ repository when it matters.
   scripts/agent/profession_specs/classic-tailoring-1-300.json`; rollback notes
   live in
   [`../features/classic-tailoring-1-300.md`](../features/classic-tailoring-1-300.md).
+
+### `classic_alchemy_recipes.sql`
+
+- **Verified purpose/tables:** creates 75 items `92700`–`92774` in
+  `item_template` (57 crafted consumables `92700`–`92756` and 18 formula
+  items `92757`–`92774`), esES names/descriptions in `item_template_locale`,
+  75 `item_dbc` overlay rows, 132 new `spell_dbc` rows `90800`–`90931`
+  (57 recipe spells `90800`–`90856`, 57 use spells `90857`–`90913` and 18
+  private use-spell clones `90914`–`90931` for adjusted existing items),
+  57 `skilllineability_dbc` rows `30700`–`30756` (skill `171`), 60
+  `trainer_spell` rows for module templates `611` (7), `612` (14) and `613`
+  (39), 7 `npc_vendor` rows for vendor formulas, 11 `creature_loot_template`
+  rows for boss formula drops, 11 matching `conditions` rows requiring
+  Alchemy `171` >= `300`, and 50 `spell_group` memberships (group `1`
+  battle/flask, group `2` guardian/flask and six cloned guardian elixirs).
+  Use spells implement native heal, energize, stat/rating auras, timed potion
+  buffs, out-of-combat channeled mana (`A030` Focus Potion) and persistent
+  flask auras; crafted item rows mirror native item-level cooldown categories
+  (`4`/60000 potions, `79`/3000 elixirs/flasks).
+- **Dependencies/assumptions:** base world overlay tables and
+  `spell_group`/`spell_group_stack_rules` groups 1/2, Alchemy skill line `171`,
+  module Alchemy trainer templates `611`/`612`/`613`, base material item IDs,
+  vendor IDs `11536`/`12944`/`15179`/`14921`, existing adjusted item IDs and
+  boss entries `1853`/`10363`/`13280`/`11988`/`11982`/`13020`/`14509`/`15348`/
+  `15339`/`14020`/`9019`. Formula items are BoP with
+  `Flags=33554496` (`PLAYERCAST|HIDE_UNUSABLE_RECIPE`), `RequiredSkill=171`,
+  `RequiredSkillRank=300`; the 11 boss drops also require the matching
+  `conditions` skill row. `mod-individual-progression` `professions.sql`
+  recreates all `trainer_spell` rows for `611`/`612`/`613`, so reapply this
+  file and the rebalance file after module updates. Hardcoded spell/item rows
+  do not query base rows at runtime.
+- **Rerun/update safety:** transactional delete/recreate of only its owned
+  ranges, trainer/vendor/loot/conditions rows and `spell_group` rows for use
+  spells/clones `90857`–`90931`. It does not delete unrelated custom SQL rows.
+  Base references and cloned values can drift after upstream/module updates.
+- **Verification:** apply twice; query all item/locale/item_dbc/spell_dbc/
+  skilllineability_dbc/trainer_spell/npc_vendor/creature_loot_template/
+  conditions/spell_group counts and sample rows; verify potion category/
+  cooldown, elixir and flask `spell_group` membership/persistence/attributes,
+  cloned guardian elixirs, formula visibility/requirements, Alchemy-300 loot
+  conditions and Focus channel flags in game. Static contract checked with
+  `scripts/agent/validate_profession_feature.py --spec
+  scripts/agent/profession_specs/classic-alchemy-1-300.json`.
+
+### `classic_alchemy_rebalance.sql`
+
+- **Verified purpose/tables:** seeds/updates 33 existing `spell_dbc` recipe
+  rows (`INSERT IGNORE` final tracked rows plus absolute UPDATEs: reagent
+  arrays and `EffectBasePoints_1` yield); updates 19 existing
+  `item_template` rows (18 `spellid_1` repoints to private use-spell clones
+  `90914`–`90931`, and `3830` `RequiredSkillRank=140` for `R012`); updates 33
+  existing `skilllineability_dbc` rows (`MinSkillLineRank`); and 15
+  `trainer_spell` `ReqSkillRank` updates across module templates
+  `611`/`612`/`613` (26 cumulative rows, exact `SpellId = <id> AND TrainerId
+  IN (611,612,613)` predicates). Existing recipe names, levels, durations,
+  learning sources and SLA colour thresholds are preserved; the 18 base use
+  spells stay untouched.
+- **Dependencies/assumptions:** all targeted base spell/SLA/item rows must
+  exist in tracked DBC and the world overlay tables; clone IDs
+  `90914`–`90931` and their guardian `spell_group` memberships are created by
+  `classic_alchemy_recipes.sql` earlier in the manifest; trainer requirement
+  updates hit whatever rows exist in templates `611`/`612`/`613` and must be
+  reapplied after `professions.sql`.
+- **Rerun/update safety:** absolute idempotent upgrades; `INSERT IGNORE` seeds
+  DBC overlay rows before targeted UPDATEs. Reapplying restores the feature's
+  final values and overwrites later manual edits to those columns.
+- **Verification:** apply twice; verify 33 recipe spell updates, 19 item
+  updates (18 clone repoints + `3830` skill), 33 SLA updates, 15 trainer
+  updates/26 rows, zero edits to base use spells or other item stats/names,
+  and matching tracked `Spell.dbc`/`SkillLineAbility.dbc` (including byte-
+  identical base use spells); test representative recipe effects/costs/yields
+  and skill thresholds in game. Rollback notes live in
+  [`../features/classic-alchemy-1-300.md`](../features/classic-alchemy-1-300.md).
 
 ## Cross-cutting open issues and recommendations
 
