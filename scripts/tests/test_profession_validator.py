@@ -469,6 +469,69 @@ class ProfessionValidatorTests(unittest.TestCase):
         self.assertEqual(validator.summary["existing_item_updates"], 67)
         self.assertEqual(validator.summary["existing_spell_updates"], 33)
 
+    def test_repository_alchemy_spec_passes(self) -> None:
+        spec_path = ROOT / "scripts" / "agent" / "profession_specs" / "classic-alchemy-1-300.json"
+        validator = ProfessionValidator(ROOT, spec_path)
+        validator.run()
+        self.assertEqual(validator.failures, [])
+        self.assertEqual(validator.summary["new_items"], 75)
+        self.assertEqual(validator.summary["new_spells"], 132)
+        self.assertEqual(validator.summary["recipe_spells"], 57)
+        self.assertEqual(validator.summary["skilllineability_rows"], 57)
+        self.assertEqual(validator.summary["trainer_rows"], 60)
+        self.assertEqual(validator.summary["existing_item_updates"], 19)
+        self.assertEqual(validator.summary["existing_spell_updates"], 33)
+
+    def test_catches_trainer_update_outside_configured_templates(self) -> None:
+        source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-alchemy-1-300.json"
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        rebalance = (ROOT / spec["existing_updates"]["sql"]).read_text(encoding="utf-8")
+        bad_rebalance = rebalance.replace(
+            "WHERE `SpellId` = 3450 AND `TrainerId` IN (611,612,613);",
+            "WHERE `SpellId` = 3450 AND `TrainerId` IN (611,612,999);",
+        )
+        self.assertNotEqual(bad_rebalance, rebalance)
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_sql = Path(tmp) / "classic_alchemy_rebalance.sql"
+            bad_sql.write_text(bad_rebalance, encoding="utf-8")
+            spec["existing_updates"]["sql"] = str(bad_sql)
+            spec_path = Path(tmp) / "alchemy.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+        self.assertTrue(
+            any(
+                "trainer_spell UPDATE TrainerId set" in failure
+                for failure in validator.failures
+            ),
+            validator.failures,
+        )
+
+    def test_catches_trainer_update_with_extra_or_predicate(self) -> None:
+        source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-alchemy-1-300.json"
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        rebalance = (ROOT / spec["existing_updates"]["sql"]).read_text(encoding="utf-8")
+        bad_rebalance = rebalance.replace(
+            "WHERE `SpellId` = 3450 AND `TrainerId` IN (611,612,613);",
+            "WHERE `SpellId` = 3450 AND (`TrainerId` IN (611,612,613) OR 1 = 1);",
+        )
+        self.assertNotEqual(bad_rebalance, rebalance)
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_sql = Path(tmp) / "classic_alchemy_rebalance.sql"
+            bad_sql.write_text(bad_rebalance, encoding="utf-8")
+            spec["existing_updates"]["sql"] = str(bad_sql)
+            spec_path = Path(tmp) / "alchemy.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+        self.assertTrue(
+            any(
+                "trainer_spell UPDATE must match" in failure
+                for failure in validator.failures
+            ),
+            validator.failures,
+        )
+
     def test_catches_tailoring_container_and_spellthread_contract_mismatches(self) -> None:
         source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-tailoring-1-300.json"
         spec = json.loads(source.read_text(encoding="utf-8"))

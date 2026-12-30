@@ -30,3 +30,5 @@ classic_leatherworking_recipes.sql
 classic_leatherworking_rebalance.sql
 classic_tailoring_recipes.sql
 classic_tailoring_rebalance.sql
+classic_alchemy_recipes.sql
+classic_alchemy_rebalance.sql

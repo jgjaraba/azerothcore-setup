@@ -356,6 +356,83 @@ rows are not reverted by deleting newly added rows. The feature contract must
 document restoring affected base rows from backup or inverse SQL (and the
 validator checks the existing-update allowlist, counts and rollback doc).
 
+### Elixir/flask exclusivity, potion lockout and recipe visibility are native data contracts
+
+Symptom: new consumables do not stack/exclude correctly, potions bypass the
+3.3.5a combat lockout, or BoP recipes drop for players who cannot use them or
+already know them.
+
+Cause: AzerothCore implements battle/guardian elixir exclusivity through
+`spell_group` groups `1` (battle) and `2` (guardian) with
+`spell_group_stack_rules.stack_rule=1`; flasks must be listed in both groups.
+Potion combat lockout keys off `Item::IsPotion()` (`class=0 subclass=1`) via
+`Player::GetLastPotionId()`, not the spell description. BoP recipe items
+(`class=9`, `bonding=1`) with a recipe in `spells[1]` are hidden from players
+who already know it. `ITEM_FLAG_HIDE_UNUSABLE_RECIPE` (`0x02000000`) only
+checks that the player has the skill line, not `RequiredSkillRank`; to gate a
+boss drop to Alchemy 300, add a matching `conditions` row
+(`CONDITION_SOURCE_TYPE_CREATURE_LOOT_TEMPLATE=1`, `SourceGroup=creature
+loot entry`, `SourceEntry=item ID`, `CONDITION_SKILL=7`, value1 skill `171`,
+value2 `300`). The loot condition is evaluated per player in
+`LootItem::AllowedForPlayer`.
+
+Check: inspect `spell_group` memberships and `spell_group_stack_rules`
+groups 1/2, `conditions` loot rows, item class/subclass/bonding/spell slots,
+and the native core checks in `Spell.cpp`/`LootMgr.cpp`; see
+`features/classic-alchemy-1-300.md`.
+
+### Classic consumable use spells are shared; clone before rebalancing
+
+Symptom: adjusting one classic potion/elixir changes unrelated items or
+creature effects.
+
+Cause: base 3.3.5a `item_template` rows reuse use-spell IDs across several
+items (for example `440` is used by `858` and `4596`; `17531`/`17534` are
+used by multiple later potions). Mutating the base spell row changes every
+consumer. Follow the profession workbook rule: keep the base spell untouched,
+create a private clone in the feature's reserved `spell_dbc` block with only
+the desired fields changed, repoint the intended `item_template.spellid_1`
+rows in the rebalance SQL, and copy any base `spell_group` memberships to the
+clone (new guardian-elixir clones must also be in group `2`). New classic
+consumable item rows should mirror native item-level cooldown categories
+(`4`/60000 potions, `79`/3000 elixirs/flasks) even when the spell row also
+carries a category.
+
+Check: compare `item_template.spellid_1` consumers in base data, verify base
+use spells are byte-identical to HEAD, and inspect the clone's `spell_group`
+membership; see `features/classic-alchemy-1-300.md`.
+
+### Native crafting yield uses `EffectBasePoints_1 + 1`
+
+Symptom: a crafting spell creates one item when two were intended (or queries
+of the trigger value disagree with the loot result).
+
+Cause: `SPELL_EFFECT_CREATE_ITEM` (`24`) passes the spell damage value as the
+created count; with `EffectDieSides_1=1` the count is
+`EffectBasePoints_1 + 1`. Reagent arrays must also be contiguous from
+`Reagent_1`/`ReagentCount_1` with zeroed unused slots.
+
+Check: compare custom recipe rows against base multi-yield recipes such as
+Flask of the Titans `17635` (`EffectBasePoints_1=1`) and verify with
+`validate_profession_feature.py` (`recipe_effect`, reagent-contiguity checks).
+
+### Channeled out-of-combat potion uses native attributes and aura interrupts
+
+Symptom: a channeled "sit and drink" item either works in combat, does not
+interrupt on movement/damage, or does not sit the player.
+
+Cause: `SPELL_ATTR0_NOT_IN_COMBAT_ONLY_PEACEFUL` (`0x10000000`) blocks combat
+use; `SPELL_ATTR1_IS_SELF_CHANNELED` (`0x40`) + `InterruptFlags=MOVEMENT`
+(`0x1`) + Evocation-style `ChannelInterruptFlags=31756` drive the channel;
+`AuraInterruptFlags` `NOT_SEATED` (`0x40000`) both auto-sits on aura apply
+(`Unit::ApplyAura`) and removes the aura when standing, and the remaining
+flags (`NOT_ABOVEWATER`, `MOVE`, `TAKE_DAMAGE`) cover movement/damage
+cancellation.
+
+Check: verify the flags/period/duration on the use spell row and test sitting,
+standing, moving and taking damage in game; see
+`features/classic-alchemy-1-300.md` (`A030` Focus Potion).
+
 ### Native temporary enhancements have fixed limits
 
 `SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY` (`54`) uses AzerothCore's hardcoded
@@ -421,6 +498,7 @@ and recreates `trainer_spell` for the `6xx` templates and rewrites
 - Blacksmithing (`164`): `616` Journeyman (<=75), `617` Expert (<=150), `618` Artisan (all classic recipes).
 - Leatherworking (`165`): `631` Journeyman (<=75), `632` Expert (<=150), `633` Artisan (all); Akham (`16728`) maps to `632`.
 - Tailoring (`197`): `636` Journeyman (<=75), `637` Expert (<=150), `638` Artisan (all); Lawrence Schneider (`1300`) maps to `636`.
+- Alchemy (`171`): `611` Journeyman (<=75), `612` Expert (<=150), `613` Artisan (all classical recipes).
 
 Jewelcrafting (`755`) trainers `111`/`112`/`113` are not remapped by that
 module (its optional phasing SQL only hides them until TBC). Never treat an
@@ -431,7 +509,7 @@ SQL after any module update because `professions.sql` overwrites the
 `trainer_spell` rows for those templates. Specialization templates
 (`105`/`106`/`107`, Tailoring `108`) stay excluded. See
 [`reference/profession-recipe-contract.md`](reference/profession-recipe-contract.md)
-and the Blacksmithing, Leatherworking and Tailoring feature documents.
+and the Blacksmithing, Leatherworking, Tailoring and Alchemy feature documents.
 
 ### AzerothCore codestyle scans the whole tree
 

@@ -6,11 +6,14 @@ de localización DBC/SQL, el contrato de parches MPQ y el validador reutilizable
 Las features de referencia implementadas son
 [`../features/classic-blacksmithing-1-300.md`](../features/classic-blacksmithing-1-300.md),
 [`../features/classic-jewelry-1-300.md`](../features/classic-jewelry-1-300.md),
-[`../features/classic-leatherworking-1-300.md`](../features/classic-leatherworking-1-300.md)
-y [`../features/classic-tailoring-1-300.md`](../features/classic-tailoring-1-300.md)
+[`../features/classic-leatherworking-1-300.md`](../features/classic-leatherworking-1-300.md),
+[`../features/classic-tailoring-1-300.md`](../features/classic-tailoring-1-300.md)
+y [`../features/classic-alchemy-1-300.md`](../features/classic-alchemy-1-300.md)
 (recetas de vendedor y de botín, objetos de diseño/patrón, material de botín,
-bolsas de profesión, calidad 4, categoría de límite de objeto y mejoras
-permanentes de pierna con uno o varios efectos).
+bolsas de profesión, calidad 4, categoría de límite de objeto, mejoras
+permanentes de pierna con uno o varios efectos y consumibles con `spell_group`,
+efectos de uso/aura y actualizaciones existentes de `skilllineability_dbc` y
+`trainer_spell`).
 
 ## 1. Datos que debe declarar cada feature
 
@@ -192,10 +195,30 @@ Ejemplo mínimo:
   precedido por un `DELETE` cuyas condiciones cubren todas las filas insertadas.
   El validador evalúa esas condiciones sobre cada fila.
 - **Filas existentes:** van en un SQL separado de actualizaciones absolutas;
-  no se usa `DELETE` sobre filas base. Los overlays `spell_dbc` existentes se
-  siembran con `INSERT IGNORE` antes de su `UPDATE`, las columnas permitidas se
-  limitan en el spec y el documento de feature declara el recuento afectado y
-  cómo restaurar las filas base (backup o SQL inverso).
+  no se usa `DELETE` sobre filas base. Los overlays `spell_dbc` (y
+  `skilllineability_dbc` cuando se ajustan mínimos de receta) se siembran con
+  `INSERT IGNORE` antes de su `UPDATE`; las columnas permitidas se limitan en
+  el spec y el documento de feature declara el recuento afectado y cómo
+  restaurar las filas base (backup o SQL inverso). Para actualizaciones de
+  tablas no-DBC el validador admite `target_column`; `trainer_spell` exige la
+  forma exacta `SpellId = <id> AND TrainerId IN (<trainer_ids>)` y comprueba
+  que el conjunto de instructores coincide con el `trainer_ids` del spec (no
+  acepta `TrainerId = ...`, `OR` ni predicados extra). `item_template` puede
+  actualizar columnas acotadas como `spellid_1` o `RequiredSkillRank` en esas
+  actualizaciones, sin `DELETE` y con rollback documentado.
+- **Ajustes de efectos compartidos:** si un ajuste clásico cambia el efecto de
+  un hechizo de uso base compartido por varios objetos/criaturas, no se muta la
+  fila base: se crea un clon privado en el bloque reservado de `spell_dbc`, se
+  repunta solo el `item_template.spellid_1` indicado y se copian al clon las
+  pertenencias base de `spell_group` (p. ej. grupo `2` de elixires
+  guardián). Para botines restringidos por rango de profesión, añadir
+  `conditions` (`CONDITION_SKILL`) además de `ITEM_FLAG_HIDE_UNUSABLE_RECIPE`,
+  porque este último solo comprueba la línea de habilidad.
+- **Tablas extra:** `extra_tables` puede declarar tablas propias adicionales
+  como `spell_group` (pertenencia nativa de elixires/frascos), `conditions`
+  (requisitos de botín) o `npc_vendor` y `creature_loot_template`; sus filas
+  también deben estar cubiertas por un `DELETE` anterior y contabilizadas en
+  `expected_counts`.
 
 ## 3. Localización DBC y SQL
 
@@ -310,6 +333,10 @@ cuando se usa el módulo):
   clásicas. Los patrones de nivel 300 usan `subclass = 2` y los cuatro patrones
   de ciudades neutrales usan `bonding = 0` (comerciables) frente al `1` de los
   patrones de reputación.
+- Alquimia clásica: `SkillLine = 171`; plantillas del módulo `611`
+  (Journeyman), `612` (Expert) y `613` (Artisan). Reparto acumulativo: `611`
+  <=75, `612` <=150 y `613` todas las recetas clásicas; las fórmulas de nivel
+  300 no se colocan en instructores.
 - Peletería clásica: `SkillLine = 165`; plantillas del módulo `631`
   (Journeyman), `632` (Expert) y `633` (Artisan); Akham (`16728`) está mapeado
   a `632`. Reparto acumulativo: `631` <=75, `632` <=150 y `633` todas las
