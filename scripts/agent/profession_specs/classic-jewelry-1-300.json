@@ -9,24 +9,54 @@
   ],
   "ranges": {
     "item_template": [
-      92400,
-      92494
+      [
+        92400,
+        92494
+      ],
+      [
+        93130,
+        93135
+      ]
     ],
     "item_template_locale": [
-      92400,
-      92494
+      [
+        92400,
+        92494
+      ],
+      [
+        93130,
+        93135
+      ]
     ],
     "item_dbc": [
-      92400,
-      92494
+      [
+        92400,
+        92494
+      ],
+      [
+        93130,
+        93135
+      ]
     ],
     "spell_dbc": [
-      90400,
-      90473
+      [
+        90400,
+        90473
+      ],
+      [
+        91220,
+        91222
+      ]
     ],
     "skilllineability_dbc": [
-      30400,
-      30473
+      [
+        30400,
+        30473
+      ],
+      [
+        31010,
+        31011
+      ]
     ],
     "itemlimitcategory_dbc": [
       100,
@@ -37,17 +67,22 @@
     90400,
     90473
   ],
-  "recipe_item_range": [
-    92474,
-    92494
-  ],
   "extra_tables": [
     "npc_vendor",
-    "creature_loot_template"
-  ],
-  "trainer_recipe_range": [
-    90400,
-    90452
+    "creature_loot_template",
+    "creature_template",
+    "creature_template_model",
+    "creature_template_locale",
+    "creature",
+    "creature_queststarter",
+    "creature_questender",
+    "quest_template",
+    "quest_template_addon",
+    "quest_template_locale",
+    "quest_request_items",
+    "quest_request_items_locale",
+    "quest_offer_reward",
+    "quest_offer_reward_locale"
   ],
   "recipe_effect": 24,
   "recipe_item_use_spell": 483,
@@ -100,7 +135,9 @@
     92470,
     92471,
     92472,
-    92473
+    92473,
+    93130,
+    93131
   ],
   "skill_required_item_ids": {
     "92428": 200,
@@ -287,7 +324,7 @@
       "entries": [
         12118
       ],
-      "chance": 100,
+      "chance": 35,
       "min_count": 1,
       "max_count": 1
     },
@@ -296,7 +333,7 @@
       "entries": [
         11982
       ],
-      "chance": 100,
+      "chance": 35,
       "min_count": 1,
       "max_count": 1
     },
@@ -305,7 +342,7 @@
       "entries": [
         12259
       ],
-      "chance": 100,
+      "chance": 35,
       "min_count": 1,
       "max_count": 1
     },
@@ -314,7 +351,7 @@
       "entries": [
         12057
       ],
-      "chance": 100,
+      "chance": 35,
       "min_count": 1,
       "max_count": 1
     },
@@ -323,7 +360,7 @@
       "entries": [
         12264
       ],
-      "chance": 100,
+      "chance": 35,
       "min_count": 1,
       "max_count": 1
     },
@@ -332,7 +369,7 @@
       "entries": [
         12056
       ],
-      "chance": 100,
+      "chance": 35,
       "min_count": 1,
       "max_count": 1
     }
@@ -384,6 +421,13 @@
         "ReagentCount_7",
         "ReagentCount_8"
       ]
+    },
+    "creature_template": {
+      "count": 2,
+      "allowed_columns": [
+        "npcflag"
+      ],
+      "target_column": "entry"
     }
   },
   "sql": {
@@ -402,14 +446,139 @@
     ]
   },
   "expected_counts": {
-    "item_template": 95,
-    "item_template_locale": 95,
-    "item_dbc": 95,
-    "spell_dbc": 74,
-    "skilllineability_dbc": 74,
+    "item_template": 101,
+    "item_template_locale": 101,
+    "item_dbc": 101,
+    "spell_dbc": 77,
+    "skilllineability_dbc": 76,
     "itemlimitcategory_dbc": 1,
-    "trainer_spell": 159,
+    "trainer_spell": 86,
     "npc_vendor": 41,
-    "creature_loot_template": 6
+    "creature_loot_template": 8,
+    "creature_template": 1,
+    "creature_template_model": 1,
+    "creature_template_locale": 1,
+    "creature": 1,
+    "creature_queststarter": 4,
+    "creature_questender": 3,
+    "quest_template": 3,
+    "quest_template_addon": 3,
+    "quest_template_locale": 3,
+    "quest_request_items": 3,
+    "quest_request_items_locale": 3,
+    "quest_offer_reward": 3,
+    "quest_offer_reward_locale": 3
+  },
+  "classic_skill_cap": 300,
+  "classic_skill_thresholds": [
+    10,
+    30
+  ],
+  "trainer_recipe_sets": {
+    "111": [
+      [
+        90400,
+        90411
+      ]
+    ],
+    "112": [
+      [
+        90400,
+        90420
+      ]
+    ],
+    "113": [
+      [
+        90400,
+        90452
+      ]
+    ]
+  },
+  "extra_recipe_spell_ranges": [
+    [
+      91220,
+      91220
+    ],
+    [
+      91221,
+      91221
+    ]
+  ],
+  "recipe_item_ranges": [
+    [
+      92474,
+      92494
+    ],
+    [
+      93132,
+      93133
+    ]
+  ],
+  "loot_drops": [
+    {
+      "entry": 6235,
+      "item": 93134,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "entry": 7267,
+      "item": 93135,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    }
+  ],
+  "mastery": {
+    "tiers": {
+      "t1": {
+        "level": 30,
+        "skill": 150,
+        "item_level": 40,
+        "recipe_spell": 91220,
+        "crafted_item": 93130,
+        "pattern_item": 93132,
+        "quest_item": 93134,
+        "quest": 91116,
+        "boss": 6235
+      },
+      "t2": {
+        "level": 45,
+        "skill": 225,
+        "item_level": 58,
+        "recipe_spell": 91221,
+        "crafted_item": 93131,
+        "pattern_item": 93133,
+        "quest_item": 93135,
+        "quest": 91117,
+        "boss": 7267
+      }
+    },
+    "breadcrumb_quest": 91115,
+    "breadcrumb_trainers": [
+      19778,
+      19775
+    ],
+    "master": {
+      "entry": 90505,
+      "guid": 900105,
+      "map": 1,
+      "x": -4691.0,
+      "y": -2353.0,
+      "z": 101.32,
+      "o": 4.0,
+      "display_id": 1543,
+      "name_en": "Eldra Gemwright",
+      "name_es": "Eldra Tallagema",
+      "title_en": "Master Jeweler",
+      "title_es": "Maestra joyera"
+    },
+    "item_use_spells": {
+      "t2": {
+        "spell": 91222,
+        "cooldown_ms": 180000
+      }
+    }
   }
 }

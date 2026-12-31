@@ -23,14 +23,13 @@ deployment steps.
     after updating the module.
   - `N31`–`N48` are level-60 **formula items** (`Fórmula: …` in Spanish, class
     `9`, subclass `8`, display `7798`, `RequiredSkill=333`, rank from the
-    catalog). Vendor formulas are BoP (`bonding=1`) with reputation and price
-    on both item and `npc_vendor`, and use
-    `Flags=0x02000000|0x40` (`HIDE_UNUSABLE_RECIPE|PLAYERCAST`) like the
-    project's other vendor recipes; drop formulas are BoU (`bonding=3`) with
-    zero reputation/price. **Drop formulas carry no profession
-    `conditions` and no `ITEM_FLAG_HIDE_UNUSABLE_RECIPE`** (`Flags=64`), so any
-    player can see and loot them and trade them until learned, as required by
-    the workbook's economy rules. One shared roll per kill, maximum one copy.
+    catalog). Formula items are visible to every player (`Flags=64`, without
+    `HIDE_UNUSABLE_RECIPE`). Vendor formulas are BoP (`bonding=1`) with
+    reputation and price on both item and `npc_vendor`; boss-drop formulas are
+    unbound (`bonding=0`) with zero reputation/price. **Drop formulas carry no
+    profession `conditions`**, so any player can see and loot them and trade
+    them until learned, as required by the workbook's economy rules. One shared
+    roll per kill, maximum one copy.
     - **6 vendor formulas:** `N31` Miranda Breechlock (`11536`, Argent Dawn
       `529`, Honored `5`, 5 g); `N32` Kania (`15419`, Cenarion Circle `609`,
       Revered `6`, 8 g); `N33` Lokhtos Darkbargainer (`12944`, Thorium
@@ -38,13 +37,14 @@ deployment steps.
       Hold `576`, Revered `6`, 8 g); `N35` Rin'wosho the Trader (`14921`,
       Zandalar Tribe `270`, Honored `5`, 8 g); `N36` Kania (`15419`, Cenarion
       Circle `609`, Revered `6`, 10 g).
-    - **12 boss-drop formulas:** `N37` Hydrospawn (`13280`) 15%, `N38`
-      Balnazzar (`10813`) 15%, `N39` General Drakkisath (`10363`) 20%, `N40`
-      Prince Tortheldrin (`11486`) 15%, `N41` Instructor Malicia (`10505`) 15%,
-      `N42` Darkmaster Gandling (`1853`) 15%, `N43` Lucifron (`12118`) 30%,
-      `N44` Ragnaros (`11502`) 30%, `N45` Nefarian (`11583`) 30%, `N46`
-      Vaelastrasz (`13020`) 25%, `N47` Hakkar (`14834`) 30% and `N48` Prophet
-      Skeram (`15263`) 30%.
+    - **12 boss-drop formulas (all 30%, the project 30–50% boss recipe drop
+      floor):** `N37` Hydrospawn (`13280`) 30%, `N38` Balnazzar (`10813`) 30%,
+      `N39` General Drakkisath (`10363`) 30%, `N40` Prince Tortheldrin
+      (`11486`) 30%, `N41` Instructor Malicia (`10505`) 30%, `N42` Darkmaster
+      Gandling (`1853`) 30%, `N43` Lucifron (`12118`) 30%, `N44` Ragnaros
+      (`11502`) 30%, `N45` Nefarian (`11583`) 30%, `N46` Vaelastrasz (`13020`)
+      30%, `N47` Hakkar (`14834`) 30% and `N48` Prophet Skeram (`15263`) 30%.
+      Lower workbook chances were raised to the 30% project floor.
 - **Adds 48 scroll items** (`92900`–`92947`, one per new recipe): class `0`,
   subclass `6`, display `811`, stack `5`, tradeable (`bonding=0`),
   `RequiredSkill=0` so any customer can use them, `spellid_1` = recipe spell,
@@ -87,14 +87,15 @@ deployment steps.
   Agility and `C25072` Threat receive new custom formula items `92966`–`92976`
   (in that workbook order) teaching the existing base spell IDs. Existing base
   formula items and routes are preserved untouched. Vendor recovery formulas
-  use `Flags=0x02000000|0x40`; drop recovery formulas use `Flags=64` without
-  `conditions`. New sources:
+  are BoP and use `Flags=64`; drop recovery formulas are unbound (`bonding=0`)
+  and use `Flags=64` without `conditions`. New sources:
   - Vendors (BoP, Revered `6`, 10 g): `C25081`/`C25072` Lokhtos (`12944`);
     `C25082` Kania (`15419`); `C25083` Meilosh (`11557`); `C25079` Miranda
     (`11536`); `C25080` Rin'wosho (`14921`).
-  - Drops (BoU, no conditions): `C25086` Drakkisath (`10363`) 12%; `C25084`
-    Malicia (`10505`) 12%; `C25078` Lucifron (`12118`) 25%; `C25074`
-    Hydrospawn (`13280`) 12%; `C25073` Gandling (`1853`) 12%.
+  - Drops (unbound, no conditions, normalized to the 30% project floor):
+    `C25086` Drakkisath (`10363`) 30%; `C25084` Malicia (`10505`) 30%;
+    `C25078` Lucifron (`12118`) 30%; `C25074` Hydrospawn (`13280`) 30%;
+    `C25073` Gandling (`1853`) 30%.
   - All 11 adjusted recovered spells receive the workbook's vanilla reagent
     arrays and the level-60/55 approximation described above.
 - **Adjusts 40 existing classic recipes** (`C` rows in the workbook; includes
@@ -128,6 +129,23 @@ deployment steps.
   are added.** The three hidden spell power auras are server/client spell rows
   only.
 
+### Leveling mastery recipes implemented
+
+The profession also owns two leveling mastery tiers with **quality-4 BoP crafted items** (no `RequiredSkill` to equip), **BoP quest-reward patterns** (`Flags=64`, `bonding=1`), **BoP class-12 quest items** (`maxcount=1`, `SellPrice=0`) and 100% boss drops. The seven professions share the reusable mastery contract; this profession keeps its two mastery recipes and no new crafting material is introduced.
+
+| Tier | Level / skill / iLvl | Crafted item | Pattern reward | Quest item | Boss and dungeon | Recipe / SLA |
+|---|---|---|---|---|---|---|
+| `T1` | 30 / 150 / 40 | `93136` Master's Weapon Oil / Aceite de Arma del Maestro | `93138` Formula: Master's Weapon Oil / Fórmula: Aceite de Arma del Maestro | `93140` Amnennar's Frost Shard / Esquirla de Escarcha de Amnennar | `7358` Amnennar the Coldbringer in Razorfen Downs (100%) | `91223` / `31012` |
+| `T2` | 45 / 225 / 58 | `93137` Scroll of the Consecrated Weapon / Pergamino de Arma Consagrada | `93139` Formula: Scroll of the Consecrated Weapon / Fórmula: Pergamino de Arma Consagrada | `93141` Celebras's Arcane Essence / Esencia Arcana de Celebras | `12225` Celebras the Cursed in Maraudon (100%) | `91224` / `31013` |
+
+`NM01` is a one-hour temporary weapon oil (`Effect_1=54`, `SpellItemEnchantment` `4400`, all weapon subclasses): +10 spell power, +15 attack power and +6 Agility. `NM02` is a permanent weapon scroll (`Effect_1=53`, `SpellItemEnchantment` `4401`, `Flags=1` `ENCHANTMENT_CAN_SOULBOUND`, all weapon subclasses): +12 spell power, +18 attack power and +8 Agility, binding the target weapon. Both are BoP quality-4 crafted items, not direct Enchanting spellbook recipes: their crafting recipes use `Effect_1=24` create-item.
+
+- **Master NPC:** `90506` Enchantress Selune / Encantadora Selune (Master Enchanter / Maestra encantadora), fixed spawn GUID `900106` on map `0` at `(254.0, -1467.5, 55.45)`, orientation `4.5`, display ID `15505`, neutral faction `35`, `npcflag=2`, `unit_flags=2`, `AI=PassiveAI`; row in `creature_template`, `creature_template_model`, `creature_template_locale` (esES) and `creature`.
+- **Quest chain (`quest_template` / `quest_template_addon`):** breadcrumb `91118` offers at capital trainers `1317`, `3345` and ends at the master; tier trials `91119` and `91120` start and end at the master. `MinLevel`/`RequiredSkillID`/`RequiredSkillPoints` are `30/`333`/150` for breadcrumb and T1 and `45/`333`/225` for T2 (`PrevQuestID` chain breadcrumb → T1 → T2). Trials reward the tier pattern via `RewardItem1` and require the tier quest item via `RequiredItemId1`; all quests have English `quest_template` text and esES `quest_template_locale`, `quest_request_items_locale` and `quest_offer_reward_locale` text.
+- **Quest titles:** `91118` The Enchanter's Tower / La torre del encantador; `91119` The Frost Shard / La esquirla de escarcha; `91120` The Echo of Celebras / El eco de Celebras. The rebalance SQL sets the two capital trainer `creature_template.npcflag` rows to the absolute value `83` (gossip 1 + questgiver 2 + trainer 16 + profession trainer 64); `creature_queststarter` and `creature_questender` carry the exact relations.
+- **Loot and DBC rows:** `creature_loot_template` rows `(7358, 93140)` and `(12225, 93141)` use `Chance=100`, `MinCount=1`, `MaxCount=1`, `Reference=0`, `QuestRequired=0`, `LootMode=1` and `GroupId=0`. `Item.dbc` receives `93136`–`93141`, `Spell.dbc` receives `91223`–`91226`, `SkillLineAbility.dbc` receives `31012`–`31013`, and `SpellItemEnchantment.dbc` receives `4400`–`4401`; the SQL file contains matching `item_dbc`, `spell_dbc` and `skilllineability_dbc` overlays, and the four client MPQs are updated from the tracked DBCs.
+- **Crafting reagents:** T1 uses `11083`×3, `11082`×1; T2 uses `11137`×4, `11174`×2. All reagent IDs are existing base items; no new crafting material item is created.
+
 ## Ownership and files
 
 Paths are relative to the repository root unless explicitly noted.
@@ -150,13 +168,13 @@ Blocks are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md).
 
 | Namespace | Block / IDs | Status | Evidence / contract |
 |---|---|---|---|
-| `item_template` / `Item.dbc` | reserved `92900`–`92999`; used `92900`–`92976` | active | 77 items: 48 scrolls `92900`–`92947` (`N01`–`N48`) and 29 formulas `92948`–`92976` (`N31`–`N48` + 11 recovery) |
-| `spell_dbc` / `Spell.dbc` | reserved `91100`–`91199`; used `91100`–`91150` | active | 51 rows: 48 recipe spells `91100`–`91147`, 3 hidden school auras `91148`–`91150` |
-| `skilllineability_dbc` / `SkillLineAbility.dbc` | reserved `30900`–`30999`; used `30900`–`30947` | active | 48 recipe rows (skill `333`) |
-| `spellitemenchantment_dbc` / `SpellItemEnchantment.dbc` | reserved `4300`–`4399`; used `4300`–`4361` | active | 62 rows: 48 new recipe enchantments `4300`–`4347`, 14 private clones `4348`–`4361` |
+| `item_template` / `Item.dbc` | reserved `92900`–`92999`; used `92900`–`92976` plus mastery `93136`–`93141` | active | 83 items: 48 scrolls `92900`–`92947` (`N01`–`N48`), 29 formulas `92948`–`92976`, mastery oil/scroll `93136`–`93137`, formulas `93138`–`93139` and quest items `93140`–`93141` |
+| `spell_dbc` / `Spell.dbc` | reserved `91100`–`91199`; used `91100`–`91150` plus mastery block `91223`–`91226` | active | 55 rows: 48 recipe spells `91100`–`91147`, 3 hidden school auras `91148`–`91150`, mastery crafting recipes `91223`–`91224` and oil/scroll use spells `91225`–`91226` |
+| `skilllineability_dbc` / `SkillLineAbility.dbc` | reserved `30900`–`30999`; used `30900`–`30947` plus mastery `31012`–`31013` | active | 50 recipe rows (skill `333`) |
+| `spellitemenchantment_dbc` / `SpellItemEnchantment.dbc` | reserved `4300`–`4399` plus mastery `4400`–`4401` | active | 64 rows: 48 new recipe enchantments `4300`–`4347`, 14 private clones `4348`–`4361`, mastery weapon oil `4400` and permanent weapon scroll `4401` |
 | `npc_vendor` | existing vendors `11536`, `11557`, `12944`, `14921`, `15419`; formulas `92948`–`92953`, `92966`–`92976` | active | 12 new vendor rows; no new NPC IDs |
 | `creature_loot_template` | bosses `1853`, `10363`, `10505`, `10813`, `11486`, `11502`, `11583`, `12118`, `13020`, `13280`, `14834`, `15263`; formulas `92954`–`92965`, `92966`–`92976` subset | active | 17 new formula drop rows; no new creature IDs |
-| `conditions` | none | active | Intentionally no skill/spell conditions on new formula drops (workbook economy rule) |
+| `conditions` | none | active | New and recovery formula drops carry no loot conditions; all formula items are visible to every player |
 
 ID mapping:
 
@@ -215,7 +233,9 @@ checks remain pending because no DEV database is reachable in this host.
   rows and tracked DBC files). Deleting new IDs alone is insufficient because
   the 40 adjusted classic enchantments and 40 SLA rows remain changed; the
   golden rollback source is the pre-change base DBC/overlay rows backup or
-  inverse SQL for each affected ID. No base enchantment rows are mutated
+  inverse SQL for each affected ID. Mastery additionally affects 2
+  `creature_template` trainer rows (`1317`/`3345` `npcflag` 83/83), whether
+  applying the tracked base values or rolling back the questgiver flags. No base enchantment rows are mutated
   (changed effects use new clone IDs `4348`–`4361`).
 - AH Bot Plus operational rule: keep the new formula/scroll items
   (`92900`–`92976`) and raid-sourced materials out of artificial AHBot
@@ -228,18 +248,18 @@ checks remain pending because no DEV database is reachable in this host.
 
 | Asset / DBC | Records / rows | Server / client requirement | Evidence or deployment status |
 |---|---|---|---|
-| `Item.dbc` | 77 new rows `92900`–`92976` | Required on server and both root client patches | Present in tracked `dbc/Item.dbc` and both root patches; deployment unverified |
-| `Spell.dbc` | 51 new rows `91100`–`91150`; 40 existing rows receive reagent/`BaseLevel`/clone/description and 15 description updates | Required on server and client | Present in tracked bilingual `dbc/Spell.dbc` and both byte-identical locale patches; deployment unverified |
-| `SkillLineAbility.dbc` | 48 new rows `30900`–`30947` (Enchanting `333`); 40 existing rows update `MinSkillLineRank` | Required on server and both root client patches | Present in tracked DBC and both root patches; deployment unverified |
+| `Item.dbc` | 83 new rows `92900`–`92976` and `93136`–`93141` | Required on server and both root client patches | Present in tracked `dbc/Item.dbc` and both root patches; deployment unverified |
+| `Spell.dbc` | 55 new rows `91100`–`91150` and `91223`–`91226`; 40 existing rows receive reagent/`BaseLevel`/clone/description updates | Required on server and client | Present in tracked bilingual `dbc/Spell.dbc` and both byte-identical locale patches; deployment unverified |
+| `SkillLineAbility.dbc` | 50 new rows `30900`–`30947` and `31012`–`31013` (Enchanting `333`); 40 existing rows update `MinSkillLineRank` | Required on server and both root client patches | Present in tracked DBC and both root patches; deployment unverified |
 | `SpellItemEnchantment.dbc` | 62 new rows `4300`–`4361` | Required on server and both root client patches | Present in tracked DBC and both root patches; deployment unverified |
-| `spellitemenchantment_dbc` SQL overlay | 62 rows `4300`–`4361` | Server world-table overlay matching the DBC | Present in `classic_enchanting_recipes.sql`; live application pending |
-| `item_dbc` SQL overlay | 77 rows `92900`–`92976` | Server world-table overlay matching `Item.dbc` | Present in `classic_enchanting_recipes.sql`; live application pending |
+| `spellitemenchantment_dbc` SQL overlay | 64 rows `4300`–`4361` and `4400`–`4401` | Server world-table overlay matching the DBC | Present in `classic_enchanting_recipes.sql`; live application pending |
+| `item_dbc` SQL overlay | 83 rows `92900`–`92976` and `93136`–`93141` | Server world-table overlay matching `Item.dbc` | Present in `classic_enchanting_recipes.sql`; live application pending |
 
 - Locale coverage: `item_template_locale` esES names/descriptions for all 77
   new items (scrolls `Pergamino: …`, formulas `Fórmula: …`); `Spell.dbc`
-  enUS/esES names and descriptions for all 51 new spells and updated
+  enUS/esES names and descriptions for all 55 new spells and updated
   descriptions for 15 adjusted/effect-changed classic spells;
-  `SpellItemEnchantment.dbc` enUS/esES names for all 62 rows. New rows write
+  `SpellItemEnchantment.dbc` enUS/esES names for all 64 rows. New rows write
   Spanish only to real client slots `+0`/`+6` in tracked DBC and duplicate it
   into positional `+6` and SQL-labeled `*_Lang_esES` `+9` columns in overlays.
 - Visual/UI assets: scrolls reuse display `811`; formulas reuse display
@@ -289,6 +309,13 @@ Performed in this repository checkout:
   `SkillLineAbility.dbc`, `SpellItemEnchantment.dbc` and `Spell.dbc`, and
   locale patch `compare --byte-identical --fail-on-diff` passed.
 
+### Mastery validation performed
+
+- [x] `scripts/agent/validate_profession_feature.py --spec scripts/agent/profession_specs/classic-enchanting-1-300.json` enforces the mastery contract: quality-4 BoP crafted items (ilvl 40/58, no RequiredSkill), BoP quest-reward patterns (`Flags=64`), BoP class-12 quest items, 100% boss loot rows, master NPC template/model/locale/spawn, quest skill/level/chain/relations, trainer `npcflag` updates, SLA `MinSkillLineRank` 150/225, English/Spanish localized texts, and Mastery-specific item/spell mechanics.
+- [x] `python -m unittest discover -s scripts/tests -v` passed; `bash scripts/apply-db-world.sh --validate` passed; all four client MPQ archives validated and the two locale patches remained byte-identical.
+- [ ] Live DEV application, server DBC deployment and in-game mastery checks remain pending human validation.
+
+
 Pending human/live checks:
 
 - [ ] Apply the world SQL manifest to `acore_world` twice and inspect rows and
@@ -299,8 +326,9 @@ Pending human/live checks:
   artificial listings per the workbook's economy rule.
 - [ ] Verify in DEV: trainer templates `621`/`622`/`623` costs and cumulative
   availability of `N01`–`N30`; all 6 vendor formulas (reputation/price/BoP),
-  12 drop formulas (`N37`–`N48` BoU, no conditions, one shared roll, visible to
-  non-enchanters) and 11 recovery sources (6 vendor BoP/5 drop BoU); no
+  12 drop formulas (`N37`–`N48` unbound, no conditions, one shared roll,
+  visible to non-enchanters) and 11 recovery sources (6 vendor BoP/5 drop
+  unbound); no
   automatic discovery of `N31`–`N48`.
 - [ ] In-game acceptance matrix: all 48 new crafts and 40 adjusted recipes in
   `enUS`/`esES`; target slot/weapon/shield masks, `BaseLevel` floors and

@@ -7,21 +7,27 @@ deployment steps.
 
 ## Design contract
 
-- Adds **74 new trainer- or vendor-taught Jewelcrafting recipes and crafted
-  items** (`J001`–`J074`) covering skill 1–300 and character level 5–60, with
+- Adds **74 new trainer-, vendor- or boss-drop-obtained Jewelcrafting recipes
+  and crafted items** (`J001`–`J074`) covering skill 1–300 and character
+  level 5–60, with
   English/Spanish names, fixed stats, resistances, materials and reused model
   display IDs from the source design workbook.
   - 53 recipes (`J001`–`J053`) are taught by standard Jewelcrafting trainers
-    `111`, `112` and `113` with no specialization restriction. Reviewed against
+    `111`, `112` and `113` with no specialization restriction, using cumulative
+    tiers: `111` teaches the 12 recipes with minimum skill <=75 (`J001`–`J012`),
+    `112` teaches the 21 recipes <=150 (`J001`–`J021`) and `113` teaches all 53
+    recipes (`J001`–`J053`), for 86 `trainer_spell` rows. Reviewed against
     Grimfeather `mod-individual-progression`
     (`data/sql/world/base/professions.sql`): that module does not remap
     Jewelcrafting trainer IDs (it only reassigns the classic gathering/crafting
     professions to 6xx templates), so `111`/`112`/`113` remain unchanged; its
     optional phasing SQL hides Jewelcrafting trainers/vendors until TBC.
-  - 21 recipes (`J054`–`J074`) are taught by **bind-on-pickup design items**
-    (`Boceto: …` in Spanish). The 15 rare designs (`J054`–`J068`) cost 5 gold
-    from reputation vendors; the six epic designs (`J069`–`J074`) drop from
-    Molten Core bosses at 100% with quantity 1.
+  - 21 recipes (`J054`–`J074`) are taught by design items (`Boceto: …` in
+    Spanish). The 15 rare designs (`J054`–`J068`) are BoP and cost 5 gold from
+    reputation vendors; the six epic designs (`J069`–`J074`) are unbound
+    (`bonding=0`) and drop from Molten Core bosses at 35% with quantity 1
+    (inside the project 30–50% boss recipe drop band). All design items are
+    visible to every player (`Flags=64`, without `HIDE_UNUSABLE_RECIPE`).
 - Adds **21 design recipe items** (`92474`–`92494`) using the native recipe
   item pattern: class `9` / subclass `10`, `spellid_1=483` (trigger `0`) and
   `spellid_2=<recipe spell>` (trigger `6`), `RequiredSkill=755`, and
@@ -31,8 +37,8 @@ deployment steps.
     and `11536`.
   - Thorium Brotherhood (`59`) Honored (`5`): `J066`; sold by `12944`.
   - Cenarion Circle (`609`) Honored (`5`): `J067`; sold by `15179` Mishta.
-  - Molten Core boss drops for epic designs `J069`–`J074` (BoP, 100% chance,
-    quantity 1, no vendor/reputation/price requirement):
+  - Molten Core boss drops for epic designs `J069`–`J074` (unbound, 35%
+    chance, quantity 1, no vendor/reputation/price requirement):
     - Lucifron (`12118`) → `J069`;
     - Magmadar (`11982`) → `J070`;
     - Gehennas (`12259`) → `J071`;
@@ -68,11 +74,31 @@ deployment steps.
     excluded from the count.
 - **Deliberate deviation from the workbook:** the workbook's phase restriction
   for the six epic rings is not implemented; the six epic recipes are obtained
-  as 100% BoP drops from six Molten Core bosses instead of being sold by the
-  Thorium Brotherhood vendor. No core patch or module is added. Vendor stock
-  for the rare designs is unlimited (`maxcount=0`, `incrtime=0`).
+  as 35% unbound drops from six Molten Core bosses instead of being sold by the
+  Thorium Brotherhood vendor (normalized from 100% to the project 30–50% boss
+  recipe drop band). No core patch or module is added. Vendor stock for the
+  rare designs is unlimited (`maxcount=0`, `incrtime=0`).
+- **Skill-up curve:** `SkillLineAbility` uses `Low = min(minimum + 10, 299)` and
+  `High = min(minimum + 30, 300)`, clamped to the classic `300` cap.
 - No new module, core source patch, temporary enhancement or new client
   texture/model is included.
+
+### Leveling mastery recipes implemented
+
+The profession also owns two leveling mastery tiers with **quality-4 BoP crafted items** (no `RequiredSkill` to equip), **BoP quest-reward patterns** (`Flags=64`, `bonding=1`), **BoP class-12 quest items** (`maxcount=1`, `SellPrice=0`) and 100% boss drops. The seven professions share the reusable mastery contract; this profession keeps its two mastery recipes and no new crafting material is introduced.
+
+| Tier | Level / skill / iLvl | Crafted item | Pattern reward | Quest item | Boss and dungeon | Recipe / SLA |
+|---|---|---|---|---|---|---|
+| `T1` | 30 / 150 / 40 | `93130` Expert Artisan's Ring / Anillo del Artesano Experto | `93132` Design: Expert Artisan's Ring / Boceto: Anillo del Artesano Experto | `93134` Charged Quartz Core / Núcleo de Cuarzo Cargado | `6235` Electrocutioner 6000 in Gnomeregan (100%) | `91220` / `31010` |
+| `T2` | 45 / 225 / 58 | `93131` Master Jeweler's Signet / Sello del Joyero Maestro | `93133` Design: Master Jeweler's Signet / Boceto: Sello del Joyero Maestro | `93135` Sandfury Blood Ruby / Rubí de Sangre de Arena | `7267` Chief Ukorz Sandscalp in Zul'Farrak (100%) | `91221` / `31011` |
+
+`JM01` is a unique-equipped ring with +8 Strength, Agility, Intellect and Stamina, +5 hit rating and +5 critical strike rating. `JM02` is a unique-equipped trinket with +10 to all five primary attributes and a 3-minute on-use spell `91222` restoring 450 health and 300 mana (`Effect_1=10` heal, `Effect_2=30` energize); cooldown is stored in `item_template.spellcooldown_1=180000`.
+
+- **Master NPC:** `90505` Eldra Gemwright / Eldra Tallagema (Master Jeweler / Maestra joyera), fixed spawn GUID `900105` on map `1` at `(-4691.0, -2353.0, 101.32)`, orientation `4.0`, display ID `1543`, neutral faction `35`, `npcflag=2`, `unit_flags=2`, `AI=PassiveAI`; row in `creature_template`, `creature_template_model`, `creature_template_locale` (esES) and `creature`.
+- **Quest chain (`quest_template` / `quest_template_addon`):** breadcrumb `91115` offers at capital trainers `19778`, `19775` and ends at the master; tier trials `91116` and `91117` start and end at the master. `MinLevel`/`RequiredSkillID`/`RequiredSkillPoints` are `30/`755`/150` for breadcrumb and T1 and `45/`755`/225` for T2 (`PrevQuestID` chain breadcrumb → T1 → T2). Trials reward the tier pattern via `RewardItem1` and require the tier quest item via `RequiredItemId1`; all quests have English `quest_template` text and esES `quest_template_locale`, `quest_request_items_locale` and `quest_offer_reward_locale` text.
+- **Quest titles:** `91115` The Jeweler's Mine / La mina del orfebre; `91116` The Crackling Stone / La piedra que chisporrotea; `91117` The Sandfury Ruby / El rubí de los Sandfury. The rebalance SQL sets the two capital trainer `creature_template.npcflag` rows to the absolute value `83` (gossip 1 + questgiver 2 + trainer 16 + profession trainer 64); `creature_queststarter` and `creature_questender` carry the exact relations.
+- **Loot and DBC rows:** `creature_loot_template` rows `(6235, 93134)` and `(7267, 93135)` use `Chance=100`, `MinCount=1`, `MaxCount=1`, `Reference=0`, `QuestRequired=0`, `LootMode=1` and `GroupId=0`. `Item.dbc` receives `93130`–`93135`, `Spell.dbc` receives `91220`–`91222`, `SkillLineAbility.dbc` receives `31010`–`31011`; the SQL file contains matching `item_dbc`, `spell_dbc` and `skilllineability_dbc` overlays, and the four client MPQs are updated from the tracked DBCs.
+- **Crafting reagents:** T1 uses `3575`×4, `1529`×2, `20963`×1; T2 uses `7069`×2, `7909`×2, `21752`×1. All reagent IDs are existing base items; no new crafting material item is created.
 
 ## Ownership and files
 
@@ -96,11 +122,11 @@ Blocks are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md).
 
 | Namespace | Block / IDs | Status | Evidence / contract |
 |---|---|---|---|
-| `item_template` / `Item.dbc` | reserved `92400`–`92499`; used `92400`–`92494` | active | 95 items: crafted `92400`–`92473`, designs `92474`–`92494`; tracked DBC and root patches |
-| `spell_dbc` / `Spell.dbc` | reserved `90400`–`90499`; used `90400`–`90473` | active | 74 new recipe spells in SQL overlay, tracked DBC and both locale patches |
-| `skilllineability_dbc` / `SkillLineAbility.dbc` | reserved `30400`–`30499`; used `30400`–`30473` | active | 74 recipe rows (skill `755`) in SQL overlay, tracked DBC and root patches |
+| `item_template` / `Item.dbc` | reserved `92400`–`92499`; used `92400`–`92494` plus mastery `93130`–`93135` | active | 101 items: crafted `92400`–`92473`, designs `92474`–`92494`, mastery crafted `93130`–`93131`, designs `93132`–`93133` and quest items `93134`–`93135`; tracked DBC and root patches |
+| `spell_dbc` / `Spell.dbc` | reserved `90400`–`90499`; used `90400`–`90473` plus mastery block `91220`–`91222` | active | 77 spell rows: 76 recipe spells (including `91220`–`91221`) and mastery trinket use `91222` in SQL overlay, tracked DBC and both locale patches |
+| `skilllineability_dbc` / `SkillLineAbility.dbc` | reserved `30400`–`30499`; used `30400`–`30473` plus mastery `31010`–`31011` | active | 76 recipe rows (skill `755`) in SQL overlay, tracked DBC and root patches |
 | `itemlimitcategory_dbc` / `ItemLimitCategory.dbc` | reserved `100`–`199`; used `100` | active | new category with `Quantity=1` for the six epic rings; base tracked DBC ends at `85`, so `100` is the next 100-aligned boundary under ADR-0008 |
-| `creature_loot_template` | existing Molten Core bosses `12118`, `11982`, `12259`, `12057`, `12264`, `12056`, items `92489`–`92494` | active | six new 100% recipe drop rows; not a new ID namespace |
+| `creature_loot_template` | existing Molten Core bosses `12118`, `11982`, `12259`, `12057`, `12264`, `12056`, items `92489`–`92494` | active | six new 35% recipe drop rows; not a new ID namespace |
 | `npc_vendor` | existing vendors `10856`, `10857`, `11536`, `12944`, `15179`, items `92474`–`92488` | active | 41 new vendor rows for rare designs; no new NPC IDs |
 
 New IDs follow the source key number (`Jnnn`): crafted item
@@ -127,9 +153,9 @@ SkillLineAbility `30400 + (nnn - 1)`, and design item
   `12057`, `12264`, `12056`.
 - Recipes use spell effect `24` (`SPELL_EFFECT_CREATE_ITEM`) with
   `EffectItemType_1` pointing to the crafted item. SkillLineAbility uses
-  `MinSkillLineRank = minimum skill`, `TrivialSkillLineRankLow = minimum + 10`
-  (yellow), `TrivialSkillLineRankHigh = minimum + 30` (gray) and
-  `AcquireMethod = 0`.
+  `MinSkillLineRank = minimum skill`, `TrivialSkillLineRankLow = min(minimum + 10,
+  High - 1)` (yellow), `TrivialSkillLineRankHigh = min(minimum + 30, 300)` (gray)
+  and `AcquireMethod = 0`.
 - `classic_jewelry_rebalance.sql` applies absolute idempotent updates to 28
   existing `item_template` rows (stat columns only) and inserts/updates 38
   existing recipe `spell_dbc` rows (reagent columns only). Existing spell
@@ -153,13 +179,13 @@ SkillLineAbility `30400 + (nnn - 1)`, and design item
 
 | Asset / DBC | Records / rows | Server / client requirement | Evidence or deployment status |
 |---|---|---|---|
-| `Item.dbc` | 95 new rows `92400`–`92494` | Required on server and both root client patches | Present in tracked `dbc/Item.dbc` and both root patches; deployment unverified |
-| `Spell.dbc` | 74 new rows `90400`–`90473`; 38 existing recipe rows with updated reagents | Required on server and client | Present in tracked bilingual `dbc/Spell.dbc` and both byte-identical locale patches; deployment unverified |
-| `SkillLineAbility.dbc` | 74 new rows `30400`–`30473` (Jewelcrafting `755`) | Required on server and both root client patches | Present in tracked DBC and both root patches; deployment unverified |
+| `Item.dbc` | 101 new rows `92400`–`92494` and `93130`–`93135` | Required on server and both root client patches | Present in tracked `dbc/Item.dbc` and both root patches; deployment unverified |
+| `Spell.dbc` | 77 new rows `90400`–`90473` and `91220`–`91222`; 38 existing recipe rows with updated reagents | Required on server and client | Present in tracked bilingual `dbc/Spell.dbc` and both byte-identical locale patches; deployment unverified |
+| `SkillLineAbility.dbc` | 76 new rows `30400`–`30473` and `31010`–`31011` (Jewelcrafting `755`) | Required on server and both root client patches | Present in tracked DBC and both root patches; deployment unverified |
 | `ItemLimitCategory.dbc` | 1 new row `100` (`Quantity=1`) | Required on server and both root client patches | Present in tracked DBC and added to both root patches; deployment unverified |
 | `itemlimitcategory_dbc` SQL overlay | row `100` | Server world-table overlay matching the DBC | Present in `classic_jewelry_recipes.sql`; live application pending |
 
-- Locale coverage: `item_template_locale` esES rows for all 95 new items;
+- Locale coverage: `item_template_locale` esES rows for all 101 new items;
   design names use `Boceto: <nombre>` and descriptions
   `Te enseña a crear <nombre>.`; `Spell.dbc` enUS/esES names for all 74 new
   recipes. New Spell rows write Spanish only to the real client slot `+6`
@@ -195,7 +221,7 @@ Performed in this repository checkout:
   checkout).
 - [x] Generated SQL row/column counts checked: 95 items, 95 locales, 95 item
   DBC rows, 74 new recipe spells, 74 SkillLineAbility rows, 1
-  ItemLimitCategory overlay row, 159 trainer rows, 41 vendor rows, 6 Molten
+  ItemLimitCategory overlay row, 86 trainer rows, 41 vendor rows, 6 Molten
   Core boss loot rows, 28 item updates and 38 recipe reagent updates; all
   recipe reagents contiguous and unique; 28 changed items use only stat
   columns; 38 recipe updates use only reagent columns.
@@ -219,6 +245,13 @@ Performed in this repository checkout:
   archives and `compare --byte-identical --fail-on-diff` passed for the locale
   pair.
 
+### Mastery validation performed
+
+- [x] `scripts/agent/validate_profession_feature.py --spec scripts/agent/profession_specs/classic-jewelry-1-300.json` enforces the mastery contract: quality-4 BoP crafted items (ilvl 40/58, no RequiredSkill), BoP quest-reward patterns (`Flags=64`), BoP class-12 quest items, 100% boss loot rows, master NPC template/model/locale/spawn, quest skill/level/chain/relations, trainer `npcflag` updates, SLA `MinSkillLineRank` 150/225, English/Spanish localized texts, and Mastery-specific item/spell mechanics.
+- [x] `python -m unittest discover -s scripts/tests -v` passed; `bash scripts/apply-db-world.sh --validate` passed; all four client MPQ archives validated and the two locale patches remained byte-identical.
+- [ ] Live DEV application, server DBC deployment and in-game mastery checks remain pending human validation.
+
+
 Pending human/live checks:
 
 - [ ] Apply the world SQL manifest to `acore_world` twice and inspect rows and
@@ -226,9 +259,10 @@ Pending human/live checks:
 - [ ] Deploy updated server DBC files to `env/dist/bin/dbc` (including
       `ItemLimitCategory.dbc`) and test both regular and HD clients with
       `enUS`/`esES` patches.
-- [ ] In-game acceptance matrix: trainer learning costs/skill-ups for
-      `J001`–`J053`, faction vendor reputation visibility and design learning
-      for `J054`–`J068`, Molten Core boss design drops for `J069`–`J074`,
+- [ ] In-game acceptance matrix: cumulative trainer tiers `111`/`112`/`113`
+      and learning costs/skill-ups for `J001`–`J053`, faction vendor reputation
+      visibility and design learning for `J054`–`J068`, unbound Molten Core
+      boss design drops visible to all players for `J069`–`J074`,
       all material consumption, crafted item stats/resistances/required skill,
       unique-equipped per item and one-of-six epic category limit, disenchant
       behavior, vendor sale/trade/mail/auction of epic rings, item locales and
@@ -248,7 +282,9 @@ Pending human/live checks:
   Re-check generated rows after upstream/client baseline updates.
 - Removal/rollback: delete owned new rows/blocks, restore tracked DBC and
   patch archives from the previous revision, and restore the 28 affected
-  base `item_template` rows plus the 38 modified `spell_dbc` rows from backup
+  base `item_template` rows plus the 38 modified `spell_dbc` rows and the 2
+  affected `creature_template` trainer rows (`19778`/`19775` `npcflag` 83/83)
+  from backup
   or inverse SQL. No module or core patch is involved.
 - Evidence labels: repository assets are TRACKED/static-validated; live
   database, client patch installation and in-game behavior remain UNKNOWN

@@ -9,24 +9,66 @@
   ],
   "ranges": {
     "item_template": [
-      92200,
-      92311
+      [
+        92200,
+        92351
+      ],
+      [
+        93104,
+        93105
+      ],
+      [
+        93142,
+        93153
+      ]
     ],
     "item_template_locale": [
-      92200,
-      92311
+      [
+        92200,
+        92351
+      ],
+      [
+        93104,
+        93105
+      ],
+      [
+        93142,
+        93153
+      ]
     ],
     "item_dbc": [
-      92200,
-      92311
+      [
+        92200,
+        92351
+      ],
+      [
+        93104,
+        93105
+      ],
+      [
+        93142,
+        93153
+      ]
     ],
     "spell_dbc": [
-      90200,
-      90324
+      [
+        90200,
+        90344
+      ],
+      [
+        91227,
+        91232
+      ]
     ],
     "skilllineability_dbc": [
-      30200,
-      30311
+      [
+        30200,
+        30331
+      ],
+      [
+        31014,
+        31019
+      ]
     ],
     "spellitemenchantment_dbc": [
       3900,
@@ -100,6 +142,13 @@
         "ReagentCount_7",
         "ReagentCount_8"
       ]
+    },
+    "creature_template": {
+      "count": 3,
+      "allowed_columns": [
+        "npcflag"
+      ],
+      "target_column": "entry"
     }
   },
   "sql": {
@@ -118,13 +167,28 @@
     ]
   },
   "expected_counts": {
-    "item_template": 112,
-    "item_template_locale": 112,
-    "item_dbc": 112,
-    "spell_dbc": 125,
-    "skilllineability_dbc": 112,
+    "item_template": 166,
+    "item_template_locale": 166,
+    "item_dbc": 166,
+    "spell_dbc": 151,
+    "skilllineability_dbc": 138,
     "spellitemenchantment_dbc": 10,
-    "trainer_spell": 173
+    "trainer_spell": 173,
+    "npc_vendor": 10,
+    "creature_loot_template": 12,
+    "creature_template": 1,
+    "creature_template_model": 1,
+    "creature_template_locale": 1,
+    "creature": 1,
+    "creature_queststarter": 4,
+    "creature_questender": 3,
+    "quest_template": 3,
+    "quest_template_addon": 3,
+    "quest_template_locale": 3,
+    "quest_request_items": 3,
+    "quest_request_items_locale": 3,
+    "quest_offer_reward": 3,
+    "quest_offer_reward_locale": 3
   },
   "trainer_recipe_sets": {
     "616": [
@@ -149,5 +213,347 @@
         90311
       ]
     ]
+  },
+  "classic_skill_cap": 300,
+  "classic_skill_thresholds": [
+    10,
+    30
+  ],
+  "extra_recipe_spell_ranges": [
+    [
+      90325,
+      90344
+    ],
+    [
+      91227,
+      91232
+    ]
+  ],
+  "recipe_item_subclass": 4,
+  "recipe_item_use_spell": 483,
+  "recipe_item_learn_trigger": 6,
+  "recipe_item_binding_overrides": {},
+  "extra_tables": [
+    "npc_vendor",
+    "creature_loot_template",
+    "creature_template",
+    "creature_template_model",
+    "creature_template_locale",
+    "creature",
+    "creature_queststarter",
+    "creature_questender",
+    "quest_template",
+    "quest_template_addon",
+    "quest_template_locale",
+    "quest_request_items",
+    "quest_request_items_locale",
+    "quest_offer_reward",
+    "quest_offer_reward_locale"
+  ],
+  "vendor_recipes": {
+    "90325": {
+      "recipe_item": 92330,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 6,
+      "buy_price": 100000
+    },
+    "90326": {
+      "recipe_item": 92331,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 7,
+      "buy_price": 200000
+    },
+    "90327": {
+      "recipe_item": 92332,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 7,
+      "buy_price": 200000
+    },
+    "90328": {
+      "recipe_item": 92333,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 120000
+    },
+    "90329": {
+      "recipe_item": 92334,
+      "vendors": [
+        15179
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 6,
+      "buy_price": 100000
+    },
+    "90330": {
+      "recipe_item": 92335,
+      "vendors": [
+        13278
+      ],
+      "required_reputation_faction": 749,
+      "required_reputation_rank": 7,
+      "buy_price": 200000
+    },
+    "90331": {
+      "recipe_item": 92336,
+      "vendors": [
+        14921
+      ],
+      "required_reputation_faction": 270,
+      "required_reputation_rank": 6,
+      "buy_price": 120000
+    },
+    "90332": {
+      "recipe_item": 92337,
+      "vendors": [
+        15179
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 7,
+      "buy_price": 150000
+    },
+    "90343": {
+      "recipe_item": 92348,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 6,
+      "buy_price": 150000
+    },
+    "90344": {
+      "recipe_item": 92349,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 7,
+      "buy_price": 200000
+    }
+  },
+  "recipe_drops": {
+    "90333": {
+      "recipe_item": 92338,
+      "entries": [
+        12057
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90334": {
+      "recipe_item": 92339,
+      "entries": [
+        12056
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90335": {
+      "recipe_item": 92340,
+      "entries": [
+        12017
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90336": {
+      "recipe_item": 92341,
+      "entries": [
+        14020
+      ],
+      "chance": 30,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90337": {
+      "recipe_item": 92342,
+      "entries": [
+        11583
+      ],
+      "chance": 30,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90338": {
+      "recipe_item": 92343,
+      "entries": [
+        15348
+      ],
+      "chance": 30,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90339": {
+      "recipe_item": 92344,
+      "entries": [
+        15339
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90340": {
+      "recipe_item": 92345,
+      "entries": [
+        15509
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90341": {
+      "recipe_item": 92346,
+      "entries": [
+        15299
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90342": {
+      "recipe_item": 92347,
+      "entries": [
+        15276
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    }
+  },
+  "require_boe_crafted_equipment": true,
+  "recipe_item_ranges": [
+    [
+      92330,
+      92349
+    ],
+    [
+      93143,
+      93143
+    ],
+    [
+      93145,
+      93145
+    ],
+    [
+      93147,
+      93147
+    ],
+    [
+      93149,
+      93149
+    ],
+    [
+      93151,
+      93151
+    ],
+    [
+      93153,
+      93153
+    ]
+  ],
+  "loot_drops": [
+    {
+      "entry": 3975,
+      "item": 93104,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "entry": 2748,
+      "item": 93105,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    }
+  ],
+  "mastery": {
+    "tiers": {
+      "t1": {
+        "level": 30,
+        "skill": 150,
+        "item_level": 40,
+        "recipe_spell": 91227,
+        "crafted_item": 93142,
+        "pattern_item": 93143,
+        "quest_item": 93104,
+        "quest": 91101,
+        "boss": 3975,
+        "display_id": 25157,
+        "alternatives": [
+          {
+            "crafted_item": 93144,
+            "pattern_item": 93145,
+            "recipe_spell": 91228,
+            "display_id": 27202
+          },
+          {
+            "crafted_item": 93146,
+            "pattern_item": 93147,
+            "recipe_spell": 91229,
+            "display_id": 28175
+          }
+        ]
+      },
+      "t2": {
+        "level": 45,
+        "skill": 225,
+        "item_level": 58,
+        "recipe_spell": 91230,
+        "crafted_item": 93148,
+        "pattern_item": 93149,
+        "quest_item": 93105,
+        "quest": 91102,
+        "boss": 2748,
+        "display_id": 26317,
+        "alternatives": [
+          {
+            "crafted_item": 93150,
+            "pattern_item": 93151,
+            "recipe_spell": 91231,
+            "display_id": 22892
+          },
+          {
+            "crafted_item": 93152,
+            "pattern_item": 93153,
+            "recipe_spell": 91232,
+            "display_id": 26864
+          }
+        ]
+      }
+    },
+    "breadcrumb_quest": 91100,
+    "breadcrumb_trainers": [
+      5511,
+      10266
+    ],
+    "master": {
+      "entry": 90500,
+      "guid": 900100,
+      "map": 0,
+      "x": -6084.0,
+      "y": -2932.0,
+      "z": 207.56,
+      "o": 2.8,
+      "display_id": 803,
+      "name_en": "Brak Fireforge",
+      "name_es": "Brak Forjafuego",
+      "title_en": "Master Blacksmith",
+      "title_es": "Maestro herrero"
+    }
   }
 }

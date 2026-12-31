@@ -6,7 +6,7 @@ Examples:
     python3 scripts/dbc_tool.py list dbc/Item.dbc --ids 90050 --layout Item.dbc
     python3 scripts/dbc_tool.py show dbc/Talent.dbc --id 1823
     python3 scripts/dbc_tool.py compare dbc/Spell.dbc installed/Spell.dbc --ids 90060-90061
-    python3 scripts/dbc_tool.py clone dbc/Item.dbc --ids 93001 --clone 90050 --output /tmp/Item.dbc --dry-run
+    python3 scripts/dbc_tool.py clone dbc/Item.dbc --ids 94100 --clone 90050 --output /tmp/Item.dbc --dry-run
 """
 
 from __future__ import annotations

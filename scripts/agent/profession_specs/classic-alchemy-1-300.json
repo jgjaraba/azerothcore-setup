@@ -9,39 +9,77 @@
   ],
   "ranges": {
     "item_template": [
-      92700,
-      92774
+      [
+        92700,
+        92774
+      ],
+      [
+        93118,
+        93123
+      ]
     ],
     "item_template_locale": [
-      92700,
-      92774
+      [
+        92700,
+        92774
+      ],
+      [
+        93118,
+        93123
+      ]
     ],
     "item_dbc": [
-      92700,
-      92774
+      [
+        92700,
+        92774
+      ],
+      [
+        93118,
+        93123
+      ]
     ],
     "spell_dbc": [
-      90800,
-      90931
+      [
+        90800,
+        90931
+      ],
+      [
+        91212,
+        91216
+      ]
     ],
     "skilllineability_dbc": [
-      30700,
-      30756
+      [
+        30700,
+        30756
+      ],
+      [
+        31006,
+        31007
+      ]
     ]
   },
   "recipe_spell_range": [
     90800,
     90856
   ],
-  "recipe_item_range": [
-    92757,
-    92774
-  ],
   "extra_tables": [
     "npc_vendor",
     "creature_loot_template",
-    "conditions",
-    "spell_group"
+    "spell_group",
+    "creature_template",
+    "creature_template_model",
+    "creature_template_locale",
+    "creature",
+    "creature_queststarter",
+    "creature_questender",
+    "quest_template",
+    "quest_template_addon",
+    "quest_template_locale",
+    "quest_request_items",
+    "quest_request_items_locale",
+    "quest_offer_reward",
+    "quest_offer_reward_locale"
   ],
   "classic_skill_cap": 300,
   "recipe_effect": 24,
@@ -124,7 +162,7 @@
       "entries": [
         1853
       ],
-      "chance": 25,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -133,7 +171,7 @@
       "entries": [
         10363
       ],
-      "chance": 25,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -142,7 +180,7 @@
       "entries": [
         13280
       ],
-      "chance": 20,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -214,7 +252,7 @@
       "entries": [
         9019
       ],
-      "chance": 25,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     }
@@ -263,6 +301,13 @@
         "ReqSkillRank"
       ],
       "target_column": "SpellId"
+    },
+    "creature_template": {
+      "count": 2,
+      "allowed_columns": [
+        "npcflag"
+      ],
+      "target_column": "entry"
     }
   },
   "sql": {
@@ -281,16 +326,28 @@
     ]
   },
   "expected_counts": {
-    "item_template": 75,
-    "item_template_locale": 75,
-    "item_dbc": 75,
-    "spell_dbc": 132,
-    "skilllineability_dbc": 57,
+    "item_template": 81,
+    "item_template_locale": 81,
+    "item_dbc": 81,
+    "spell_dbc": 137,
+    "skilllineability_dbc": 59,
     "trainer_spell": 60,
     "npc_vendor": 7,
-    "creature_loot_template": 11,
-    "conditions": 11,
-    "spell_group": 50
+    "creature_loot_template": 13,
+    "spell_group": 53,
+    "creature_template": 1,
+    "creature_template_model": 1,
+    "creature_template_locale": 1,
+    "creature": 1,
+    "creature_queststarter": 4,
+    "creature_questender": 3,
+    "quest_template": 3,
+    "quest_template_addon": 3,
+    "quest_template_locale": 3,
+    "quest_request_items": 3,
+    "quest_request_items_locale": 3,
+    "quest_offer_reward": 3,
+    "quest_offer_reward_locale": 3
   },
   "trainer_recipe_sets": {
     "611": [
@@ -311,5 +368,107 @@
         90838
       ]
     ]
+  },
+  "classic_skill_thresholds": [
+    10,
+    30
+  ],
+  "extra_recipe_spell_ranges": [
+    [
+      91212,
+      91212
+    ],
+    [
+      91213,
+      91213
+    ]
+  ],
+  "recipe_item_ranges": [
+    [
+      92757,
+      92774
+    ],
+    [
+      93120,
+      93121
+    ]
+  ],
+  "loot_drops": [
+    {
+      "entry": 8567,
+      "item": 93122,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "entry": 13282,
+      "item": 93123,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    }
+  ],
+  "mastery": {
+    "tiers": {
+      "t1": {
+        "level": 30,
+        "skill": 150,
+        "item_level": 40,
+        "recipe_spell": 91212,
+        "crafted_item": 93118,
+        "pattern_item": 93120,
+        "quest_item": 93122,
+        "quest": 91110,
+        "boss": 8567
+      },
+      "t2": {
+        "level": 45,
+        "skill": 225,
+        "item_level": 58,
+        "recipe_spell": 91213,
+        "crafted_item": 93119,
+        "pattern_item": 93121,
+        "quest_item": 93123,
+        "quest": 91111,
+        "boss": 13282
+      }
+    },
+    "breadcrumb_quest": 91109,
+    "breadcrumb_trainers": [
+      5499,
+      3347
+    ],
+    "master": {
+      "entry": 90503,
+      "guid": 900103,
+      "map": 0,
+      "x": -10439.5,
+      "y": -3794.0,
+      "z": 30.4,
+      "o": 5.0,
+      "display_id": 1562,
+      "name_en": "Apothecary Vex",
+      "name_es": "Boticario Vex",
+      "title_en": "Apothecary",
+      "title_es": "Boticario"
+    },
+    "item_use_spells": {
+      "t1": {
+        "spell": 91215
+      },
+      "t2": {
+        "spell": 91216
+      }
+    },
+    "spell_groups": {
+      "t1": [
+        2
+      ],
+      "t2": [
+        1,
+        2
+      ]
+    }
   }
 }

@@ -22,8 +22,10 @@ deployment steps.
     `professions.sql` deletes and recreates the `626`/`627`/`628` rows;
     reapply this feature's SQL after updating that module.
   - `I039`–`I056` are level-60 **schematics** (`Esquema: …` in Spanish, class
-    `9`, subclass `3`, display `15274`, BoP, `RequiredSkill=202` rank `300`,
-    `ITEM_FLAG_HIDE_UNUSABLE_RECIPE` `0x02000000` plus `0x40`). Branch
+    `9`, subclass `3`, display `15274`, `Flags=0x40` and `RequiredSkill=202`
+    rank `300`). All schematics are visible to every player, including those
+    without Engineering or the branch specialization. Vendor schematics are
+    BoP (`bonding=1`); boss-drop schematics are unbound (`bonding=0`). Branch
     schematics additionally carry `requiredspell` `20222`/`20219` so the
     incompatible specialization cannot learn them. No trainer or automatic
     discovery teaches them.
@@ -34,17 +36,17 @@ deployment steps.
       Circle `609`, Friendly `4`, 3 gold; Revered `6`, 9 gold) sells
       `I043`/`I044`; Rin'wosho the Trader (`14921`, Zandalar Tribe `270`,
       Honored `5`, 6 gold) sells `I049`/`I050`.
-    - **10 boss-drop schematics:** `I045` Golem Lord Argelmach (`8983`) 25%,
-      `I046` Darkmaster Gandling (`1853`) 25%, `I047` General Drakkisath
-      (`10363`) 30%, `I048` Cannon Master Willey (`10997`) 25%, `I051`
-      Golemagg (`11988`) 45%, `I052` Garr (`12057`) 40%, `I053` Chromaggus
-      (`14020`) 50%, `I054` Broodlord Lashlayer (`12017`) 45%, `I055`
-      Ossirian (`15339`) 50% and `I056` Kurinnaxx (`15348`) 40%. Each row is
-      one shared roll per kill, maximum one copy. All ten carry a native
-      `conditions` `CONDITION_SKILL` row (`202` >= `300`), and the
-      branch-gated `I052`/`I053` also carry a `CONDITION_SPELL` row
-      (`20222`/`20219`) in the same `ElseGroup` (conditions in one group are
-      ANDed). BoP recipe visibility and the known-recipe check remain native.
+    - **10 boss-drop schematics (all in the project 30–50% boss recipe drop
+      band):** `I045` Golem Lord Argelmach (`8983`) 30%, `I046` Darkmaster
+      Gandling (`1853`) 30%, `I047` General Drakkisath (`10363`) 30%, `I048`
+      Cannon Master Willey (`10997`) 30%, `I051` Golemagg (`11988`) 45%,
+      `I052` Garr (`12057`) 40%, `I053` Chromaggus (`14020`) 50%, `I054`
+      Broodlord Lashlayer (`12017`) 45%, `I055` Ossirian (`15339`) 50% and
+      `I056` Kurinnaxx (`15348`) 40%. Workbook chances below 30% were raised to
+      30% by the global normalization. Each row is one shared roll per kill,
+      maximum one copy, with no loot `conditions`; the schematics are visible
+      and lootable by every player. Branch learning restrictions for
+      `I052`/`I053` remain on the schematic's `requiredspell` (`20222`/`20219`).
 - **Branches and crafting:** common recipes are available to any engineer;
   branch trainer/schematic acquisition is restricted by `ReqAbility1` /
   `requiredspell`. Branch trinkets (`I022`, `I026`, `I027`, `I035`, `I036`,
@@ -167,19 +169,36 @@ deployment steps.
 - No new crafting materials, NPCs, modules or core source patches are added.
   The only new summon NPC template is `90400` for the maintenance service.
 
+### Leveling mastery recipes implemented
+
+The profession also owns two leveling mastery tiers with **quality-4 BoP crafted items** (no `RequiredSkill` to equip), **BoP quest-reward patterns** (`Flags=64`, `bonding=1`), **BoP class-12 quest items** (`maxcount=1`, `SellPrice=0`) and 100% boss drops. The seven professions share the reusable mastery contract; this profession keeps its two mastery recipes and no new crafting material is introduced.
+
+| Tier | Level / skill / iLvl | Crafted item | Pattern reward | Quest item | Boss and dungeon | Recipe / SLA |
+|---|---|---|---|---|---|---|
+| `T1` | 30 / 150 / 40 | `93124` Precision Goggles / Gafas de Precisión | `93126` Schematic: Precision Goggles / Esquema: Gafas de Precisión | `93128` Thermaplugg's Master Gear / Engranaje Maestro de Thermaplugg | `7800` Mekgineer Thermaplugg in Gnomeregan (100%) | `91217` / `31008` |
+| `T2` | 45 / 225 / 58 | `93125` Gadget Core / Núcleo de Artilugio | `93127` Schematic: Gadget Core / Esquema: Núcleo de Artilugio | `93129` Grimlok's Capacitor / Capacitor de Grimlok | `4854` Grimlok in Uldaman (100%) | `91218` / `31009` |
+
+`IM01` is cloth head armor (goggles) with +13 Agility, +13 Intellect, +11 Stamina, +7 hit rating and +7 critical strike rating. `IM02` is a unique-equipped trinket with +8 to all five primary attributes and a 3-minute on-use spell `91219` absorbing 600 damage for 15 seconds (`SpellItemEnchantment` not used; native `SPELL_AURA_SCHOOL_ABSORPTION` 69). Its cooldown is stored in `item_template.spellcooldown_1=180000`.
+
+- **Master NPC:** `90504` Nix Scrapspark / Nix Chispachatarra (Master Engineer / Maestro ingeniero), fixed spawn GUID `900104` on map `1` at `(-1331.5, 2674.0, 86.17)`, orientation `3.0`, display ID `6882`, neutral faction `35`, `npcflag=2`, `unit_flags=2`, `AI=PassiveAI`; row in `creature_template`, `creature_template_model`, `creature_template_locale` (esES) and `creature`.
+- **Quest chain (`quest_template` / `quest_template_addon`):** breadcrumb `91112` offers at capital trainers `5518`, `3412` and ends at the master; tier trials `91113` and `91114` start and end at the master. `MinLevel`/`RequiredSkillID`/`RequiredSkillPoints` are `30/`202`/150` for breadcrumb and T1 and `45/`202`/225` for T2 (`PrevQuestID` chain breadcrumb → T1 → T2). Trials reward the tier pattern via `RewardItem1` and require the tier quest item via `RequiredItemId1`; all quests have English `quest_template` text and esES `quest_template_locale`, `quest_request_items_locale` and `quest_offer_reward_locale` text.
+- **Quest titles:** `91112` The Scrap Workshop / El taller de chatarra; `91113` The Master Gear / El engranaje maestro; `91114` The Trogg Capacitor / El capacitor del trogg. The rebalance SQL sets the two capital trainer `creature_template.npcflag` rows to the absolute value `83` (gossip 1 + questgiver 2 + trainer 16 + profession trainer 64); `creature_queststarter` and `creature_questender` carry the exact relations.
+- **Loot and DBC rows:** `creature_loot_template` rows `(7800, 93128)` and `(4854, 93129)` use `Chance=100`, `MinCount=1`, `MaxCount=1`, `Reference=0`, `QuestRequired=0`, `LootMode=1` and `GroupId=0`. `Item.dbc` receives `93124`–`93129`, `Spell.dbc` receives `91217`–`91219`, `SkillLineAbility.dbc` receives `31008`–`31009`; the SQL file contains matching `item_dbc`, `spell_dbc` and `skilllineability_dbc` overlays, and the four client MPQs are updated from the tracked DBCs.
+- **Crafting reagents:** T1 uses `4375`×2, `4234`×3, `1529`×1; T2 uses `10559`×2, `10561`×1, `4389`×1, `7910`×1. All reagent IDs are existing base items; no new crafting material item is created.
+
 ## Ownership and files
 
 Paths are relative to the repository root unless explicitly noted.
 
 | Layer | Files / paths | Responsibility |
 |---|---|---|
-| World SQL | `data/sql/custom/db_world/classic_engineering_recipes.sql` | New crafted items, schematics, locales, item DBC overlay, recipe/use spells, SkillLineAbility rows, 2 scope enchantment overlays, trainer rows (103/109/626/627/628), 8 vendor schematics, 10 boss schematic drops, 12 drop conditions, repair-only creature template/model/locale |
+| World SQL | `data/sql/custom/db_world/classic_engineering_recipes.sql` | New crafted items, schematics, locales, item DBC overlay, recipe/use spells, SkillLineAbility rows, 2 scope enchantment overlays, trainer rows (103/109/626/627/628), 8 vendor schematics, 10 unbound boss schematic drops, repair-only creature template/model/locale |
 | World SQL | `data/sql/custom/db_world/classic_engineering_rebalance.sql` | 29 existing `spell_dbc` recipe reagent/yield updates and 2 `item_template` cooldown-alignment updates |
 | World manifest | `data/sql/custom/db_world/manifest.txt` | Registers both SQL files after Classic Alchemy |
 | DBC / client assets | `dbc/Item.dbc`, `dbc/Spell.dbc`, `dbc/SkillLineAbility.dbc`, `dbc/SpellItemEnchantment.dbc` | Tracked server/client DBC resources aligned with SQL overlays |
 | Client patches | `client_patches/regular_client/patch-Z.mpq`, `client_patches/hd_client/patch-Z.mpq` | Carry updated `Item.dbc`, `SkillLineAbility.dbc` and `SpellItemEnchantment.dbc` |
 | Client patches | `client_patches/patch-enUS-Z.mpq`, `client_patches/patch-esES-Z.mpq` | Carry the canonical bilingual `Spell.dbc` with new and modified rows; byte-identical |
-| Tooling | `scripts/agent/profession_specs/classic-engineering-1-300.json`, `scripts/agent/validate_profession_feature.py`, `scripts/tests/test_profession_validator.py` | Engineering spec and reusable validation for branch trainer abilities, scope enchantments, dropped-recipe conditions and existing updates |
+| Tooling | `scripts/agent/profession_specs/classic-engineering-1-300.json`, `scripts/agent/validate_profession_feature.py`, `scripts/tests/test_profession_validator.py` | Engineering spec and reusable validation for branch trainer abilities, scope enchantments, recipe visibility/unbound drops and existing updates |
 | Documentation | `docs/project/features/classic-engineering-1-300.md`, `docs/project/CUSTOM-CONTENT.md`, `docs/project/components/custom-world-sql.md`, `docs/project/components/client-assets.md`, `docs/project/reference/profession-recipe-contract.md`, `docs/project/LEARNINGS.md`, indexes | Design, IDs, contracts and evidence |
 
 ## Identifier allocation
@@ -189,14 +208,14 @@ Blocks are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md).
 
 | Namespace | Block / IDs | Status | Evidence / contract |
 |---|---|---|---|
-| `item_template` / `Item.dbc` | reserved `92800`–`92899`; used `92800`–`92873` | active | 74 items: crafted `92800`–`92855` (`I001`–`I056`) and schematics `92856`–`92873` (`I039`–`I056`) |
-| `spell_dbc` / `Spell.dbc` | reserved `91000`–`91099`; used `91000`–`91081` | active | 82 new rows: 56 recipe spells `91000`–`91055` and 26 use spells `91056`–`91081` |
-| `skilllineability_dbc` / `SkillLineAbility.dbc` | reserved `30800`–`30899`; used `30800`–`30855` | active | 56 recipe rows (skill `202`) |
+| `item_template` / `Item.dbc` | reserved `92800`–`92899`; used `92800`–`92873` plus mastery `93124`–`93129` | active | 80 items: crafted `92800`–`92855` (`I001`–`I056`), schematics `92856`–`92873` (`I039`–`I056`), mastery crafted `93124`–`93125`, schematics `93126`–`93127` and quest items `93128`–`93129` |
+| `spell_dbc` / `Spell.dbc` | reserved `91000`–`91099`; used `91000`–`91081` plus mastery block `91217`–`91219` | active | 85 new rows: 58 recipe spells (including `91217`–`91218`), 26 use spells `91056`–`91081` and mastery trinket use `91219` |
+| `skilllineability_dbc` / `SkillLineAbility.dbc` | reserved `30800`–`30899`; used `30800`–`30855` plus mastery `31008`–`31009` | active | 58 recipe rows (skill `202`) |
 | `spellitemenchantment_dbc` / `SpellItemEnchantment.dbc` | reserved `4200`–`4299`; used `4200`–`4201` | active | 2 scope enchantments (Fine Tuning +5, Blackwing +9 ranged crit) |
 | `creature_template` / `creature_template_model` | reserved `90400`–`90499`; used `90400` | active | 1 repair-only Maintenance Automaton template and model link |
 | `npc_vendor` | existing vendors `11536`, `12944`, `15179`, `14921`; schematics `92856`–`92861`, `92866`–`92867` | active | 8 new vendor rows; no new NPC IDs |
 | `creature_loot_template` | bosses `8983`, `1853`, `10363`, `10997`, `11988`, `12057`, `14020`, `12017`, `15339`, `15348`; schematics `92862`–`92865`, `92868`–`92873` | active | 10 new schematic drop rows; no new creature spawns |
-| `conditions` | `SourceTypeOrReferenceId=1`; the 10 boss loot entries/formulas | active | 10 `CONDITION_SKILL` Engineering `202` >= `300` rows plus 2 `CONDITION_SPELL` branch rows (`20222` Goblin, `20219` Gnomish); no numeric block needed |
+| `creature_loot_template` conditions | none | active | Boss-drop schematics are visible to all players and have no loot `conditions` |
 
 New IDs follow the `Innn` key: crafted item `92800 + (nnn - 1)`, recipe
 spell `91000 + (nnn - 1)`, SkillLineAbility `30800 + (nnn - 1)`, schematic
@@ -223,12 +242,13 @@ reachable in this host.
   owned data: it deletes only items `92800`–`92873`, locales, item DBC overlay
   rows, spells `91000`–`91081`, SLA rows `30800`–`30855`, enchantment rows
   `4200`–`4201`, trainer rows for `103/109/626/627/628` in `91000`–`91055`,
-  its vendor/loot rows, its 12 conditions rows and its creature template/model/
-  locale row `90400` before recreating them.
+  its vendor/loot rows and its creature template/model/locale row `90400`
+  before recreating them; it also clears legacy boss-schematic `conditions`
+  rows left by earlier revisions.
 - Required base tables/data: `item_template`, `item_template_locale`,
   `item_dbc`, `spell_dbc`, `skilllineability_dbc`,
   `spellitemenchantment_dbc`, `trainer_spell`, `npc_vendor`,
-  `creature_loot_template`, `conditions`, `creature_template`,
+  `creature_loot_template`, `creature_template`,
   `creature_template_model`, `creature_template_locale`; Engineering skill line
   `202`; module common trainer templates `626`/`627`/`628` from
   `mod-individual-progression` plus base specialist templates `103`/`109`;
@@ -242,7 +262,8 @@ reachable in this host.
 - **Rollback/removal:** delete the owned new rows/blocks listed above, restore
   tracked DBC and patch archives from the previous revision, and **restore the
   29 affected `spell_dbc` recipe rows and 2 affected `item_template` rows from
-  backup or inverse SQL**. Deleting new IDs alone is insufficient; the golden
+  backup or inverse SQL; mastery additionally affects 2 `creature_template`
+  trainer rows (`5518`/`3412` `npcflag` 83/83)**. Deleting new IDs alone is insufficient; the golden
   rollback source is the pre-change base rows backup or inverse SQL for each
   affected ID. No base use spells are modified.
 - No character-database migration, module or core patch is required beyond
@@ -254,14 +275,14 @@ reachable in this host.
 
 | Asset / DBC | Records / rows | Server / client requirement | Evidence or deployment status |
 |---|---|---|---|
-| `Item.dbc` | 74 new rows `92800`–`92873` | Required on server and both root client patches | Present in tracked `dbc/Item.dbc` and both root patches; deployment unverified |
-| `Spell.dbc` | 82 new rows `91000`–`91081`; 29 existing recipe rows receive reagent/yield updates | Required on server and client | Present in tracked bilingual `dbc/Spell.dbc` and both byte-identical locale patches; deployment unverified |
-| `SkillLineAbility.dbc` | 56 new rows `30800`–`30855` (Engineering `202`) | Required on server and both root client patches | Present in tracked DBC and both root patches; deployment unverified |
+| `Item.dbc` | 80 new rows `92800`–`92873` and `93124`–`93129` | Required on server and both root client patches | Present in tracked `dbc/Item.dbc` and both root patches; deployment unverified |
+| `Spell.dbc` | 85 new rows `91000`–`91081` and `91217`–`91219`; 29 existing recipe rows receive reagent/yield updates | Required on server and client | Present in tracked bilingual `dbc/Spell.dbc` and both byte-identical locale patches; deployment unverified |
+| `SkillLineAbility.dbc` | 58 new rows `30800`–`30855` and `31008`–`31009` (Engineering `202`) | Required on server and both root client patches | Present in tracked DBC and both root patches; deployment unverified |
 | `SpellItemEnchantment.dbc` | 2 new rows `4200`–`4201` | Required on server and both root client patches | Present in tracked DBC and both root patches; deployment unverified |
 | `spellitemenchantment_dbc` SQL overlay | 2 rows `4200`–`4201` | Server world-table overlay matching the DBC | Present in `classic_engineering_recipes.sql`; live application pending |
 | Creature template SQL | 1 template `90400`, 1 model link, 1 esES locale | Server-only summon NPC (reuses existing model display `14379`) | Present in `classic_engineering_recipes.sql`; live application pending |
 
-- Locale coverage: `item_template_locale` esES rows for all 74 new items;
+- Locale coverage: `item_template_locale` esES rows for all 80 new items;
   schematic names `Esquema: <nombre>` and descriptions
   `Te enseña a crear <nombre>.`; `Spell.dbc` enUS/esES names and descriptions
   for all 82 new spells; `SpellItemEnchantment.dbc` enUS/esES names for both
@@ -294,19 +315,19 @@ Performed in this repository checkout:
   scripts/agent/profession_specs/classic-engineering-1-300.json` passed after
   documenting the feature and updating the manifest/patches (counts, ranges,
   recipes/items, reagents, trainer sets and abilities, SLA thresholds,
-  scope enchantments, drop conditions, disenchant tiers, locale slots,
+  scope enchantments, recipe visibility/unbound drops, disenchant tiers, locale slots,
   overlay equality, existing-update scope/values and rollback docs, patch
   parity).
 - [x] `python -m unittest discover -s scripts/tests -v` passed including the
   Engineering spec regression and negative tests for trainer ability, scope
-  enchantment and drop-condition mismatches.
+  enchantment and recipe-drop policy mismatches.
 - [x] `bash scripts/apply-db-world.sh --validate` passed via
   `C:\Program Files\Git\bin\bash.exe` with an LF-normalized manifest copy
   (this Windows checkout has CRLF) and both SQL files registered in
   `manifest.txt`.
 - [x] Workbook cross-check: 56 new recipes/items, 18 schematics
-  (8 vendor + 10 boss drop rows + 10 skill conditions + 2 branch spell
-  conditions), 60 trainer rows, 74 items/locales/item-DBC rows, 82 new spells,
+  (8 vendor BoP + 10 unbound boss-drop rows, no loot conditions), 60 trainer
+  rows, 74 items/locales/item-DBC rows, 82 new spells,
   56 SLA rows, 2 enchantment rows, 1 repair-only creature template, 29
   existing recipe updates, 2 existing item cooldown updates.
 - [x] DBC round-trip checks: record counts, headers, string blocks, new and
@@ -319,6 +340,13 @@ Performed in this repository checkout:
   `SkillLineAbility.dbc`, `SpellItemEnchantment.dbc` and `Spell.dbc`, and
   locale patch `compare --byte-identical --fail-on-diff` passed.
 
+### Mastery validation performed
+
+- [x] `scripts/agent/validate_profession_feature.py --spec scripts/agent/profession_specs/classic-engineering-1-300.json` enforces the mastery contract: quality-4 BoP crafted items (ilvl 40/58, no RequiredSkill), BoP quest-reward patterns (`Flags=64`), BoP class-12 quest items, 100% boss loot rows, master NPC template/model/locale/spawn, quest skill/level/chain/relations, trainer `npcflag` updates, SLA `MinSkillLineRank` 150/225, English/Spanish localized texts, and Mastery-specific item/spell mechanics.
+- [x] `python -m unittest discover -s scripts/tests -v` passed; `bash scripts/apply-db-world.sh --validate` passed; all four client MPQ archives validated and the two locale patches remained byte-identical.
+- [ ] Live DEV application, server DBC deployment and in-game mastery checks remain pending human validation.
+
+
 Pending human/live checks:
 
 - [ ] Apply the world SQL manifest to `acore_world` twice and inspect rows and
@@ -327,8 +355,9 @@ Pending human/live checks:
   regular and HD clients with `enUS`/`esES` patches.
 - [ ] Verify in DEV: common trainers `626`/`627`/`628`, specialist trainers
   `103`/`109` with `ReqAbility1`; all 8 vendor schematics (reputation/price),
-  all 10 boss drops with skill/branch gates and BoP/known-recipe behavior;
-  no automatic discovery of `I039`–`I056`.
+  all 10 unbound boss drops visible to all players with no loot conditions and
+  branch learning restrictions preserved by `requiredspell`; no automatic
+  discovery of `I039`–`I056`.
 - [ ] In-game acceptance matrix: all 56 crafts, yields, material consumption,
   stats/armor/weapon damage, branch trinket gating, bomb shared cooldown and
   area max targets, trinket 120 s self cooldown and shared category behavior

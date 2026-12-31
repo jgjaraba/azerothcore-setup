@@ -36,31 +36,37 @@ El spec declara como mínimo:
 - `skill_line_id` y `trainer_ids` (instructores exactos que enseñan las recetas);
 - `ranges` por tabla/DBC: `item_template`, `item_template_locale`, `item_dbc`,
   `spell_dbc`, `skilllineability_dbc` y, si aplica,
-  `spellitemenchantment_dbc`;
-- `recipe_spell_range` y `recipe_effect` (`24` = crear objeto);
+  `spellitemenchantment_dbc`; cada rango admite `[inicio, fin]` o una lista de
+  rangos `[[inicio, fin], ...]` cuando la feature usa bloques no contiguos;
+- `recipe_spell_range` y `recipe_effect` (`24` = crear objeto), y
+  opcionalmente `extra_recipe_spell_ranges` (lista de rangos `[inicio,
+  fin]` para nuevas recetas que no son contiguas al bloque original, p. ej.
+  cuando hechizos de uso/aura ocupan el hueco intermedio);
 - `sql.new_content`, `manifest`, `dbc_dir` y `client_patches`;
 - `expected_counts`, y si se ajustan filas existentes,
   `existing_updates` con el SQL, recuento esperado y columnas permitidas;
 - opcionales para recetas no enseñadas por instructor y contenido adicional:
-  `recipe_item_range`, `material_ids`, `trainer_recipe_range` o
+  `recipe_item_range` o `recipe_item_ranges` (varios tramos no contiguos),
+  `material_ids`, `trainer_recipe_range` o
   `trainer_recipe_ranges` (varios tramos contiguos para conjuntos no
   contiguos), `trainer_recipe_sets` (mapa `trainer_id -> [[inicio, fin], ...]`
   para repartir las recetas por plantilla de instructor de forma no
   cartesiana; sustituye a `trainer_recipe_range(s)` y debe cubrir exactamente
   `trainer_ids`), `recipe_item_subclass` (por defecto `10`; Peletería usa `1`,
-  Sastrería `2` e Ingeniería `3`), `recipe_item_binding_overrides` (mapa `id -> bonding` para
-  patrones de botín `binding=3` o patrones de vendedor comerciables
-  `binding=0` frente al `1` por defecto de diseños/patrones ligados al
-  recoger),
+  Sastrería `2` e Ingeniería `3`), `recipe_item_binding_overrides` (mapa
+  `id -> bonding` para excepciones de patrones de vendedor comerciables
+  `binding=0` frente al `1` por defecto; los patrones de botín siempre son
+  `binding=0`),
   `classic_skill_cap` (techo de `TrivialSkillLineRankHigh` para no conceder
-  puntos de habilidad más allá del límite clásico, p. ej. `300`),
+  puntos de habilidad más allá del límite clásico, p. ej. `300`) y
+  `classic_skill_thresholds` (`[low_offset, high_offset]`; p. ej. `[10, 30]`
+  o `[15, 45]` para Encantamiento, aplicados con `Low = min(minimum + low,
+  High - 1)` y `High = min(minimum + high, classic_skill_cap)`),
   `vendor_recipes` (ítem de diseño, vendedores, facción, rango y precio),
-  `recipe_drops` (receta → diseño y jefes que lo sueltan; opcionalmente
-  `required_skill: [skill_id, value]` y `required_spell: <ability>` para exigir
-  filas `conditions` `CONDITION_SKILL`/`CONDITION_SPELL` por entrada), `loot_drops`
+  `recipe_drops` (receta → diseño, jefes que lo sueltan y `chance` en la banda
+  obligatoria 30–50 %; sin condiciones de botín), `loot_drops`
   y `extra_tables` (`npc_vendor`, `creature_loot_template`,
-  `creature_template`, `creature_template_model`, `conditions`,
-  `spell_script_names`);
+  `creature_template`, `creature_template_model`, `spell_script_names`);
 - restricciones opcionales validadas por el spec:
   `trainer_required_abilities` (mapa `trainer_id -> ReqAbility1`; por defecto
   `0`; el validador exige `ReqAbility2`/`ReqAbility3` a cero),
@@ -72,7 +78,40 @@ El spec declara como mínimo:
   `native_base_level`), `scope_enchantments` (ID de consumible → `use_spell`,
   `enchantment`, `stat`, `value`, `required_level`,
   `equipped_item_class`, `equipped_item_subclass`, `flags`), y
-  `recipe_item_use_spell`/`recipe_item_learn_trigger`.
+  `recipe_item_use_spell`/`recipe_item_learn_trigger`;
+- **maestría de nivelación (`mastery`, opcional):** mapa con `tiers.t1`/`tiers.t2`
+  (`level`, `skill`, `item_level`, `recipe_spell`, `crafted_item`, `pattern_item`,
+  `quest_item`, `quest`, `boss`), `breadcrumb_quest`, `breadcrumb_trainers` y
+  `master` (`entry`, `guid`, `map`, `x`, `y`, `z`, `o`, `display_id`, `name_en`,
+  `name_es`, `title_en`, `title_es`). Cada tramo puede declarar además
+  `display_id` opcional en su opción primaria y una lista `alternatives` de
+  opciones con `recipe_spell`, `crafted_item`, `pattern_item` y `display_id`
+  opcional (como máximo 4 opciones por tramo, porque las misiones entregan todos
+  los patrones como recompensas fijas `RewardItem1..4`, cantidad 1, sin
+  `RewardChoiceItemID*`). Todos los hechizos de receta deben entrar en
+  `recipe_spell_range`/`extra_recipe_spell_ranges` con `Effect_1=24` (incluso en
+  Encantamiento, donde el resto de recetas sigue siendo `recipe_style=enchanting`),
+  todos los patrones en `recipe_item_ranges` (clase 9, `Flags=64`, `bonding=1`,
+  `RequiredSkillRank=150/225`), los objetos de misión en `item_template` fuera de
+  `produced_item_ids`, y los drops al 100 % en `loot_drops` (con `Chance=100`,
+  `MinCount=1`, `MaxCount=1`, `Reference=0`, `QuestRequired=0`, `LootMode=1`).
+  El validador comprueba cada alternativa, el `display_id` contra
+  `ItemDisplayInfo.dbc` cuando está presente, que la misión de tramo conceda
+  exactamente el conjunto completo de patrones de ese tramo y que no haya
+  recompensas de elección. Claves opcionales verificadas por el validador:
+  `weapon_procs`, `item_use_spells`, `proc_items`, `enchantments` y
+  `spell_groups`; `extra_tables` debe declarar las tablas de maestro
+  (`creature_template`, `creature_template_model`, `creature_template_locale`,
+  `creature`), quest (`quest_template`, `quest_template_addon`,
+  `quest_template_locale`, `quest_request_items`, `quest_offer_reward` y sus
+  locales, `creature_queststarter`, `creature_questender`) y `loot_drops`; los
+  dos entrenadores de breadcrumb se habilitan con dos `UPDATE creature_template
+  SET npcflag = <absoluto> WHERE entry = <id>` en el SQL de actualizaciones
+  existentes. Los objetos fabricados de maestría son BoP y quedan explícitamente
+  exentos de `require_boe_crafted_equipment`; el validador comprueba además
+  `RequiredSkillID`/`RequiredSkillPoints` en `quest_template_addon` (no en
+  `quest_template`, donde viven `MinLevel` y los textos), la cadena `PrevQuestID`,
+  las relaciones de questgiver y la semántica de los efectos nativos.
 
 Ejemplo mínimo:
 
@@ -134,13 +173,20 @@ Ejemplo mínimo:
   Los pergaminos se crean sobre vitela mediante `EffectItemType_1`; `BaseLevel`
   impone el nivel mínimo nativo de la pieza (`RequiredLevel`, o `ItemLevel` si
   es 0) y para recetas de nivel 60 el proyecto usa `55` como aproximación a la
-  regla de nivel 60 del libro. En las recetas de botín de Encantamiento el
-  libro puede exigir `bonding=3` (BoU) sin condiciones de profesión ni
-  `ITEM_FLAG_HIDE_UNUSABLE_RECIPE` (`Flags=64`) para que cualquier jugador vea
-  el botín; las fórmulas de vendedor BoP conservan `0x02000000|0x40`.
+  regla de nivel 60 del libro. Las fórmulas de botín de Encantamiento son sin
+  ligadura (`bonding=0`), sin condiciones de profesión y con `Flags=64` (sin
+  `ITEM_FLAG_HIDE_UNUSABLE_RECIPE`) para que cualquier jugador vea y recoja el
+  botín; las fórmulas de vendedor son BoP y también usan `Flags=64`.
 - **Objeto:** `item_template` incluye todos los campos de contrato; el nombre
   `name` coincide con el nombre enUS de la receta y `item_template_locale`
-  (`locale='esES'`) aporta el nombre en español. `Item.dbc` y el overlay
+  (`locale='esES'`) aporta el nombre en español. En Herrería, Peletería y
+  Sastrería todos los objetos de equipo fabricados son BoE (`bonding=2`) y no
+  exigen habilidad de profesión para equiparse (el validador lo comprueba con
+  `require_boe_crafted_equipment`); Joyería (figurillas) e Ingeniería
+  (gafas/abalorios) conservan sus excepciones BoP con requisito de habilidad
+  documentadas en sus propias features. Los objetos de receta (patrones/
+  diseños/esquemas/fórmulas) mantienen su vinculación propia (BoP de vendedor o
+  sin ligadura de botín). `Item.dbc` y el overlay
   `item_dbc` deben coincidir con `item_template` en clase, subclase,
   `SoundOverrideSubclass`, `Material`, `displayid`, `InventoryType` y `sheath`.
 - **Objetos de diseño y recetas de vendedor:** una receta no enseñada por
@@ -148,10 +194,13 @@ Ejemplo mínimo:
   profesión (`10` Joyería por defecto en el validador, `1` Peletería vía
   `recipe_item_subclass`), `spellid_1=483` (trigger `0`),
   `spellid_2=<receta>` (trigger `6`), `RequiredSkill=skill_line_id` y
-  `RequiredSkillRank=MinSkillLineRank` de su SLA. Los diseños/patrones son BoP
-  (`bonding=1`) por defecto; cualquier excepción explícita (p. ej. BoU
-  `bonding=3`, comerciables hasta aprenderlos) debe declararse en
-  `recipe_item_binding_overrides`. Los nombres en español siguen el patrón base
+  `RequiredSkillRank=MinSkillLineRank` de su SLA. Todos los ítems de receta son
+  visibles para cualquier jugador y usan exactamente `Flags=64` (`PLAYERCAST`,
+  sin `ITEM_FLAG_HIDE_UNUSABLE_RECIPE` `0x02000000`), comprobación aplicada por
+  el validador. Los diseños/patrones de
+  vendedor son BoP (`bonding=1`) por defecto; las excepciones comerciables
+  (p. ej. `bonding=0`) se declaran en `recipe_item_binding_overrides`. Los
+  nombres en español siguen el patrón base
   `Boceto: <nombre>`, `Patrón: <nombre>`, `Esquema: <nombre>` o
   `Fórmula: <nombre>`; los pergaminos de Encantamiento usan
   `Pergamino: <nombre>` en español y `Scroll of <nombre>` en inglés. El diseño debe
@@ -173,18 +222,19 @@ Ejemplo mínimo:
 - **Recetas de botín:** una receta no enseñada por instructor puede obtenerse
   de jefes en lugar de venderse; se declara en `recipe_drops` (receta →
   `recipe_item`, lista `entries` de jefes, `chance`, `min_count`, `max_count`).
-  El objeto de diseño/patrón es BoP por defecto (o BoU si
-  `recipe_item_binding_overrides` lo declara), no tiene facción/rango de
-  reputación ni `BuyPrice`, y cada entrada debe tener su fila exacta en
+  El objeto de diseño/patrón es siempre **sin ligadura** (`bonding=0`), visible
+  para todos (`Flags` sin `0x02000000`), no tiene facción/rango de reputación ni
+  `BuyPrice`, y cada entrada debe tener su fila exacta en
   `creature_loot_template` (`Reference=0`, `QuestRequired=0`, `LootMode=1`).
-  Si el spec declara `required_skill` o `required_spell` para una receta de
-  botín, el validador exige para cada entrada la fila `conditions`
-  correspondiente (`SourceTypeOrReferenceId=1`, `SourceGroup=entry`,
-  `SourceEntry=recipe_item`, `ConditionTypeOrReference=7` para
-  `CONDITION_SKILL` o `25` para `CONDITION_SPELL`). Las condiciones del mismo
-  `ElseGroup` se combinan con AND; usar `ElseGroup` distintos para OR.
-  El spec debe declarar exactamente una de `vendor_recipes` o `recipe_drops`
-  por receta no enseñada por instructor.
+  Las recetas de botín **no llevan filas `conditions`** (ni de profesión ni de
+  especialización): cualquier jugador debe poder verlas y recogerlas; las
+  restricciones para aprenderlas siguen en `RequiredSkill`/`RequiredSkillRank`
+  y, para ramas, en `requiredspell` del objeto. La probabilidad `chance` de
+  toda receta de botín debe estar entre 30 % y 50 % (banda obligatoria de todas
+  las profesiones); el validador rechaza valores fuera de ese rango,
+  `ITEM_FLAG_HIDE_UNUSABLE_RECIPE` y cualquier `conditions` de botín sobre la
+  entrada del jefe. El spec debe declarar exactamente una de `vendor_recipes` o
+  `recipe_drops` por receta no enseñada por instructor.
 - **Restricciones de equipo nativas:** `unique_equipped_item_ids` exige
   `Flags & 0x80000`; `skill_required_item_ids` exige `RequiredSkill` de la
   línea y `RequiredSkillRank` del rango, con `bonding=1`; y
@@ -200,7 +250,10 @@ Ejemplo mínimo:
 - **SkillLineAbility:** una fila `skilllineability_dbc` por receta con
   `SkillLine = skill_line_id`, `Spell = receta`, `MinSkillLineRank > 0` y
   `TrivialSkillLineRankHigh > TrivialSkillLineRankLow`; los IDs deben estar en
-  el rango reservado y coincidir con `SkillLineAbility.dbc`.
+  el rango reservado y coincidir con `SkillLineAbility.dbc`. Con
+  `classic_skill_cap` y `classic_skill_thresholds`, el validador exige además
+  `High = min(MinSkillLineRank + high_offset, cap)` y
+  `Low = min(MinSkillLineRank + low_offset, High - 1)`.
 - **Instructores:** `trainer_spell` contiene exactamente las filas esperadas
   por `trainer_ids × recetas enseñadas por instructor`, con
   `ReqSkillLine = skill_line_id`, `ReqSkillRank = SLA.MinSkillLineRank`,
@@ -267,14 +320,31 @@ Ejemplo mínimo:
   fila base: se crea un clon privado en el bloque reservado de `spell_dbc`, se
   repunta solo el `item_template.spellid_1` indicado y se copian al clon las
   pertenencias base de `spell_group` (p. ej. grupo `2` de elixires
-  guardián). Para botines restringidos por rango de profesión, añadir
-  `conditions` (`CONDITION_SKILL`) además de `ITEM_FLAG_HIDE_UNUSABLE_RECIPE`,
-  porque este último solo comprueba la línea de habilidad.
+  guardián). Las recetas de botín no se restringen con `conditions` ni
+  `ITEM_FLAG_HIDE_UNUSABLE_RECIPE`: deben ser visibles y no ligadas; la
+  restricción de aprendizaje se expresa en el propio objeto de receta
+  (`RequiredSkill`/`RequiredSkillRank`/`requiredspell`).
 - **Tablas extra:** `extra_tables` puede declarar tablas propias adicionales
-  como `spell_group` (pertenencia nativa de elixires/frascos), `conditions`
-  (requisitos de botín) o `npc_vendor` y `creature_loot_template`; sus filas
-  también deben estar cubiertas por un `DELETE` anterior y contabilizadas en
-  `expected_counts`.
+  como `spell_group` (pertenencia nativa de elixires/frascos) o `npc_vendor` y
+  `creature_loot_template`; sus filas también deben estar cubiertas por un
+  `DELETE` anterior y contabilizadas en `expected_counts`.
+
+- **Mecánicas nativas de maestría:** los procs de arma (opcionales; Herrería retiró sus armas `93100`–`93103` y procs `91202`/`91203`) usan `item_template.spelltrigger_1=2`
+  y `spellppmRate_1` con un hechizo de daño directo (`Effect_1=2`); los procs de
+  armadura usan `spelltrigger_1=1` con aura `EffectAura_1=42` (`PROC_TRIGGER_SPELL`),
+  `ProcChance`, `RecoveryTime` como cooldown interno y un hechizo disparado (absorción
+  `Aura_1=69`, `MiscValue_1=127`, o energizar `Effect_1=30`); los elixires/frascos usan
+  `Aura_1=29` con `MiscValue=-1` para todos los atributos y `spell_group` 1/2 para la
+  exclusividad nativa; los trinkets usan `spellcooldown_1` en el objeto; el aceite y
+  el pergamino de Encantamiento usan efectos `54` y `53` con filas propias de
+  `SpellItemEnchantment` (la segunda con `Flags=1`). Todo esto evita scripts de core.
+- **Progresión endgame por fases:** para Herrería, Peletería y Sastrería, las
+  piezas épicas de habilidad 300 siguen la escalera de `ItemLevel` y
+  fuente/materiales de Peletería: 66 (P1 MC), 68 (P4 ZG), 72 (P5 AQ20), 74
+  (P3 BWL), 78 (P5 AQ40) y 80 (P6 Naxxramas). Los objetos de nivel 80 de Naxx
+  usan la Runa congelada (`22682`); los de AQ20 usan escarabajos disponibles en
+  AQ20 (`20858`/`20865`) y los de AQ40 usan ídolos de la fase AQ (`20875`).
+  No se introduce material de fabricación nuevo.
 
 ## 3. Localización DBC y SQL
 
@@ -422,10 +492,11 @@ el producto cartesiano de todos los instructores). Las plantillas de
 especialización que el módulo no reasigna (p. ej. `103`/`109` de Ingeniería)
 siguen existiendo en la base y pueden incluirse en `trainer_ids` junto a las
 plantillas `6xx`; declarar sus habilidades requeridas en
-`trainer_required_abilities`. Para recetas de botín restringidas por
-especialización, añadir además `conditions` `CONDITION_SPELL` con la habilidad
-de rama (`25`/`20222`/`20219`) en el mismo `ElseGroup` que la condición de
-habilidad `300`.
+`trainer_required_abilities`. Las recetas de botín deben ser visibles para
+todos y no ligadas, sin `conditions`; para restringir el aprendizaje de una
+rama, usar `requiredspell` del objeto de esquema (p. ej. `20222`/`20219`), no
+condiciones de botín. Joyería usa `trainer_recipe_sets` acumulativos
+(`111` <=75, `112` <=150, `113` todas) aunque sus IDs no sean `6xx`.
 
 Para otra profesión, antes de reservar IDs o escribir el spec, consultar la
 base DEV (`trainer_spell`, `creature_template`) y el `professions.sql` del

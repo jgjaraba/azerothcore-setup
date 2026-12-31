@@ -81,4 +81,9 @@ UPDATE `spell_dbc` SET `Reagent_1` = 17010, `Reagent_2` = 17011, `Reagent_3` = 1
 UPDATE `item_template` SET `spellcooldown_1` = 300000, `spellcategory_1` = 1199, `spellcategorycooldown_1` = 300000 WHERE `entry` = 10518;
 UPDATE `item_template` SET `spellcategorycooldown_1` = 900000 WHERE `entry` = 18232;
 
+-- BEGIN MASTERY TRAINER QUESTGIVER FLAGS (engineering)
+UPDATE `creature_template` SET `npcflag` = 83 WHERE `entry` = 5518;
+UPDATE `creature_template` SET `npcflag` = 83 WHERE `entry` = 3412;
+-- END MASTERY TRAINER QUESTGIVER FLAGS (engineering)
+
 COMMIT;

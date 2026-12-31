@@ -14,9 +14,20 @@ Checks include:
 - reagent array coherence;
 - ``trainer_spell`` rows for the configured trainers, including per-trainer
   recipe sets (``trainer_recipe_sets``);
+- classic skill caps/threshold curves (``classic_skill_cap`` /
+  ``classic_skill_thresholds``), recipe-item visibility (``Flags=64``, no
+  ``ITEM_FLAG_HIDE_UNUSABLE_RECIPE``), unbound recipe drops without loot
+  conditions and recipe-drop chances inside the project 30-50% band;
 - ``DisenchantID``/``RequiredDisenchantSkill`` coherence for q1-q3 items;
 - optional profession bag (``container_items``) and multi-stat permanent
   enhancement (``permanent_enhancements``) contracts;
+- optional leveling mastery contract (``mastery``): one or more quality-4 BoP
+  crafted alternatives per tier (``alternatives`` with optional
+  ``display_id``), BoP patterns (``Flags=64``) delivered as fixed quest rewards,
+  class-12 BoP quest items, 100% boss loot rows, master NPC
+  template/model/locale/spawn, bilingual quest chains with
+  ``RequiredSkillID``/``RequiredSkillPoints`` in ``quest_template_addon``,
+  trainer ``npcflag`` updates and native proc/use/enchantment mechanics;
 - SQL overlay vs tracked DBC equality, including the real 3.3.5a esES locale
   slot and the duplicated SQL ``*_Lang_esES`` labeled column;
 - existing-update scope, value verification, and rollback documentation;
@@ -90,6 +101,16 @@ ROOT_PATCH_DBC_TABLES = (
     "itemlimitcategory_dbc",
 )
 
+MASTERY_PATTERN_PREFIXES = {
+    164: ("Plans: ", "Planos: "),
+    165: ("Pattern: ", "Patrón: "),
+    197: ("Pattern: ", "Patrón: "),
+    171: ("Recipe: ", "Receta: "),
+    202: ("Schematic: ", "Esquema: "),
+    755: ("Design: ", "Boceto: "),
+    333: ("Formula: ", "Fórmula: "),
+}
+
 TRAINER_REAGENT_COLUMNS = {
     *[f"Reagent_{index}" for index in range(1, 9)],
     *[f"ReagentCount_{index}" for index in range(1, 9)],
@@ -105,6 +126,17 @@ def _range_ids(value: Any, label: str) -> set[int]:
     ):
         raise ValueError(f"{label} must be [start, end] integers")
     return set(range(value[0], value[1] + 1))
+
+
+def _range_or_ranges_ids(value: Any, label: str) -> set[int]:
+    if isinstance(value, list) and value and all(
+        isinstance(item, (list, tuple)) for item in value
+    ):
+        ids: set[int] = set()
+        for index, entry in enumerate(value):
+            ids |= _range_ids(entry, f"{label}[{index}]")
+        return ids
+    return _range_ids(value, label)
 
 
 def expected_disenchant(
@@ -248,6 +280,15 @@ class ProfessionValidator:
         self.auxiliary_spells: dict[int, dict[str, Any]] = {}
         self.enchanting_recipes: dict[int, dict[str, Any]] = {}
         self.existing_enchantment_clones: dict[int, dict[str, Any]] = {}
+        self.mastery: dict[str, Any] | None = None
+        self.mastery_tiers: dict[str, dict[str, Any]] = {}
+        self.mastery_recipe_ids: set[int] = set()
+        self.mastery_pattern_ids: set[int] = set()
+        self.mastery_crafted_item_ids: set[int] = set()
+        self.mastery_quest_item_ids: set[int] = set()
+        self.mastery_quest_ids: set[int] = set()
+        self.mastery_breadcrumb_trainers: list[int] = []
+        self.mastery_recipe_by_id: dict[int, dict[str, Any]] = {}
 
     def fail(self, message: str) -> None:
         self.failures.append(message)
@@ -288,6 +329,7 @@ class ProfessionValidator:
             self._validate_enchantments()
             self._validate_enchanting_content()
             self._validate_dbc_overlays()
+            self._validate_mastery()
             self._validate_existing_updates()
             self._validate_client_patches()
             self._validate_rollback_documentation()
@@ -303,11 +345,33 @@ class ProfessionValidator:
         if not isinstance(spec["ranges"], dict) or not spec["ranges"]:
             raise ValueError("spec ranges must be a non-empty object")
         self.ranges = {
-            table: _range_ids(value, f"ranges.{table}")
+            table: _range_or_ranges_ids(value, f"ranges.{table}")
             for table, value in spec["ranges"].items()
         }
         self.recipe_ids = _range_ids(spec["recipe_spell_range"], "recipe_spell_range")
-        self.recipe_item_ids = _range_ids(spec["recipe_item_range"], "recipe_item_range") if spec.get("recipe_item_range") else set()
+        extra_recipe_ranges = spec.get("extra_recipe_spell_ranges", [])
+        if not isinstance(extra_recipe_ranges, list):
+            raise ValueError("extra_recipe_spell_ranges must be a list of [start, end] ranges")
+        for index, value in enumerate(extra_recipe_ranges):
+            extra_ids = _range_ids(value, f"extra_recipe_spell_ranges[{index}]")
+            if self.recipe_ids & extra_ids:
+                raise ValueError(
+                    f"extra_recipe_spell_ranges[{index}] overlaps recipe_spell_range"
+                )
+            self.recipe_ids |= extra_ids
+        if spec.get("recipe_item_ranges") is not None:
+            raw_recipe_item_ranges = spec["recipe_item_ranges"]
+            if not isinstance(raw_recipe_item_ranges, list) or not raw_recipe_item_ranges:
+                raise ValueError("recipe_item_ranges must be a non-empty list of [start, end] ranges")
+            self.recipe_item_ids = set()
+            for index, value in enumerate(raw_recipe_item_ranges):
+                self.recipe_item_ids |= _range_ids(value, f"recipe_item_ranges[{index}]")
+        else:
+            self.recipe_item_ids = (
+                _range_ids(spec["recipe_item_range"], "recipe_item_range")
+                if spec.get("recipe_item_range")
+                else set()
+            )
         self.material_ids = {int(value) for value in spec.get("material_ids", [])}
         self.recipe_style = spec.get("recipe_style", "create_item")
         if self.recipe_style not in ("create_item", "enchanting"):
@@ -318,6 +382,30 @@ class ProfessionValidator:
             if spec.get("classic_skill_cap") is not None
             else None
         )
+        raw_skill_thresholds = spec.get("classic_skill_thresholds")
+        if raw_skill_thresholds is not None:
+            if (
+                not isinstance(raw_skill_thresholds, list)
+                or len(raw_skill_thresholds) != 2
+                or not all(
+                    isinstance(value, int) and value >= 0
+                    for value in raw_skill_thresholds
+                )
+                or raw_skill_thresholds[0] >= raw_skill_thresholds[1]
+            ):
+                raise ValueError(
+                    "classic_skill_thresholds must be [low_offset, high_offset] integers with low < high"
+                )
+            if self.classic_skill_cap is None:
+                raise ValueError(
+                    "classic_skill_thresholds requires classic_skill_cap"
+                )
+            self.classic_skill_thresholds = (
+                int(raw_skill_thresholds[0]),
+                int(raw_skill_thresholds[1]),
+            )
+        else:
+            self.classic_skill_thresholds = None
         self.recipe_item_binding_overrides = {
             int(key): int(value)
             for key, value in spec.get("recipe_item_binding_overrides", {}).items()
@@ -410,9 +498,118 @@ class ProfessionValidator:
             self.existing_enchantment_clones = {
                 int(key): dict(value) for key, value in raw_clones.items()
             }
+        raw_mastery = spec.get("mastery")
+        if raw_mastery is not None:
+            if not isinstance(raw_mastery, Mapping):
+                raise ValueError("mastery must be an object")
+            tiers_raw = raw_mastery.get("tiers")
+            if not isinstance(tiers_raw, Mapping) or set(tiers_raw) != {"t1", "t2"}:
+                raise ValueError("mastery.tiers must contain exactly t1 and t2")
+            tiers: dict[str, dict[str, Any]] = {}
+
+            def parse_tier_option(raw_option: Any, label: str) -> dict[str, int]:
+                if not isinstance(raw_option, Mapping):
+                    raise ValueError(f"{label} must be an object")
+                required_option_keys = {"recipe_spell", "crafted_item", "pattern_item"}
+                missing_option = sorted(required_option_keys - set(raw_option))
+                if missing_option:
+                    raise ValueError(f"{label} missing key(s): {missing_option}")
+                option = {key: int(raw_option[key]) for key in required_option_keys}
+                if "display_id" in raw_option:
+                    option["display_id"] = int(raw_option["display_id"])
+                return option
+
+            all_crafted: list[int] = []
+            all_patterns: list[int] = []
+            all_recipes: list[int] = []
+            for tier_name in ("t1", "t2"):
+                tier_raw = tiers_raw.get(tier_name)
+                if not isinstance(tier_raw, Mapping):
+                    raise ValueError(f"mastery.tiers.{tier_name} must be an object")
+                required_tier_keys = {
+                    "level", "skill", "item_level", "quest_item", "quest", "boss",
+                }
+                missing = sorted(required_tier_keys - set(tier_raw))
+                if missing:
+                    raise ValueError(f"mastery.tiers.{tier_name} missing key(s): {missing}")
+                tier = {key: int(tier_raw[key]) for key in required_tier_keys}
+                primary = parse_tier_option(tier_raw, f"mastery.tiers.{tier_name}")
+                raw_alternatives = tier_raw.get("alternatives", [])
+                if not isinstance(raw_alternatives, list):
+                    raise ValueError(f"mastery.tiers.{tier_name}.alternatives must be a list")
+                options = [primary]
+                for index, raw_alternative in enumerate(raw_alternatives):
+                    options.append(parse_tier_option(
+                        raw_alternative,
+                        f"mastery.tiers.{tier_name}.alternatives[{index}]",
+                    ))
+                if len(options) > 4:
+                    raise ValueError(
+                        f"mastery.tiers.{tier_name} has {len(options)} patterns; "
+                        "quest_template supports at most 4 fixed reward items"
+                    )
+                for key, value in primary.items():
+                    tier[key] = value
+                tier["options"] = options
+                tiers[tier_name] = tier
+                for option in options:
+                    all_recipes.append(option["recipe_spell"])
+                    all_patterns.append(option["pattern_item"])
+                    all_crafted.append(option["crafted_item"])
+                    self.mastery_recipe_by_id[option["recipe_spell"]] = {
+                        "tier": tier_name, **option,
+                    }
+                self.mastery_quest_item_ids.add(tier["quest_item"])
+            if len(set(all_crafted)) != len(all_crafted):
+                raise ValueError("mastery crafted item IDs must be distinct")
+            if len(set(all_patterns)) != len(all_patterns):
+                raise ValueError("mastery pattern item IDs must be distinct")
+            if len(set(all_recipes)) != len(all_recipes):
+                raise ValueError("mastery recipe spell IDs must be distinct")
+            if len(set(all_crafted)) < 2 or len(self.mastery_quest_item_ids) != 2:
+                raise ValueError("mastery crafted/quest item IDs must be distinct")
+            self.mastery_recipe_ids = set(all_recipes)
+            self.mastery_pattern_ids = set(all_patterns)
+            self.mastery_crafted_item_ids = set(all_crafted)
+            breadcrumb_quest = int(raw_mastery.get("breadcrumb_quest", 0))
+            if breadcrumb_quest <= 0:
+                raise ValueError("mastery.breadcrumb_quest must be a positive integer")
+            self.mastery_quest_ids = {
+                breadcrumb_quest, tiers["t1"]["quest"], tiers["t2"]["quest"],
+            }
+            if len(self.mastery_quest_ids) != 3:
+                raise ValueError("mastery quest IDs must be distinct")
+            trainers_raw = raw_mastery.get("breadcrumb_trainers")
+            if (
+                not isinstance(trainers_raw, list)
+                or not trainers_raw
+                or not all(isinstance(v, int) and v > 0 for v in trainers_raw)
+            ):
+                raise ValueError("mastery.breadcrumb_trainers must be non-empty positive integers")
+            self.mastery_breadcrumb_trainers = sorted(set(int(v) for v in trainers_raw))
+            master_raw = raw_mastery.get("master")
+            if not isinstance(master_raw, Mapping):
+                raise ValueError("mastery.master must be an object")
+            required_master_keys = {
+                "entry", "guid", "map", "x", "y", "z", "o", "display_id",
+                "name_en", "name_es", "title_en", "title_es",
+            }
+            missing_master = sorted(required_master_keys - set(master_raw))
+            if missing_master:
+                raise ValueError(f"mastery.master missing key(s): {missing_master}")
+            self.mastery = dict(raw_mastery)
+            self.mastery_tiers = tiers
+            self.recipe_item_ids |= self.mastery_pattern_ids
         item_range = self.ranges.get("item_template", set())
         if not self.recipe_item_ids <= item_range:
             self.fail("recipe_item_range is not contained in item_template range")
+        if self.mastery is not None:
+            if not self.mastery_recipe_ids <= self.recipe_ids:
+                self.fail("mastery recipe_spell IDs are not contained in recipe_spell_range")
+            if not (self.mastery_quest_item_ids | self.mastery_crafted_item_ids | self.mastery_pattern_ids) <= item_range:
+                self.fail("mastery item IDs are not contained in item_template range")
+            if not self.mastery_recipe_ids <= self.ranges.get("spell_dbc", set()):
+                self.fail("mastery recipe spells are not contained in spell_dbc range")
         if not self.material_ids <= item_range:
             self.fail("material_ids are not contained in item_template range")
         if self.recipe_item_ids & self.material_ids:
@@ -429,11 +626,12 @@ class ProfessionValidator:
                     self.fail(f"auxiliary spell {helper_id} overlaps recipe_spell_range")
             if set(self.auxiliary_spells) & set(self.existing_formula_spells):
                 self.fail("auxiliary_spells overlaps existing_formula_spells")
-            if set(self.enchanting_recipes) != self.recipe_ids:
+            enchanting_recipe_ids = self.recipe_ids - self.mastery_recipe_ids
+            if set(self.enchanting_recipes) != enchanting_recipe_ids:
                 self.fail(
-                    "enchanting_recipes keys must match recipe_spell_range exactly: "
-                    f"missing {sorted(self.recipe_ids - set(self.enchanting_recipes))[:8]}, "
-                    f"extra {sorted(set(self.enchanting_recipes) - self.recipe_ids)[:8]}"
+                    "enchanting_recipes keys must match recipe_spell_range minus mastery recipes exactly: "
+                    f"missing {sorted(enchanting_recipe_ids - set(self.enchanting_recipes))[:8]}, "
+                    f"extra {sorted(set(self.enchanting_recipes) - enchanting_recipe_ids)[:8]}"
                 )
             if set(self.existing_formula_spells) & self.recipe_ids:
                 self.fail("existing_formula_spells overlaps recipe_spell_range")
@@ -633,7 +831,9 @@ class ProfessionValidator:
                 )
 
         self.items = {row["entry"]: row for row in self.table_rows.get("item_template", [])}
-        self.produced_item_ids = set(self.items) - self.recipe_item_ids - self.material_ids
+        self.produced_item_ids = (
+            set(self.items) - self.recipe_item_ids - self.material_ids - self.mastery_quest_item_ids
+        )
         self.item_locales = {
             row["ID"]: row for row in self.table_rows.get("item_template_locale", [])
         }
@@ -756,6 +956,24 @@ class ProfessionValidator:
                     )
                 if item.get("bonding") != 1:
                     self.fail(f"item {item_id}: expected bind-on-pickup (bonding=1)")
+        if self.spec.get("require_boe_crafted_equipment"):
+            for item_id in sorted(self.produced_item_ids):
+                item = self.items.get(item_id)
+                if item is None or item.get("class") not in (2, 4):
+                    continue
+                if item_id in self.mastery_crafted_item_ids:
+                    continue
+                if item.get("bonding") != 2:
+                    self.fail(
+                        f"item {item_id}: crafted equipment bonding={item.get('bonding')!r}, expected 2 (bind on equip)"
+                    )
+                if item.get("RequiredSkill") not in (0, None) or item.get(
+                    "RequiredSkillRank"
+                ) not in (0, None):
+                    self.fail(
+                        f"item {item_id}: crafted equipment requires skill "
+                        f"{item.get('RequiredSkill')!r}/{item.get('RequiredSkillRank')!r}, expected 0/0"
+                    )
         limit_categories = self.spec.get("limit_category_items", {})
         if isinstance(limit_categories, Mapping):
             category_ids = {
@@ -814,6 +1032,10 @@ class ProfessionValidator:
                         self.fail(
                             f"container item {item_id}: {item_column}={item.get(item_column)!r}, expected {expected}"
                         )
+        drop_recipe_item_ids = {
+            int(config["recipe_item"])
+            for config in self.recipe_drops.values()
+        }
         for recipe_item_id in sorted(self.recipe_item_ids):
             row = self.items.get(recipe_item_id)
             if row is None:
@@ -822,7 +1044,30 @@ class ProfessionValidator:
                 self.fail(
                     f"recipe item {recipe_item_id}: expected class 9 subclass {self.recipe_item_subclass}"
                 )
-            expected_binding = self.recipe_item_binding_overrides.get(recipe_item_id, 1)
+            flags = int(row.get("Flags", 0))
+            if flags & 0x02000000:
+                self.fail(
+                    f"recipe item {recipe_item_id}: Flags={row.get('Flags')!r} hides the recipe from players without the profession"
+                )
+            elif flags != 64:
+                self.fail(
+                    f"recipe item {recipe_item_id}: Flags={row.get('Flags')!r}, expected 64 (visible PLAYERCAST recipe item)"
+                )
+            for slot in range(2, 6):
+                charges = row.get(f"spellcharges_{slot}", 0)
+                if charges != 0:
+                    self.fail(
+                        f"recipe item {recipe_item_id}: spellcharges_{slot}={charges!r}, expected 0"
+                    )
+            if recipe_item_id in drop_recipe_item_ids:
+                expected_binding = 0
+                override = self.recipe_item_binding_overrides.get(recipe_item_id)
+                if override is not None and override != 0:
+                    self.fail(
+                        f"recipe item {recipe_item_id}: boss-drop recipe must override binding to 0, got {override}"
+                    )
+            else:
+                expected_binding = self.recipe_item_binding_overrides.get(recipe_item_id, 1)
             if row.get("bonding") != expected_binding:
                 self.fail(
                     f"recipe item {recipe_item_id}: expected bonding={expected_binding}, got {row.get('bonding')!r}"
@@ -862,12 +1107,12 @@ class ProfessionValidator:
             if row is None:
                 self.fail(f"recipe spell {recipe_id}: missing spell_dbc row")
                 continue
-            expected_effect = int(self.spec.get("recipe_effect", 24))
+            expected_effect = 24 if recipe_id in self.mastery_recipe_ids else int(self.spec.get("recipe_effect", 24))
             if row.get("Effect_1") != expected_effect:
                 self.fail(
                     f"recipe spell {recipe_id}: Effect_1={row.get('Effect_1')!r}, expected recipe effect {expected_effect}"
                 )
-            if self.recipe_style == "enchanting":
+            if self.recipe_style == "enchanting" and recipe_id not in self.mastery_recipe_ids:
                 self._validate_recipe_reagents(recipe_id, row)
                 continue
             item_id = row.get("EffectItemType_1")
@@ -902,89 +1147,34 @@ class ProfessionValidator:
                     f"new crafted items not produced by any recipe: {missing[:8]}"
                 )
 
-        # Optional loot conditions declared per dropped recipe.
+        # Recipe drops must remain visible to all players: no loot conditions
+        # and no profession/specialization condition configuration.
         condition_rows = self.table_rows.get("conditions", [])
-
-        def matching_condition_rows(
-            entry: int,
-            item_id: int,
-            condition_type: int,
-            value1_check=lambda value: True,
-        ) -> list[dict[str, object]]:
-            return [
-                row
-                for row in condition_rows
-                if row.get("SourceTypeOrReferenceId") == 1
-                and row.get("SourceGroup") == entry
-                and row.get("SourceEntry") == item_id
-                and row.get("SourceId", 0) == 0
-                and row.get("ConditionTypeOrReference") == condition_type
-                and row.get("ConditionTarget", 0) == 0
-                and row.get("NegativeCondition", 0) == 0
-                and value1_check(row.get("ConditionValue1"))
-            ]
-
         for recipe_id, config in sorted(self.recipe_drops.items()):
             item_id = int(config["recipe_item"])
             entries = [int(entry) for entry in config.get("entries", [])]
-            required_skill = config.get("required_skill")
-            required_spell = config.get("required_spell")
-            if required_skill is not None:
-                if (
-                    not isinstance(required_skill, list)
-                    or len(required_skill) != 2
-                    or not all(isinstance(value, int) for value in required_skill)
+            chance = float(config.get("chance", 100))
+            if not 30 <= chance <= 50:
+                self.fail(
+                    f"recipe_drops {recipe_id}: chance {chance:g} is outside the "
+                    "project 30-50% boss recipe drop band"
+                )
+            for forbidden_key in ("required_skill", "required_spell"):
+                if forbidden_key in config:
+                    self.fail(
+                        f"recipe_drops {recipe_id}: {forbidden_key} is not allowed; "
+                        "recipe drops must remain visible to all players without loot conditions"
+                    )
+            for entry in entries:
+                if any(
+                    row.get("SourceTypeOrReferenceId") == 1
+                    and row.get("SourceGroup") == entry
+                    and row.get("SourceEntry") == item_id
+                    for row in condition_rows
                 ):
                     self.fail(
-                        f"recipe_drops {recipe_id}: required_skill must be [skill_id, value]"
+                        f"recipe drop ({entry}, {item_id}) must not be gated by conditions; recipe drops must remain visible to all players"
                     )
-                    required_skill = None
-            if required_spell is not None:
-                required_spell = int(required_spell)
-            for entry in entries:
-                skill_rows = []
-                if required_skill is not None:
-                    skill_id, skill_value = required_skill
-                    skill_rows = matching_condition_rows(
-                        entry,
-                        item_id,
-                        7,
-                        lambda value1: (
-                            value1 == skill_id
-                        ),
-                    )
-                    skill_rows = [
-                        row
-                        for row in skill_rows
-                        if row.get("ConditionValue2") == skill_value
-                    ]
-                    if not skill_rows:
-                        self.fail(
-                            f"conditions missing drop skill gate ({entry}, {item_id}) "
-                            f"skill {skill_id} >= {skill_value}"
-                        )
-                spell_rows = []
-                if required_spell is not None:
-                    spell_rows = matching_condition_rows(
-                        entry,
-                        item_id,
-                        25,
-                        lambda value1: value1 == required_spell,
-                    )
-                    if not spell_rows:
-                        self.fail(
-                            f"conditions missing drop specialization gate ({entry}, {item_id}) "
-                            f"spell {required_spell}"
-                        )
-                if skill_rows and spell_rows:
-                    skill_groups = {row.get("ElseGroup", 0) for row in skill_rows}
-                    spell_groups = {row.get("ElseGroup", 0) for row in spell_rows}
-                    if not skill_groups & spell_groups:
-                        self.fail(
-                            f"conditions for drop ({entry}, {item_id}) must place skill and "
-                            f"specialization gates in the same ElseGroup (AND), got "
-                            f"skill {sorted(skill_groups)} and spell {sorted(spell_groups)}"
-                        )
 
         # Recipe items must map one-to-one to vendor recipes; trainer recipes
         # must not use design items.
@@ -1003,6 +1193,17 @@ class ProfessionValidator:
             recipe_item_id = recipe_item_by_spell.get(recipe_id)
             vendor_config = self.vendor_recipes.get(recipe_id)
             drop_config = self.recipe_drops.get(recipe_id)
+            if recipe_id in self.mastery_recipe_ids:
+                expected_item = self.mastery_recipe_by_id[recipe_id]["pattern_item"]
+                if vendor_config is not None or drop_config is not None:
+                    self.fail(
+                        f"mastery recipe {recipe_id} must not have vendor_recipes or recipe_drops entry"
+                    )
+                if recipe_item_id != expected_item:
+                    self.fail(
+                        f"mastery recipe {recipe_id}: recipe pattern item {recipe_item_id!r} != expected {expected_item}"
+                    )
+                continue
             if recipe_id in self.trainer_recipe_ids:
                 if vendor_config is not None:
                     self.fail(f"trainer recipe {recipe_id} must not have vendor_recipes entry")
@@ -1325,6 +1526,23 @@ class ProfessionValidator:
                 self.fail(
                     f"skilllineability_dbc {sla_id}: TrivialSkillLineRankHigh={high} exceeds classic skill cap {self.classic_skill_cap}"
                 )
+            if (
+                self.classic_skill_thresholds is not None
+                and isinstance(low, int)
+                and isinstance(high, int)
+                and isinstance(row.get("MinSkillLineRank"), int)
+            ):
+                low_offset, high_offset = self.classic_skill_thresholds
+                minimum = row["MinSkillLineRank"]
+                expected_high = min(minimum + high_offset, self.classic_skill_cap)
+                expected_low = min(minimum + low_offset, expected_high - 1)
+                if high != expected_high or low != expected_low:
+                    self.fail(
+                        f"skilllineability_dbc {sla_id}: expected thresholds "
+                        f"Low={expected_low}/High={expected_high} for MinSkillLineRank={minimum} "
+                        f"with classic_skill_thresholds={list(self.classic_skill_thresholds)}, "
+                        f"got Low={low}/High={high}"
+                    )
             self.slas_by_spell[spell_id] = row
         missing = self.recipe_ids - seen_spells
         if missing:
@@ -1865,9 +2083,7 @@ class ProfessionValidator:
             row = self.items.get(formula_id)
             if row is None:
                 continue
-            if formula_id in vendor_formula_ids:
-                expected_flags = 0x02000000 | 0x40
-            elif formula_id in drop_formula_ids:
+            if formula_id in vendor_formula_ids or formula_id in drop_formula_ids:
                 expected_flags = 0x40
             else:
                 expected_flags = None
@@ -1982,16 +2198,28 @@ class ProfessionValidator:
         new_enchant_refs = {
             int(config["enchantment"]) for config in self.enchanting_recipes.values()
         }
+        mastery_enchant_cfg = self.spec.get("mastery", {}).get("enchantments", {})
+        mastery_enchant_refs = {
+            int(config["enchantment"])
+            for config in mastery_enchant_cfg.values()
+            if isinstance(config, Mapping) and "enchantment" in config
+        }
         if new_enchant_refs & clone_ids:
             self.fail(
                 f"enchanting_recipes and existing_enchantment_clones share enchantment ID(s): "
                 f"{sorted(new_enchant_refs & clone_ids)[:8]}"
             )
-        if new_enchant_refs | clone_ids != enchant_range:
+        if mastery_enchant_refs & (new_enchant_refs | clone_ids):
             self.fail(
-                "spellitemenchantment range is not covered exactly by new recipes and existing clones: "
-                f"missing={sorted(enchant_range - (new_enchant_refs | clone_ids))[:8]}, "
-                f"extra={sorted((new_enchant_refs | clone_ids) - enchant_range)[:8]}"
+                "mastery enchantments share spellitemenchantment IDs with existing recipes/clones: "
+                f"{sorted(mastery_enchant_refs & (new_enchant_refs | clone_ids))[:8]}"
+            )
+        covered_enchantments = new_enchant_refs | clone_ids | mastery_enchant_refs
+        if covered_enchantments != enchant_range:
+            self.fail(
+                "spellitemenchantment range is not covered exactly by new recipes, mastery enchantments and existing clones: "
+                f"missing={sorted(enchant_range - covered_enchantments)[:8]}, "
+                f"extra={sorted(covered_enchantments - enchant_range)[:8]}"
             )
 
     # ---------- DBC overlay and locale checks ----------
@@ -2515,6 +2743,586 @@ class ProfessionValidator:
                     self.fail(
                         f"locale patches differ: {first_name} and {relative} must be byte-identical"
                     )
+
+    # ---------- mastery tier contract ----------
+
+    def _validate_mastery(self) -> None:
+        mastery = self.spec.get("mastery")
+        if not mastery:
+            return
+        skill_line = int(self.spec["skill_line_id"])
+        prefix_en, prefix_es = MASTERY_PATTERN_PREFIXES.get(skill_line, ("", ""))
+        if not prefix_en:
+            self.fail(f"mastery: no pattern prefix configured for skill line {skill_line}")
+        tiers = self.mastery_tiers
+        master = mastery.get("master")
+        if not isinstance(master, Mapping):
+            self.fail("mastery.master must be an object")
+            return
+        master_entry = int(master["entry"])
+        master_guid = int(master["guid"])
+        master_map = int(master["map"])
+        display_id = int(master["display_id"])
+        breadcrumb = int(mastery["breadcrumb_quest"])
+
+        # --- quest template / addon / locale / dialogue tables ---
+        quest_rows = {row.get("ID"): row for row in self.table_rows.get("quest_template", [])}
+        addon_rows = {row.get("ID"): row for row in self.table_rows.get("quest_template_addon", [])}
+        if set(quest_rows) != self.mastery_quest_ids:
+            self.fail(
+                f"mastery quest_template IDs {sorted(quest_rows)} != expected {sorted(self.mastery_quest_ids)}"
+            )
+        if set(addon_rows) != self.mastery_quest_ids:
+            self.fail(
+                f"mastery quest_template_addon IDs {sorted(addon_rows)} != expected {sorted(self.mastery_quest_ids)}"
+            )
+        expected_chain = {
+            breadcrumb: {"prev": 0, "next": tiers["t1"]["quest"], "skill": 150, "level": tiers["t1"]["level"]},
+            tiers["t1"]["quest"]: {"prev": breadcrumb, "next": tiers["t2"]["quest"], "skill": 150, "level": tiers["t1"]["level"]},
+            tiers["t2"]["quest"]: {"prev": tiers["t1"]["quest"], "next": 0, "skill": 225, "level": tiers["t2"]["level"]},
+        }
+        for qid, expected in expected_chain.items():
+            row = quest_rows.get(qid)
+            if row is None:
+                self.fail(f"mastery quest {qid}: missing quest_template row")
+                continue
+            if row.get("QuestType") != 2:
+                self.fail(f"mastery quest {qid}: QuestType={row.get('QuestType')!r}, expected 2")
+            if row.get("MinLevel") != expected["level"]:
+                self.fail(f"mastery quest {qid}: MinLevel={row.get('MinLevel')!r}, expected {expected['level']}")
+            if row.get("QuestLevel") != expected["level"]:
+                self.fail(f"mastery quest {qid}: QuestLevel={row.get('QuestLevel')!r}, expected {expected['level']}")
+            if row.get("RewardNextQuest") != expected["next"]:
+                self.fail(
+                    f"mastery quest {qid}: RewardNextQuest={row.get('RewardNextQuest')!r}, expected {expected['next']}"
+                )
+            if row.get("AllowableRaces") != 0:
+                self.fail(f"mastery quest {qid}: AllowableRaces={row.get('AllowableRaces')!r}, expected 0")
+            for field in ("RewardXPDifficulty", "RewardMoney", "RewardMoneyDifficulty", "RewardDisplaySpell", "RewardSpell", "Flags"):
+                if row.get(field) != 0:
+                    self.fail(f"mastery quest {qid}: {field}={row.get(field)!r}, expected 0")
+            for field in ("LogTitle", "LogDescription", "QuestDescription", "QuestCompletionLog"):
+                if not isinstance(row.get(field), str) or not row[field].strip():
+                    self.fail(f"mastery quest {qid}: {field} must be non-empty")
+            tier_cfg = tiers["t1"] if qid == tiers["t1"]["quest"] else (tiers["t2"] if qid == tiers["t2"]["quest"] else None)
+            expected_required = tier_cfg["quest_item"] if tier_cfg else 0
+            expected_patterns = [
+                int(option["pattern_item"]) for option in tier_cfg["options"]
+            ] if tier_cfg else []
+            if expected_patterns and len(expected_patterns) > 4:
+                self.fail(
+                    f"mastery quest {qid}: {len(expected_patterns)} patterns exceed 4 fixed reward slots"
+                )
+            actual_rewards: list[tuple[int, int]] = []
+            for idx in range(1, 5):
+                item_value = row.get(f"RewardItem{idx}")
+                amount_value = row.get(f"RewardAmount{idx}")
+                item_value = 0 if item_value is None else int(item_value)
+                amount_value = 0 if amount_value is None else int(amount_value)
+                if item_value == 0:
+                    if amount_value != 0:
+                        self.fail(
+                            f"mastery quest {qid}: RewardAmount{idx}={amount_value} without RewardItem{idx}"
+                        )
+                    continue
+                if amount_value != 1:
+                    self.fail(
+                        f"mastery quest {qid}: RewardItem{idx}={item_value} has amount {amount_value}, expected 1"
+                    )
+                actual_rewards.append((item_value, amount_value))
+            actual_patterns = [item for item, _amount in actual_rewards]
+            if len(actual_patterns) != len(set(actual_patterns)):
+                self.fail(f"mastery quest {qid}: duplicate RewardItem entries")
+            if set(actual_patterns) != set(expected_patterns) or len(actual_patterns) != len(expected_patterns):
+                self.fail(
+                    f"mastery quest {qid}: reward patterns {sorted(actual_patterns)} != expected {sorted(expected_patterns)}"
+                )
+            for idx in range(1, 7):
+                choice_id = row.get(f"RewardChoiceItemID{idx}")
+                choice_qty = row.get(f"RewardChoiceItemQuantity{idx}")
+                if choice_id not in (0, None) or choice_qty not in (0, None):
+                    self.fail(
+                        f"mastery quest {qid}: unexpected reward choice {idx} "
+                        f"({choice_id!r}/{choice_qty!r}); all patterns are fixed rewards"
+                    )
+            if row.get("RequiredItemId1") != expected_required or row.get("RequiredItemCount1") != (1 if expected_required else 0):
+                self.fail(
+                    f"mastery quest {qid}: required item {row.get('RequiredItemId1')!r}/{row.get('RequiredItemCount1')!r}, expected {expected_required}/1"
+                )
+            for idx in (1, 2, 3, 4):
+                if row.get(f"RequiredNpcOrGo{idx}") not in (0, None) or row.get(f"RequiredNpcOrGoCount{idx}") not in (0, None):
+                    self.fail(f"mastery quest {qid}: unexpected RequiredNpcOrGo{idx}")
+            for idx in range(2, 7):
+                if row.get(f"RequiredItemId{idx}") not in (0, None) or row.get(f"RequiredItemCount{idx}") not in (0, None):
+                    self.fail(f"mastery quest {qid}: unexpected RequiredItem{idx}")
+            addon = addon_rows.get(qid)
+            if addon is not None:
+                if addon.get("AllowableClasses") != 0:
+                    self.fail(f"mastery quest addon {qid}: AllowableClasses={addon.get('AllowableClasses')!r}, expected 0")
+                if addon.get("RequiredSkillID") != skill_line:
+                    self.fail(
+                        f"mastery quest addon {qid}: RequiredSkillID={addon.get('RequiredSkillID')!r}, expected {skill_line}"
+                    )
+                if addon.get("RequiredSkillPoints") != expected["skill"]:
+                    self.fail(
+                        f"mastery quest addon {qid}: RequiredSkillPoints={addon.get('RequiredSkillPoints')!r}, expected {expected['skill']}"
+                    )
+                if addon.get("PrevQuestID") != expected["prev"]:
+                    self.fail(
+                        f"mastery quest addon {qid}: PrevQuestID={addon.get('PrevQuestID')!r}, expected {expected['prev']}"
+                    )
+                if addon.get("NextQuestID") != expected["next"]:
+                    self.fail(
+                        f"mastery quest addon {qid}: NextQuestID={addon.get('NextQuestID')!r}, expected {expected['next']}"
+                    )
+            for table, required_fields in (
+                ("quest_template_locale", ("Title", "Details", "Objectives")),
+                ("quest_request_items", ("CompletionText",)),
+                ("quest_offer_reward", ("RewardText",)),
+            ):
+                rows = [r for r in self.table_rows.get(table, []) if r.get("ID") == qid]
+                if len(rows) != 1:
+                    self.fail(f"mastery quest {qid}: expected 1 {table} row, got {len(rows)}")
+                    continue
+                for field in required_fields:
+                    if not isinstance(rows[0].get(field), str) or not rows[0][field].strip():
+                        self.fail(f"mastery quest {qid}: {table}.{field} must be non-empty")
+            for table in ("quest_template_locale", "quest_request_items_locale", "quest_offer_reward_locale"):
+                rows = [r for r in self.table_rows.get(table, []) if r.get("ID") == qid]
+                if len(rows) != 1 or rows[0].get("locale") != "esES":
+                    self.fail(f"mastery quest {qid}: expected 1 {table} esES row")
+                    continue
+                field = {"quest_template_locale": "Title", "quest_request_items_locale": "CompletionText",
+                         "quest_offer_reward_locale": "RewardText"}[table]
+                if not isinstance(rows[0].get(field), str) or not rows[0][field].strip():
+                    self.fail(f"mastery quest {qid}: {table}.{field} must be non-empty")
+
+        # --- quest relations ---
+        expected_starters = {(trainer, breadcrumb) for trainer in self.mastery_breadcrumb_trainers}
+        for tier in tiers.values():
+            expected_starters.add((master_entry, tier["quest"]))
+        actual_starters = [
+            (row.get("id"), row.get("quest")) for row in self.table_rows.get("creature_queststarter", [])
+        ]
+        if len(actual_starters) != len(set(actual_starters)):
+            self.fail("duplicate creature_queststarter rows in mastery block")
+        if set(actual_starters) != expected_starters:
+            self.fail(
+                f"mastery creature_queststarter rows {sorted(actual_starters)} != expected {sorted(expected_starters)}"
+            )
+        expected_enders = {(master_entry, qid) for qid in self.mastery_quest_ids}
+        actual_enders = [
+            (row.get("id"), row.get("quest")) for row in self.table_rows.get("creature_questender", [])
+        ]
+        if len(actual_enders) != len(set(actual_enders)):
+            self.fail("duplicate creature_questender rows in mastery block")
+        if set(actual_enders) != expected_enders:
+            self.fail(
+                f"mastery creature_questender rows {sorted(actual_enders)} != expected {sorted(expected_enders)}"
+            )
+
+        # --- trainer npcflag updates in the existing-updates SQL ---
+        existing_updates = self.spec.get("existing_updates")
+        if existing_updates and existing_updates.get("sql"):
+            update_path = self.path(existing_updates["sql"])
+            if update_path.is_file():
+                try:
+                    update_sql = parse_sql_file(update_path)
+                except (SQLParseError, OSError) as exc:
+                    self.fail(f"cannot parse existing-updates SQL for mastery trainer flags: {exc}")
+                    update_sql = None
+                if update_sql is not None:
+                    flag_targets: dict[int, Any] = {}
+                    for update in update_sql.updates:
+                        if update.table != "creature_template":
+                            continue
+                        target = _single_equality_target(update.where, "entry")
+                        if target is not None and "npcflag" in update.assignments:
+                            flag_targets[target] = update.assignments["npcflag"]
+                    missing_trainers = [t for t in self.mastery_breadcrumb_trainers if t not in flag_targets]
+                    if missing_trainers:
+                        self.fail(
+                            f"mastery breadcrumb trainers missing creature_template npcflag update: {missing_trainers}"
+                        )
+                    for trainer_id in self.mastery_breadcrumb_trainers:
+                        value = flag_targets.get(trainer_id)
+                        if trainer_id in flag_targets and value != 83:
+                            self.fail(
+                                f"mastery breadcrumb trainer {trainer_id}: npcflag update value {value!r}, expected 83 "
+                                "(gossip 1 + questgiver 2 + trainer 16 + profession trainer 64)"
+                            )
+
+        # --- tier items, patterns, loot, NPC and quests ---
+        self.load_dbc("ItemDisplayInfo.dbc")
+        item_display_ids = set(self._dbc_map_cache.get("ItemDisplayInfo.dbc", {}))
+        for tier_name, td in tiers.items():
+            tier_rank = td["skill"]
+            tier_level = td["level"]
+            tier_ilvl = td["item_level"]
+            quest_item_id = td["quest_item"]
+            boss_id = td["boss"]
+            quest_id = td["quest"]
+
+            for option in td["options"]:
+                crafted_id = option["crafted_item"]
+                pattern_id = option["pattern_item"]
+                recipe_id = option["recipe_spell"]
+
+                crafted = self.items.get(crafted_id)
+                if crafted is None:
+                    self.fail(f"mastery {tier_name}: missing crafted item {crafted_id}")
+                else:
+                    expected = {
+                        "Quality": 4, "bonding": 1, "ItemLevel": tier_ilvl, "RequiredLevel": tier_level,
+                        "RequiredSkill": 0, "RequiredSkillRank": 0, "DisenchantID": 0, "RequiredDisenchantSkill": -1,
+                    }
+                    for column, expected_value in expected.items():
+                        if crafted.get(column) != expected_value:
+                            self.fail(
+                                f"mastery crafted item {crafted_id}: {column}={crafted.get(column)!r}, expected {expected_value}"
+                            )
+                    if "display_id" in option:
+                        expected_display = int(option["display_id"])
+                        if crafted.get("displayid") != expected_display:
+                            self.fail(
+                                f"mastery crafted item {crafted_id}: displayid={crafted.get('displayid')!r}, expected {expected_display}"
+                            )
+                        if expected_display not in item_display_ids:
+                            self.fail(
+                                f"mastery crafted item {crafted_id}: display ID {expected_display} not present in ItemDisplayInfo.dbc"
+                            )
+                recipe_row = self.spells.get(recipe_id)
+                if recipe_row is None:
+                    self.fail(f"mastery recipe {recipe_id}: missing spell_dbc row")
+                else:
+                    if recipe_row.get("Effect_1") != 24 or recipe_row.get("EffectItemType_1") != crafted_id:
+                        self.fail(
+                            f"mastery recipe {recipe_id}: expected Effect_1=24 and EffectItemType_1={crafted_id}"
+                        )
+                    if crafted is not None and recipe_row.get("Name_Lang_enUS") != crafted.get("name"):
+                        self.fail(
+                            f"mastery recipe {recipe_id}: enUS name {recipe_row.get('Name_Lang_enUS')!r} != crafted name {crafted.get('name')!r}"
+                        )
+                    locale_row = self.item_locales.get(crafted_id)
+                    if locale_row is not None and recipe_row.get("Name_Lang_esES") != locale_row.get("Name"):
+                        self.fail(
+                            f"mastery recipe {recipe_id}: esES name {recipe_row.get('Name_Lang_esES')!r} != locale name {locale_row.get('Name')!r}"
+                        )
+                sla = self.slas_by_spell.get(recipe_id)
+                if sla is None:
+                    self.fail(f"mastery recipe {recipe_id}: missing SLA row")
+                elif sla.get("MinSkillLineRank") != tier_rank:
+                    self.fail(
+                        f"mastery recipe {recipe_id}: SLA MinSkillLineRank={sla.get('MinSkillLineRank')!r}, expected {tier_rank}"
+                    )
+                pattern = self.items.get(pattern_id)
+                if pattern is None:
+                    self.fail(f"mastery {tier_name}: missing pattern item {pattern_id}")
+                else:
+                    if pattern.get("class") != 9 or pattern.get("subclass") != self.recipe_item_subclass:
+                        self.fail(f"mastery pattern {pattern_id}: expected class 9 subclass {self.recipe_item_subclass}")
+                    expected_pattern = {
+                        "Flags": 64, "bonding": 1, "RequiredSkill": skill_line, "RequiredSkillRank": tier_rank,
+                        "spellid_1": int(self.spec.get("recipe_item_use_spell", 483)),
+                        "spelltrigger_1": 0, "spellid_2": recipe_id, "spelltrigger_2": int(self.spec.get("recipe_item_learn_trigger", 6)),
+                        "spellcharges_2": 0, "BuyPrice": 0, "RequiredReputationFaction": 0, "RequiredReputationRank": 0,
+                        "ItemLevel": tier_ilvl,
+                    }
+                    for column, expected_value in expected_pattern.items():
+                        if pattern.get(column) != expected_value:
+                            self.fail(
+                                f"mastery pattern {pattern_id}: {column}={pattern.get(column)!r}, expected {expected_value}"
+                            )
+                    if crafted is not None and pattern.get("name") != prefix_en + str(crafted.get("name")):
+                        self.fail(
+                            f"mastery pattern {pattern_id}: enUS name {pattern.get('name')!r} != {prefix_en + str(crafted.get('name'))!r}"
+                        )
+                    pattern_locale = self.item_locales.get(pattern_id)
+                    crafted_locale = self.item_locales.get(crafted_id)
+                    if pattern_locale is not None and crafted_locale is not None:
+                        if pattern_locale.get("Name") != prefix_es + str(crafted_locale.get("Name")):
+                            self.fail(
+                                f"mastery pattern {pattern_id}: esES name {pattern_locale.get('Name')!r} != {prefix_es + str(crafted_locale.get('Name'))!r}"
+                            )
+                    if not str(pattern.get("description", "")).startswith("Teaches you how to "):
+                        self.fail(f"mastery pattern {pattern_id}: missing English teaching description")
+                    if pattern_locale is not None and not str(pattern_locale.get("Description", "")).startswith("Te enseña a "):
+                        self.fail(f"mastery pattern {pattern_id}: missing Spanish teaching description")
+
+            quest_item = self.items.get(quest_item_id)
+            if quest_item is None:
+                self.fail(f"mastery {tier_name}: missing quest item {quest_item_id}")
+            else:
+                expected_qi = {
+                    "class": 12, "bonding": 1, "maxcount": 1, "SellPrice": 0,
+                    "DisenchantID": 0, "RequiredDisenchantSkill": -1,
+                }
+                for column, expected_value in expected_qi.items():
+                    if quest_item.get(column) != expected_value:
+                        self.fail(
+                            f"mastery quest item {quest_item_id}: {column}={quest_item.get(column)!r}, expected {expected_value}"
+                        )
+
+            loot_rows = [
+                row for row in self.table_rows.get("creature_loot_template", [])
+                if row.get("Entry") == boss_id and row.get("Item") == quest_item_id
+            ]
+            if len(loot_rows) != 1:
+                self.fail(
+                    f"mastery {tier_name}: expected exactly one loot row ({boss_id}, {quest_item_id}), got {len(loot_rows)}"
+                )
+            else:
+                loot = loot_rows[0]
+                expected_loot = {
+                    "Reference": 0, "Chance": 100, "QuestRequired": 0, "LootMode": 1,
+                    "GroupId": 0, "MinCount": 1, "MaxCount": 1,
+                }
+                for column, expected_value in expected_loot.items():
+                    actual = loot.get(column)
+                    if column == "Chance":
+                        if float(actual or 0) != float(expected_value):
+                            self.fail(f"mastery loot ({boss_id}, {quest_item_id}): Chance={actual!r}, expected {expected_value}")
+                    elif actual != expected_value:
+                        self.fail(f"mastery loot ({boss_id}, {quest_item_id}): {column}={actual!r}, expected {expected_value}")
+
+        # --- master NPC template/model/locale/spawn ---
+        template_rows = [r for r in self.table_rows.get("creature_template", []) if r.get("entry") == master_entry]
+        if len(template_rows) != 1:
+            self.fail(f"mastery master NPC {master_entry}: expected 1 creature_template row, got {len(template_rows)}")
+        else:
+            npc = template_rows[0]
+            if npc.get("name") != master.get("name_en"):
+                self.fail(f"mastery master NPC {master_entry}: name={npc.get('name')!r}, expected {master.get('name_en')!r}")
+            if npc.get("subname") != master.get("title_en"):
+                self.fail(f"mastery master NPC {master_entry}: subname={npc.get('subname')!r}, expected {master.get('title_en')!r}")
+            if npc.get("faction") != 35:
+                self.fail(f"mastery master NPC {master_entry}: faction={npc.get('faction')!r}, expected 35")
+            if not isinstance(npc.get("npcflag"), int) or not (npc["npcflag"] & 2):
+                self.fail(f"mastery master NPC {master_entry}: npcflag={npc.get('npcflag')!r} lacks questgiver bit 2")
+            if not isinstance(npc.get("unit_flags"), int) or not (npc["unit_flags"] & 2):
+                self.fail(f"mastery master NPC {master_entry}: unit_flags={npc.get('unit_flags')!r} lacks non-attackable bit 2")
+        model_rows = [
+            r for r in self.table_rows.get("creature_template_model", [])
+            if r.get("CreatureID") == master_entry
+        ]
+        if len(model_rows) != 1 or model_rows[0].get("CreatureDisplayID") != display_id:
+            self.fail(f"mastery master NPC {master_entry}: expected model row display {display_id}")
+        display_dbc = self.load_dbc("CreatureDisplayInfo.dbc")
+        if display_dbc is not None and display_id not in self._dbc_map_cache.get("CreatureDisplayInfo.dbc", {}):
+            self.fail(f"mastery master display ID {display_id} is not present in CreatureDisplayInfo.dbc")
+        locale_rows = [
+            r for r in self.table_rows.get("creature_template_locale", [])
+            if r.get("entry") == master_entry and r.get("locale") == "esES"
+        ]
+        if len(locale_rows) != 1:
+            self.fail(f"mastery master NPC {master_entry}: expected 1 esES locale row")
+        else:
+            if locale_rows[0].get("Name") != master.get("name_es"):
+                self.fail(f"mastery master locale name {locale_rows[0].get('Name')!r} != {master.get('name_es')!r}")
+            if locale_rows[0].get("Title") != master.get("title_es"):
+                self.fail(f"mastery master locale title {locale_rows[0].get('Title')!r} != {master.get('title_es')!r}")
+        spawn_rows = [r for r in self.table_rows.get("creature", []) if r.get("guid") == master_guid]
+        if len(spawn_rows) != 1:
+            self.fail(f"mastery master spawn guid {master_guid}: expected 1 creature row, got {len(spawn_rows)}")
+        else:
+            spawn = spawn_rows[0]
+            if spawn.get("id") != master_entry:
+                self.fail(f"mastery master spawn guid {master_guid}: id={spawn.get('id')!r}, expected {master_entry}")
+            if spawn.get("map") != master_map:
+                self.fail(f"mastery master spawn guid {master_guid}: map={spawn.get('map')!r}, expected {master_map}")
+            for key, column in (("x", "position_x"), ("y", "position_y"), ("z", "position_z"), ("o", "orientation")):
+                try:
+                    if abs(float(spawn.get(column)) - float(master[key])) > 0.01:
+                        self.fail(f"mastery master spawn {column}={spawn.get(column)!r} != {master[key]!r}")
+                except (TypeError, ValueError):
+                    self.fail(f"mastery master spawn {column}={spawn.get(column)!r} is not numeric")
+            if spawn.get("spawnMask") != 1 or spawn.get("phaseMask") != 1:
+                self.fail(f"mastery master spawn guid {master_guid}: spawnMask/phaseMask must be 1/1")
+
+        # --- optional mechanic contracts (procs, use spells, enchantments) ---
+        def _has_spell(sid: int, label: str) -> Mapping[str, Any] | None:
+            row = self.spells.get(sid)
+            if row is None:
+                self.fail(f"mastery {label}: missing spell_dbc row {sid}")
+            return row
+
+        weapon_procs = mastery.get("weapon_procs", {})
+        if isinstance(weapon_procs, Mapping):
+            for tier_name, cfg in weapon_procs.items():
+                if not isinstance(cfg, Mapping):
+                    continue
+                item_id = int(cfg["item"])
+                spell_id = int(cfg["spell"])
+                item = self.items.get(item_id)
+                if item is not None:
+                    if item.get("spellid_1") != spell_id or item.get("spelltrigger_1") != 2:
+                        self.fail(f"mastery weapon proc {item_id}: expected spell {spell_id} with trigger 2")
+                    if abs(float(item.get("spellppmRate_1", 0)) - float(cfg["ppm"])) > 1e-6:
+                        self.fail(f"mastery weapon proc {item_id}: ppm={item.get('spellppmRate_1')!r}, expected {cfg['ppm']}")
+                    if item.get("spellcharges_1") != -1:
+                        self.fail(f"mastery weapon proc {item_id}: spellcharges_1={item.get('spellcharges_1')!r}, expected -1")
+                spell = _has_spell(spell_id, f"weapon proc {spell_id}")
+                if spell is not None:
+                    if spell.get("Effect_1") != 2:
+                        self.fail(f"mastery weapon proc spell {spell_id}: Effect_1={spell.get('Effect_1')!r}, expected 2")
+                    if (int(spell.get("EffectBasePoints_1", 0)) & 0xFFFFFFFF) != ((int(cfg["damage"]) - 1) & 0xFFFFFFFF):
+                        self.fail(
+                            f"mastery weapon proc spell {spell_id}: EffectBasePoints_1={spell.get('EffectBasePoints_1')!r}, expected {int(cfg['damage']) - 1}"
+                        )
+                    if spell.get("EffectDieSides_1") != 1:
+                        self.fail(f"mastery weapon proc spell {spell_id}: EffectDieSides_1 must be 1")
+                    if spell.get("SchoolMask") != 4:
+                        self.fail(f"mastery weapon proc spell {spell_id}: SchoolMask={spell.get('SchoolMask')!r}, expected 4 (Fire)")
+
+        item_use = mastery.get("item_use_spells", {})
+        if isinstance(item_use, Mapping):
+            for tier_name, raw_cfg in item_use.items():
+                cfg = raw_cfg if isinstance(raw_cfg, Mapping) else {"spell": raw_cfg}
+                spell_id = int(cfg["spell"])
+                item_id = int(tiers[tier_name]["crafted_item"])
+                item = self.items.get(item_id)
+                if item is not None:
+                    if item.get("spellid_1") != spell_id or item.get("spelltrigger_1") != 0:
+                        self.fail(f"mastery item {item_id}: expected use spell {spell_id} with trigger 0")
+                    if item.get("spellcharges_1") != -1:
+                        self.fail(f"mastery item {item_id}: spellcharges_1={item.get('spellcharges_1')!r}, expected -1")
+                    if "cooldown_ms" in cfg and item.get("spellcooldown_1") != int(cfg["cooldown_ms"]):
+                        self.fail(
+                            f"mastery item {item_id}: spellcooldown_1={item.get('spellcooldown_1')!r}, expected {cfg['cooldown_ms']}"
+                        )
+                _has_spell(spell_id, f"item use spell {spell_id}")
+
+        proc_items = mastery.get("proc_items", {})
+        if isinstance(proc_items, Mapping):
+            for tier_name, cfg in proc_items.items():
+                if not isinstance(cfg, Mapping):
+                    continue
+                item_id = int(cfg["item"])
+                spell_id = int(cfg["spell"])
+                trigger_spell = int(cfg["trigger_spell"])
+                item = self.items.get(item_id)
+                if item is not None and (item.get("spellid_1") != spell_id or item.get("spelltrigger_1") != 1):
+                    self.fail(f"mastery proc item {item_id}: expected equipped spell {spell_id} with trigger 1")
+                spell = _has_spell(spell_id, f"proc aura {spell_id}")
+                if spell is not None:
+                    expected_fields = {
+                        "Effect_1": 6, "EffectAura_1": 42, "EffectTriggerSpell_1": trigger_spell,
+                        "ProcChance": int(cfg["proc_chance"]), "RecoveryTime": int(cfg["recovery_ms"]),
+                        "DurationIndex": 21, "ProcTypeMask": int(cfg.get("proc_type_mask", -1)),
+                    }
+                    for column, expected_value in expected_fields.items():
+                        if spell.get(column) != expected_value:
+                            self.fail(
+                                f"mastery proc aura {spell_id}: {column}={spell.get(column)!r}, expected {expected_value}"
+                            )
+                trigger_row = _has_spell(trigger_spell, f"trigger spell {trigger_spell}")
+                if trigger_row is not None:
+                    for column, expected_value in cfg.get("trigger_expect", {}).items():
+                        actual = trigger_row.get(column)
+                        if isinstance(expected_value, int) and isinstance(actual, int):
+                            if (actual & 0xFFFFFFFF) != (expected_value & 0xFFFFFFFF):
+                                self.fail(
+                                    f"mastery trigger spell {trigger_spell}: {column}={actual!r}, expected {expected_value}"
+                                )
+                        elif actual != expected_value:
+                            self.fail(
+                                f"mastery trigger spell {trigger_spell}: {column}={actual!r}, expected {expected_value}"
+                            )
+
+        enchantments = mastery.get("enchantments", {})
+        if isinstance(enchantments, Mapping):
+            enchant_rows = {
+                row.get("ID"): row for row in self.table_rows.get("spellitemenchantment_dbc", [])
+            }
+            for tier_name, cfg in enchantments.items():
+                if not isinstance(cfg, Mapping):
+                    continue
+                item_id = int(cfg["item"])
+                use_spell = int(cfg["use_spell"])
+                enchant_id = int(cfg["enchantment"])
+                effects = cfg.get("effects", [])
+                item = self.items.get(item_id)
+                if item is None:
+                    self.fail(f"mastery enchantment item {item_id}: missing item")
+                else:
+                    if item.get("class") != 0 or item.get("subclass") != 6:
+                        self.fail(f"mastery enchantment item {item_id}: expected class 0 subclass 6")
+                    if item.get("bonding") != 1:
+                        self.fail(f"mastery enchantment item {item_id}: expected bonding=1")
+                    if item.get("spellid_1") != use_spell or item.get("spelltrigger_1") != 0:
+                        self.fail(f"mastery enchantment item {item_id}: expected use spell {use_spell} trigger 0")
+                    if item.get("RequiredLevel") != int(tiers[tier_name]["level"]):
+                        self.fail(
+                            f"mastery enchantment item {item_id}: RequiredLevel={item.get('RequiredLevel')!r}, expected {tiers[tier_name]['level']}"
+                        )
+                use_row = _has_spell(use_spell, f"enchantment use spell {use_spell}")
+                if use_row is not None:
+                    expected_use = {
+                        "Effect_1": int(cfg["effect"]), "Effect_2": 0, "Effect_3": 0,
+                        "EffectMiscValue_1": enchant_id, "EquippedItemClass": 2,
+                        "EquippedItemSubclass": int(cfg.get("equipped_item_subclass", 0)),
+                        "EffectItemType_1": 0,
+                    }
+                    for column, expected_value in expected_use.items():
+                        actual = use_row.get(column)
+                        if isinstance(expected_value, int) and isinstance(actual, int):
+                            if (actual & 0xFFFFFFFF) != (expected_value & 0xFFFFFFFF):
+                                self.fail(
+                                    f"mastery enchantment use spell {use_spell}: {column}={actual!r}, expected {expected_value}"
+                                )
+                        elif actual != expected_value:
+                            self.fail(
+                                f"mastery enchantment use spell {use_spell}: {column}={actual!r}, expected {expected_value}"
+                            )
+                enchant_row = enchant_rows.get(enchant_id)
+                if enchant_row is None:
+                    self.fail(f"mastery enchantment {enchant_id}: missing spellitemenchantment_dbc row")
+                    continue
+                for index in range(1, 4):
+                    if index <= len(effects):
+                        stat, value = effects[index - 1]
+                        expected = {
+                            f"Effect_{index}": 5, f"EffectArg_{index}": stat,
+                            f"EffectPointsMin_{index}": value, f"EffectPointsMax_{index}": value,
+                        }
+                    else:
+                        expected = {
+                            f"Effect_{index}": 0, f"EffectArg_{index}": 0,
+                            f"EffectPointsMin_{index}": 0, f"EffectPointsMax_{index}": 0,
+                        }
+                    for column, expected_value in expected.items():
+                        if enchant_row.get(column) != expected_value:
+                            self.fail(
+                                f"mastery enchantment {enchant_id}: {column}={enchant_row.get(column)!r}, expected {expected_value}"
+                            )
+                for column, expected_value in {
+                    "Flags": int(cfg["flags"]), "MinLevel": int(cfg["min_level"]),
+                    "Charges": 0, "Condition_Id": 0, "RequiredSkillID": 0, "RequiredSkillRank": 0,
+                }.items():
+                    if enchant_row.get(column) != expected_value:
+                        self.fail(
+                            f"mastery enchantment {enchant_id}: {column}={enchant_row.get(column)!r}, expected {expected_value}"
+                        )
+
+        spell_groups = mastery.get("spell_groups", {})
+        if isinstance(spell_groups, Mapping):
+            item_use = mastery.get("item_use_spells", {})
+            for tier_name, expected_groups in spell_groups.items():
+                cfg = item_use.get(tier_name, {}) if isinstance(item_use, Mapping) else {}
+                if isinstance(cfg, Mapping):
+                    use_spell = int(cfg.get("spell", 0))
+                else:
+                    use_spell = int(cfg)
+                actual_groups = {
+                    row.get("id") for row in self.table_rows.get("spell_group", [])
+                    if row.get("spell_id") == use_spell
+                }
+                if actual_groups != {int(v) for v in expected_groups}:
+                    self.fail(
+                        f"mastery spell_group rows for spell {use_spell}: {sorted(actual_groups)} != expected {sorted(expected_groups)}"
+                    )
+
+        self.summary["mastery_recipe_spells"] = len(self.mastery_recipe_ids)
 
     def _fill_summary(self) -> None:
         self.summary.update(

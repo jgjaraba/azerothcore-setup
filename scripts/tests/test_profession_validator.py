@@ -415,7 +415,10 @@ class ProfessionValidatorTests(unittest.TestCase):
         validator = ProfessionValidator(ROOT, spec_path)
         validator.run()
         self.assertEqual(validator.failures, [])
-        self.assertEqual(validator.summary["new_items"], 112)
+        self.assertEqual(validator.summary["new_items"], 166)
+        self.assertEqual(validator.summary["new_spells"], 151)
+        self.assertEqual(validator.summary["recipe_spells"], 138)
+        self.assertEqual(validator.summary["skilllineability_rows"], 138)
         self.assertEqual(validator.summary["trainer_rows"], 173)
         self.assertEqual(validator.summary["existing_item_updates"], 76)
         self.assertEqual(validator.summary["existing_spell_updates"], 98)
@@ -425,9 +428,9 @@ class ProfessionValidatorTests(unittest.TestCase):
         validator = ProfessionValidator(ROOT, spec_path)
         validator.run()
         self.assertEqual(validator.failures, [])
-        self.assertEqual(validator.summary["new_items"], 95)
-        self.assertEqual(validator.summary["new_spells"], 74)
-        self.assertEqual(validator.summary["trainer_rows"], 159)
+        self.assertEqual(validator.summary["new_items"], 101)
+        self.assertEqual(validator.summary["new_spells"], 77)
+        self.assertEqual(validator.summary["trainer_rows"], 86)
         self.assertEqual(validator.summary["existing_item_updates"], 28)
         self.assertEqual(validator.summary["existing_spell_updates"], 38)
 
@@ -445,14 +448,34 @@ class ProfessionValidatorTests(unittest.TestCase):
                 validator.failures,
             )
 
+    def test_catches_classic_skill_threshold_curve_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            spec_path = build_fixture(root)
+            spec = json.loads(spec_path.read_text(encoding="utf-8"))
+            spec["classic_skill_cap"] = 300
+            spec["classic_skill_thresholds"] = [10, 30]
+            spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
+            validator = ProfessionValidator(root, spec_path)
+            validator.run()
+            self.assertTrue(
+                any(
+                    "expected thresholds Low=11/High=31" in failure
+                    for failure in validator.failures
+                ),
+                validator.failures,
+            )
+
     def test_repository_leatherworking_spec_passes(self) -> None:
         spec_path = ROOT / "scripts" / "agent" / "profession_specs" / "classic-leatherworking-1-300.json"
         validator = ProfessionValidator(ROOT, spec_path)
         validator.run()
         self.assertEqual(validator.failures, [])
-        self.assertEqual(validator.summary["new_items"], 96)
-        self.assertEqual(validator.summary["new_spells"], 82)
+        self.assertEqual(validator.summary["new_items"], 116)
+        self.assertEqual(validator.summary["new_spells"], 93)
         self.assertEqual(validator.summary["trainer_rows"], 74)
+        self.assertEqual(validator.summary["recipe_spells"], 83)
+        self.assertEqual(validator.summary["skilllineability_rows"], 83)
         self.assertEqual(validator.summary["enchantment_rows"], 8)
         self.assertEqual(validator.summary["existing_item_updates"], 80)
         self.assertEqual(validator.summary["existing_spell_updates"], 37)
@@ -462,9 +485,11 @@ class ProfessionValidatorTests(unittest.TestCase):
         validator = ProfessionValidator(ROOT, spec_path)
         validator.run()
         self.assertEqual(validator.failures, [])
-        self.assertEqual(validator.summary["new_items"], 77)
-        self.assertEqual(validator.summary["new_spells"], 68)
+        self.assertEqual(validator.summary["new_items"], 111)
+        self.assertEqual(validator.summary["new_spells"], 86)
         self.assertEqual(validator.summary["trainer_rows"], 63)
+        self.assertEqual(validator.summary["recipe_spells"], 75)
+        self.assertEqual(validator.summary["skilllineability_rows"], 75)
         self.assertEqual(validator.summary["enchantment_rows"], 9)
         self.assertEqual(validator.summary["existing_item_updates"], 67)
         self.assertEqual(validator.summary["existing_spell_updates"], 33)
@@ -474,10 +499,10 @@ class ProfessionValidatorTests(unittest.TestCase):
         validator = ProfessionValidator(ROOT, spec_path)
         validator.run()
         self.assertEqual(validator.failures, [])
-        self.assertEqual(validator.summary["new_items"], 75)
-        self.assertEqual(validator.summary["new_spells"], 132)
-        self.assertEqual(validator.summary["recipe_spells"], 57)
-        self.assertEqual(validator.summary["skilllineability_rows"], 57)
+        self.assertEqual(validator.summary["new_items"], 81)
+        self.assertEqual(validator.summary["new_spells"], 137)
+        self.assertEqual(validator.summary["recipe_spells"], 59)
+        self.assertEqual(validator.summary["skilllineability_rows"], 59)
         self.assertEqual(validator.summary["trainer_rows"], 60)
         self.assertEqual(validator.summary["existing_item_updates"], 19)
         self.assertEqual(validator.summary["existing_spell_updates"], 33)
@@ -487,10 +512,10 @@ class ProfessionValidatorTests(unittest.TestCase):
         validator = ProfessionValidator(ROOT, spec_path)
         validator.run()
         self.assertEqual(validator.failures, [])
-        self.assertEqual(validator.summary["new_items"], 74)
-        self.assertEqual(validator.summary["new_spells"], 82)
-        self.assertEqual(validator.summary["recipe_spells"], 56)
-        self.assertEqual(validator.summary["skilllineability_rows"], 56)
+        self.assertEqual(validator.summary["new_items"], 80)
+        self.assertEqual(validator.summary["new_spells"], 85)
+        self.assertEqual(validator.summary["recipe_spells"], 58)
+        self.assertEqual(validator.summary["skilllineability_rows"], 58)
         self.assertEqual(validator.summary["enchantment_rows"], 2)
         self.assertEqual(validator.summary["trainer_rows"], 60)
         self.assertEqual(validator.summary["existing_item_updates"], 2)
@@ -501,11 +526,11 @@ class ProfessionValidatorTests(unittest.TestCase):
         validator = ProfessionValidator(ROOT, spec_path)
         validator.run()
         self.assertEqual(validator.failures, [])
-        self.assertEqual(validator.summary["new_items"], 77)
-        self.assertEqual(validator.summary["new_spells"], 51)
-        self.assertEqual(validator.summary["recipe_spells"], 48)
-        self.assertEqual(validator.summary["skilllineability_rows"], 48)
-        self.assertEqual(validator.summary["enchantment_rows"], 62)
+        self.assertEqual(validator.summary["new_items"], 83)
+        self.assertEqual(validator.summary["new_spells"], 55)
+        self.assertEqual(validator.summary["recipe_spells"], 50)
+        self.assertEqual(validator.summary["skilllineability_rows"], 50)
+        self.assertEqual(validator.summary["enchantment_rows"], 64)
         self.assertEqual(validator.summary["trainer_rows"], 49)
         self.assertEqual(validator.summary["existing_item_updates"], 0)
         self.assertEqual(validator.summary["existing_spell_updates"], 40)
@@ -555,7 +580,7 @@ class ProfessionValidatorTests(unittest.TestCase):
             validator.failures,
         )
 
-    def test_catches_engineering_scope_and_drop_condition_mismatches(self) -> None:
+    def test_catches_engineering_scope_and_forbidden_drop_condition_config(self) -> None:
         source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-engineering-1-300.json"
         spec = json.loads(source.read_text(encoding="utf-8"))
         first_scope = next(iter(spec["scope_enchantments"].values()))
@@ -572,7 +597,28 @@ class ProfessionValidatorTests(unittest.TestCase):
             validator.failures,
         )
         self.assertTrue(
-            any("conditions missing drop skill gate" in failure for failure in validator.failures),
+            any(
+                "required_skill is not allowed" in failure
+                for failure in validator.failures
+            ),
+            validator.failures,
+        )
+
+    def test_catches_recipe_drop_chance_outside_30_50_band(self) -> None:
+        source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-jewelry-1-300.json"
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        first_drop = next(iter(spec["recipe_drops"].values()))
+        first_drop["chance"] = 20
+        with tempfile.TemporaryDirectory() as tmp:
+            spec_path = Path(tmp) / "jewelry.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+        self.assertTrue(
+            any(
+                "outside the project 30-50% boss recipe drop band" in failure
+                for failure in validator.failures
+            ),
             validator.failures,
         )
 
@@ -679,6 +725,112 @@ class ProfessionValidatorTests(unittest.TestCase):
             ),
             validator.failures,
         )
+
+
+    def test_catches_mastery_contract_mismatches(self) -> None:
+        source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-blacksmithing-1-300.json"
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        spec["mastery"]["tiers"]["t1"]["alternatives"][0]["display_id"] = 18751
+        spec["mastery"]["tiers"]["t2"]["level"] = 46
+        spec["mastery"]["master"]["name_en"] = "Wrong Name"
+        with tempfile.TemporaryDirectory() as tmp:
+            spec_path = Path(tmp) / "blacksmithing.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+        self.assertTrue(
+            any(
+                "mastery crafted item 93144: displayid=27202, expected 18751" in failure
+                for failure in validator.failures
+            ),
+            validator.failures,
+        )
+        self.assertTrue(
+            any("mastery quest 91102: MinLevel=45, expected 46" in failure for failure in validator.failures),
+            validator.failures,
+        )
+        self.assertTrue(
+            any("mastery master NPC 90500: name=" in failure for failure in validator.failures),
+            validator.failures,
+        )
+
+    def test_catches_mastery_missing_pattern_reward(self) -> None:
+        source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-blacksmithing-1-300.json"
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        spec["mastery"]["tiers"]["t1"]["alternatives"].pop()
+        with tempfile.TemporaryDirectory() as tmp:
+            spec_path = Path(tmp) / "blacksmithing.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+        self.assertTrue(
+            any(
+                "mastery quest 91101: reward patterns" in failure
+                and "93147" in failure
+                for failure in validator.failures
+            ),
+            validator.failures,
+        )
+
+
+    def test_catches_mastery_native_mechanics_and_npcflag_gaps(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            # Trainer npcflag must be 83 (gossip + questgiver + trainer + profession trainer).
+            source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-blacksmithing-1-300.json"
+            spec = json.loads(source.read_text(encoding="utf-8"))
+            rebalance = (ROOT / spec["existing_updates"]["sql"]).read_text(encoding="utf-8")
+            bad_rebalance = rebalance.replace(
+                "UPDATE `creature_template` SET `npcflag` = 83 WHERE `entry` = 10266;",
+                "UPDATE `creature_template` SET `npcflag` = 3 WHERE `entry` = 10266;",
+            )
+            self.assertNotEqual(bad_rebalance, rebalance)
+            bad_sql = tmp_path / "classic_blacksmithing_rebalance.sql"
+            bad_sql.write_text(bad_rebalance, encoding="utf-8")
+            spec["existing_updates"]["sql"] = str(bad_sql)
+            spec_path = tmp_path / "blacksmithing.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+            self.assertTrue(
+                any(
+                    "mastery breadcrumb trainer 10266: npcflag update value 3, expected 83" in failure
+                    for failure in validator.failures
+                ),
+                validator.failures,
+            )
+
+            # Leatherworking absorb proc must use the native "when struck" proc mask.
+            source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-leatherworking-1-300.json"
+            spec = json.loads(source.read_text(encoding="utf-8"))
+            spec["mastery"]["proc_items"]["t2"]["proc_type_mask"] = 40
+            spec_path = tmp_path / "leatherworking.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+            self.assertTrue(
+                any(
+                    "mastery proc aura 91206: ProcTypeMask=139944, expected 40" in failure
+                    for failure in validator.failures
+                ),
+                validator.failures,
+            )
+
+            # Enchanting mastery use spells must target any weapon subclass (mask 0).
+            source = ROOT / "scripts" / "agent" / "profession_specs" / "classic-enchanting-1-300.json"
+            spec = json.loads(source.read_text(encoding="utf-8"))
+            spec["mastery"]["enchantments"]["t1"]["equipped_item_subclass"] = 189939
+            spec_path = tmp_path / "enchanting.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            validator = ProfessionValidator(ROOT, spec_path)
+            validator.run()
+            self.assertTrue(
+                any(
+                    "mastery enchantment use spell 91225: EquippedItemSubclass=0, expected 189939" in failure
+                    for failure in validator.failures
+                ),
+                validator.failures,
+            )
 
 
 if __name__ == "__main__":

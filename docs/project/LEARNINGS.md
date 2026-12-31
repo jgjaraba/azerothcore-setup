@@ -244,10 +244,11 @@ instead of editing a shared row. Copying an armor template for a weapon recipe
 also copies `EffectMiscValueB_1=14`; weapon recipes need `15` (armor `14`), and
 each new recipe must set its `RequiredTotemCategoryID_1` rod tier rather than
 inheriting a fixed copper rod (`6` copper, `7` silver, `8` gold, `9`
-truesilver, `10` arcanite, following the workbook skill thresholds). Workbook-
-required BoU loot formulas (`bonding=3`) must not carry `conditions` or
-`ITEM_FLAG_HIDE_UNUSABLE_RECIPE` when all players must see the drop; vendor
-formulas keep `0x02000000|0x40`.
+truesilver, `10` arcanite, following the workbook skill thresholds). All
+recipe items must remain visible to every player: do not set
+`ITEM_FLAG_HIDE_UNUSABLE_RECIPE` (`0x02000000`). Boss-drop formulas are unbound
+(`bonding=0`) and carry no loot `conditions`; vendor formulas are BoP
+(`bonding=1`) and use `Flags=64` (`PLAYERCAST`).
 
 Check: use the `recipe_style: "enchanting"` spec contract with
 `validate_profession_feature.py` (`enchanting_recipes`, `scroll_item_range`,
@@ -264,16 +265,39 @@ Cause: 3.3.5a profession design items are real items (`class 9`, `subclass 10`
 for Jewelcrafting) with `spellid_1=483` (trigger `0`, the generic Learning
 spell), `spellid_2=<recipe spell>` with `spelltrigger_2=6`, and
 `RequiredSkill`/`RequiredSkillRank` equal to the profession and minimum rank.
-They also need BoP binding plus `Item.dbc`/`item_dbc` rows and localized
-name/description (`Boceto: …` in Spanish). Vendor-taught designs need
-`RequiredReputationFaction`/rank and `npc_vendor` rows; boss-dropped designs
-use zero reputation/price and `creature_loot_template` rows (`recipe_drops`).
+They also need `Item.dbc`/`item_dbc` rows and localized name/description
+(`Boceto: …` in Spanish), visible flags (`Flags=64`, no
+`HIDE_UNUSABLE_RECIPE`), and binding according to source: vendor-taught designs
+are BoP by default with `RequiredReputationFaction`/rank and `npc_vendor` rows;
+boss-dropped designs are unbound (`bonding=0`), use zero reputation/price and
+`creature_loot_template` rows (`recipe_drops`) without loot `conditions`.
 
 Check: verify `Recipe.dbc`-style fields in `spell_dbc`, `npc_vendor`,
 `item_template_locale` and the profession validator spec keys
 `recipe_item_range`/`vendor_recipes`; base examples include items `20971` and
 `21940`–`21956` and the Jewelry spec
 [`profession_specs/classic-jewelry-1-300.json`](../../scripts/agent/profession_specs/classic-jewelry-1-300.json).
+
+### Boss recipe drops use a 30–50% band and endgame epics follow the phase item-level ladder
+
+Boss-dropped profession recipes are independent visible/unbound loot rows with
+`chance` between 30% and 50%; the profession validator rejects any spec value
+outside that band. Do not copy workbook 10–25% or 100% chances directly.
+
+For Classic phase progression in Blacksmithing, Leatherworking and Tailoring,
+frame quality-4 endgame recipes by item level and source/material phase using
+Leatherworking as the reference ladder: 66 (P1 MC), 68 (P4 ZG), 72 (P5 AQ20),
+74 (P3 BWL), 78 (P5 AQ40) and 80 (P6 Naxxramas). Leatherworking and Tailoring
+each carry 15 endgame epics after the expansion (Blacksmithing 20); in these
+three professions all crafted equipment is BoE (`bonding=2`) with no equip
+profession requirement (Jewelry figurines and Engineering goggles/trinkets keep
+their documented BoP exceptions), while recipe items remain BoP for vendors and
+unbound for boss drops. Naxx-phase
+recipes consume the existing Frozen Rune (`22682`) and AQ-phase recipes consume
+existing AQ20/AQ40 materials; no new crafting material is added. When a feature
+has non-contiguous pattern item ranges (e.g. new blocks or appended ID queues),
+declare `recipe_item_ranges` and list-of-ranges `ranges` in the spec; the
+validator accepts both forms.
 
 ### Shared "only one of a group" equip limits use ItemLimitCategory.dbc
 
@@ -389,8 +413,8 @@ validator checks the existing-update allowlist, counts and rollback doc).
 ### Elixir/flask exclusivity, potion lockout and recipe visibility are native data contracts
 
 Symptom: new consumables do not stack/exclude correctly, potions bypass the
-3.3.5a combat lockout, or BoP recipes drop for players who cannot use them or
-already know them.
+3.3.5a combat lockout, or recipe items are hidden from players who should see
+them.
 
 Cause: AzerothCore implements battle/guardian elixir exclusivity through
 `spell_group` groups `1` (battle) and `2` (guardian) with
@@ -398,18 +422,22 @@ Cause: AzerothCore implements battle/guardian elixir exclusivity through
 Potion combat lockout keys off `Item::IsPotion()` (`class=0 subclass=1`) via
 `Player::GetLastPotionId()`, not the spell description. BoP recipe items
 (`class=9`, `bonding=1`) with a recipe in `spells[1]` are hidden from players
-who already know it. `ITEM_FLAG_HIDE_UNUSABLE_RECIPE` (`0x02000000`) only
-checks that the player has the skill line, not `RequiredSkillRank`; to gate a
-boss drop to Alchemy 300, add a matching `conditions` row
-(`CONDITION_SOURCE_TYPE_CREATURE_LOOT_TEMPLATE=1`, `SourceGroup=creature
-loot entry`, `SourceEntry=item ID`, `CONDITION_SKILL=7`, value1 skill `171`,
-value2 `300`). The loot condition is evaluated per player in
-`LootItem::AllowedForPlayer`.
+who already know it when the core's recipe-loot check applies.
+`ITEM_FLAG_HIDE_UNUSABLE_RECIPE` (`0x02000000`) is visible filtering that only
+checks the skill line, not `RequiredSkillRank`; the project contract forbids
+it on recipe items so recipes stay visible to players without the profession.
+Boss-drop recipe items are unbound (`bonding=0`) and carry no loot
+`conditions`; restrictions to learn them remain on `RequiredSkill`,
+`RequiredSkillRank` and, for specialization branches, `requiredspell`. In
+native 3.3.5a, a `conditions` row (`CONDITION_SOURCE_TYPE_CREATURE_LOOT_TEMPLATE=1`,
+`SourceGroup=creature loot entry`, `SourceEntry=item ID`, `CONDITION_SKILL=7`)
+can gate a loot row per player in `LootItem::AllowedForPlayer`, but adding one
+to a recipe drop would violate the project's all-players-visible policy.
 
 Check: inspect `spell_group` memberships and `spell_group_stack_rules`
-groups 1/2, `conditions` loot rows, item class/subclass/bonding/spell slots,
-and the native core checks in `Spell.cpp`/`LootMgr.cpp`; see
-`features/classic-alchemy-1-300.md`.
+groups 1/2, absence of `conditions`/`HIDE_UNUSABLE_RECIPE` on recipe items and
+drops, item class/subclass/bonding/spell slots, and the native core checks in
+`Spell.cpp`/`LootMgr.cpp`; see `features/classic-alchemy-1-300.md`.
 
 ### Classic consumable use spells are shared; clone before rebalancing
 
@@ -484,18 +512,16 @@ checks item class `7`/subclass `3`, binding `0`, `RequiredLevel`, use-spell
 effect/masks and enchantment fields; see
 [`features/classic-engineering-1-300.md`](features/classic-engineering-1-300.md).
 
-### Engineering branch gates combine trainer abilities, item requiredspell and loot conditions
+### Engineering branch gates combine trainer abilities, item requiredspell and visible unbound drops
 
 Specialization trainers use `trainer_spell.ReqAbility1` (`20222` Goblin,
 `20219` Gnomish) rather than a script; branch schematics and branch trinkets
 use `item_template.requiredspell` for native learn/equip/use enforcement, while
 branch bombs intentionally omit it so both specialists can use them. Boss
-schematic drops use `conditions` `CONDITION_SKILL` (`7`, skill `202` >= `300`)
-and, for branch schemas, `CONDITION_SPELL` (`25`, ability `20222`/`20219`) in
-the same `ElseGroup` so both are required (conditions in one `ElseGroup` are
-ANDed; different `ElseGroup` values are ORed). Declare these in
-`trainer_required_abilities` and `recipe_drops` `required_skill`/
-`required_spell`; see
+schematic drops are visible to all players, unbound (`bonding=0`) and carry no
+loot `conditions`; the branch learning restriction for schematics lives on
+`item_template.requiredspell` (`20222`/`20219`). Declare trainer abilities in
+`trainer_required_abilities`; do not add conditions to `recipe_drops`. See
 [`features/classic-engineering-1-300.md`](features/classic-engineering-1-300.md).
 
 ### Shared engineering item cooldowns live in item_template spell categories
@@ -514,6 +540,58 @@ module updates. When adding a device that must share a native cooldown, update
 the existing item category/cooldown in the rebalance SQL as well as the new
 item. See
 [`features/classic-engineering-1-300.md`](features/classic-engineering-1-300.md).
+
+### Profession mastery quests live in quest_template_addon and native proc data
+
+- `quest_template` has no `RequiredSkillId`/`RequiredSkillPoints` columns in the
+  current 3.3.5a AzerothCore schema used by this project; both live in
+  `quest_template_addon` as `RequiredSkillID` and `RequiredSkillPoints`, together
+  with `PrevQuestID`/`NextQuestID`/`AllowableClasses`. Put `MinLevel` and the
+  English quest text in `quest_template`, and the Spanish Title/Details/
+  Objectives in `quest_template_locale`; progress/completion dialogue belongs in
+  `quest_request_items_locale` / `quest_offer_reward_locale`.
+- A questgiver NPC needs the questgiver bit (`npcflag & 2`). Classic capital
+  trainers can have `npcflag` 1/3/81/83 in the base data (gossip + trainer
+  bits; 81 is gossip + trainer + profession trainer, 83 adds questgiver). For
+  breadcrumb trainers set the absolute target value `83` (gossip 1 +
+  questgiver 2 + trainer 16 + profession trainer 64) in an existing-updates
+  SQL file: writing `3` would strip the trainer bits and break the trainer
+  interaction. The project SQL validator rejects expression assignments in
+  existing-update files because it parses scalar `UPDATE` values, so verify
+  the absolute value against the live base.
+- Native weapon damage procs need no script: set the item's `spellid_1` to a
+  direct-damage spell (`Effect_1=2`, Fire `SchoolMask=4`), `spelltrigger_1=2`
+  and `spellppmRate_1`, with `spellcharges_1=-1`. Equipped procs use
+  `spelltrigger_1=1` and a passive proc aura (`Effect_1=6`, `EffectAura_1=42`,
+  `EffectTriggerSpell_1`, `ProcChance`, optional `RecoveryTime` for the internal
+  cooldown, `DurationIndex=21`). Absorb procs trigger `EffectAura_1=69` with
+  `EffectMiscValue_1=127`; mana restores trigger `Effect_1=30`; stat buffs use
+  `Aura_1=29` with `MiscValue=-1` for all five primary stats. Spell rows have
+  only three effect slots, so a five-stat elixir can use one all-stats aura plus
+  a triggered auxiliary spell for the remaining stats.
+- A mastery pattern item is still class 9 with `spellid_2=<recipe>`,
+  `spelltrigger_2=6`, `Flags=64` and `bonding=1`, but it is rewarded by a quest
+  instead of vendor/drop; add its recipe spell IDs through
+  `extra_recipe_spell_ranges`, add pattern IDs to `recipe_item_ranges`, and
+  exclude class-12 quest items from `produced_item_ids`. Multiple armor
+  alternatives per tier live in `mastery.tiers.*.alternatives`; the tier quest
+  grants **all** tier patterns as fixed `RewardItem1..4` rewards (never
+  `RewardChoiceItemID*`). Retired mastery IDs (`93100`–`93103`, `91200`–`91203`,
+  `31000`–`31001` for the removed Blacksmithing weapons) are not reused. In Enchanting, mastery
+  craft recipes use create-item effect `24` while ordinary Enchanting recipes
+  keep effect `53`/scroll wording; validate the mixed modes explicitly.
+- Mastery quest-item loot rows are ordinary `creature_loot_template` rows with
+  `Chance=100`, `MinCount=1`, `MaxCount=1`, `Reference=0`, `QuestRequired=0`,
+  `LootMode=1` and no `conditions`; do not apply the 30–50 % recipe-drop band to
+  them. Master `creature_template` rows use `creature_template_model` (not old
+  inline model fields), `faction=35`, `npcflag=2`, `unit_flags=2` and
+  `flags_extra=2`; `creature_template_locale` supplies the esES Name/Title.
+- Mastery item/spell additions are appended to the existing profession SQL and
+  rebalance files, registered in the same manifest positions. The current
+  item/quest/SLA overlay validator must include the new ranges and extra tables
+  in each spec, and `Item.dbc`/`Spell.dbc`/`SkillLineAbility.dbc`/
+  `SpellItemEnchantment.dbc` plus both root patches and both byte-identical
+  locale patches must be regenerated together.
 
 ## AzerothCore internals worth knowing
 

@@ -40,9 +40,9 @@ python3 scripts/dbc_tool.py compare dbc/Spell.dbc ~/azerothcore/env/dist/bin/dbc
   --ids 90051-90053 --fail-on-diff
 
 # Clone rows by first-field ID, preserving every other byte of the source row
-python3 scripts/dbc_tool.py clone dbc/Item.dbc --ids 93001 --clone 90050 \
+python3 scripts/dbc_tool.py clone dbc/Item.dbc --ids 94100 --clone 90050 \
   --output /tmp/Item.dbc --dry-run
-python3 scripts/dbc_tool.py clone dbc/Item.dbc --ids 93001 --clone 90050 \
+python3 scripts/dbc_tool.py clone dbc/Item.dbc --ids 94100 --clone 90050 \
   --output /tmp/Item.dbc
 ```
 

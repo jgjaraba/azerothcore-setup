@@ -32,20 +32,21 @@ Current features:
 - [`gear-vendors.md`](gear-vendors.md) — raid and dungeon Dark Rider vendors,
   currencies, catalogues, loot rules and placement validation.
 - [`classic-blacksmithing-1-300.md`](classic-blacksmithing-1-300.md) —
-  classic Blacksmithing 1–300 recipes, existing item/recipe adjustments,
-  temporary enhancements and their SQL/DBC/client contract.
+  classic Blacksmithing 1–300 recipes, 20 skill-300 endgame
+  reputation/boss plans (P1–P6 item-level ladder), existing item/recipe
+  adjustments, temporary enhancements and their SQL/DBC/client contract.
 - [`classic-jewelry-1-300.md`](classic-jewelry-1-300.md) — classic Jewelry
   1–300 recipes, 21 design recipes, existing item/recipe adjustments,
   Molten Core boss recipe drops, one-of-six epic ring category and their
   SQL/DBC/client contract.
 - [`classic-leatherworking-1-300.md`](classic-leatherworking-1-300.md) —
-  classic Leatherworking 1–300 recipes, 22 pattern recipes, permanent leg
-  reinforcements, existing item/recipe adjustments and their SQL/DBC/client
-  contract.
+  classic Leatherworking 1–300 recipes, 25 pattern recipes and 15-piece P1–P6
+  endgame epic ladder, permanent leg reinforcements, existing item/recipe
+  adjustments and their SQL/DBC/client contract.
 - [`classic-tailoring-1-300.md`](classic-tailoring-1-300.md) — classic
-  Tailoring 1–300 recipes, profession bags, permanent leg spellthreads, 18
-  pattern recipes, existing item/recipe adjustments and their SQL/DBC/client
-  contract.
+  Tailoring 1–300 recipes, profession bags, permanent leg spellthreads, 28
+  pattern recipes and 15-piece P1–P6 BoE endgame epic ladder, existing
+  item/recipe adjustments and their SQL/DBC/client contract.
 - [`classic-alchemy-1-300.md`](classic-alchemy-1-300.md) — classic Alchemy
   1–300 recipes, native elixir/flask/potion mechanics, 18 formula items,
   existing recipe/effect/skill adjustments and their SQL/DBC/client contract.

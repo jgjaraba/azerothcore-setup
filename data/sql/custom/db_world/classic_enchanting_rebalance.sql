@@ -185,4 +185,9 @@ UPDATE `skilllineability_dbc` SET `MinSkillLineRank` = 300 WHERE `ID` = 13129;
 UPDATE `skilllineability_dbc` SET `MinSkillLineRank` = 300 WHERE `ID` = 13130;
 UPDATE `skilllineability_dbc` SET `MinSkillLineRank` = 300 WHERE `ID` = 13131;
 
+-- BEGIN MASTERY TRAINER QUESTGIVER FLAGS (enchanting)
+UPDATE `creature_template` SET `npcflag` = 83 WHERE `entry` = 1317;
+UPDATE `creature_template` SET `npcflag` = 83 WHERE `entry` = 3345;
+-- END MASTERY TRAINER QUESTGIVER FLAGS (enchanting)
+
 COMMIT;

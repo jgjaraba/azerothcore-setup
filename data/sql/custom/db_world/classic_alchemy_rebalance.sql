@@ -193,4 +193,9 @@ UPDATE `trainer_spell` SET `ReqSkillRank` = 185 WHERE `SpellId` = 11449 AND `Tra
 UPDATE `trainer_spell` SET `ReqSkillRank` = 195 WHERE `SpellId` = 11450 AND `TrainerId` IN (611,612,613);
 UPDATE `trainer_spell` SET `ReqSkillRank` = 215 WHERE `SpellId` = 11457 AND `TrainerId` IN (611,612,613);
 
+-- BEGIN MASTERY TRAINER QUESTGIVER FLAGS (alchemy)
+UPDATE `creature_template` SET `npcflag` = 83 WHERE `entry` = 5499;
+UPDATE `creature_template` SET `npcflag` = 83 WHERE `entry` = 3347;
+-- END MASTERY TRAINER QUESTGIVER FLAGS (alchemy)
+
 COMMIT;

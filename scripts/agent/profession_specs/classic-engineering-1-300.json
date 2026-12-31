@@ -15,24 +15,54 @@
   },
   "ranges": {
     "item_template": [
-      92800,
-      92873
+      [
+        92800,
+        92873
+      ],
+      [
+        93124,
+        93129
+      ]
     ],
     "item_template_locale": [
-      92800,
-      92873
+      [
+        92800,
+        92873
+      ],
+      [
+        93124,
+        93129
+      ]
     ],
     "item_dbc": [
-      92800,
-      92873
+      [
+        92800,
+        92873
+      ],
+      [
+        93124,
+        93129
+      ]
     ],
     "spell_dbc": [
-      91000,
-      91081
+      [
+        91000,
+        91081
+      ],
+      [
+        91217,
+        91219
+      ]
     ],
     "skilllineability_dbc": [
-      30800,
-      30855
+      [
+        30800,
+        30855
+      ],
+      [
+        31008,
+        31009
+      ]
     ],
     "spellitemenchantment_dbc": [
       4200,
@@ -43,17 +73,22 @@
     91000,
     91055
   ],
-  "recipe_item_range": [
-    92856,
-    92873
-  ],
   "extra_tables": [
     "npc_vendor",
     "creature_loot_template",
-    "conditions",
     "creature_template",
     "creature_template_model",
-    "creature_template_locale"
+    "creature_template_locale",
+    "creature",
+    "creature_queststarter",
+    "creature_questender",
+    "quest_template",
+    "quest_template_addon",
+    "quest_template_locale",
+    "quest_request_items",
+    "quest_request_items_locale",
+    "quest_offer_reward",
+    "quest_offer_reward_locale"
   ],
   "classic_skill_cap": 300,
   "recipe_effect": 24,
@@ -167,26 +202,18 @@
       "entries": [
         8983
       ],
-      "chance": 25,
+      "chance": 30,
       "min_count": 1,
-      "max_count": 1,
-      "required_skill": [
-        202,
-        300
-      ]
+      "max_count": 1
     },
     "91045": {
       "recipe_item": 92863,
       "entries": [
         1853
       ],
-      "chance": 25,
+      "chance": 30,
       "min_count": 1,
-      "max_count": 1,
-      "required_skill": [
-        202,
-        300
-      ]
+      "max_count": 1
     },
     "91046": {
       "recipe_item": 92864,
@@ -195,24 +222,16 @@
       ],
       "chance": 30,
       "min_count": 1,
-      "max_count": 1,
-      "required_skill": [
-        202,
-        300
-      ]
+      "max_count": 1
     },
     "91047": {
       "recipe_item": 92865,
       "entries": [
         10997
       ],
-      "chance": 25,
+      "chance": 30,
       "min_count": 1,
-      "max_count": 1,
-      "required_skill": [
-        202,
-        300
-      ]
+      "max_count": 1
     },
     "91050": {
       "recipe_item": 92868,
@@ -221,11 +240,7 @@
       ],
       "chance": 45,
       "min_count": 1,
-      "max_count": 1,
-      "required_skill": [
-        202,
-        300
-      ]
+      "max_count": 1
     },
     "91051": {
       "recipe_item": 92869,
@@ -234,12 +249,7 @@
       ],
       "chance": 40,
       "min_count": 1,
-      "max_count": 1,
-      "required_skill": [
-        202,
-        300
-      ],
-      "required_spell": 20222
+      "max_count": 1
     },
     "91052": {
       "recipe_item": 92870,
@@ -248,12 +258,7 @@
       ],
       "chance": 50,
       "min_count": 1,
-      "max_count": 1,
-      "required_skill": [
-        202,
-        300
-      ],
-      "required_spell": 20219
+      "max_count": 1
     },
     "91053": {
       "recipe_item": 92871,
@@ -262,11 +267,7 @@
       ],
       "chance": 45,
       "min_count": 1,
-      "max_count": 1,
-      "required_skill": [
-        202,
-        300
-      ]
+      "max_count": 1
     },
     "91054": {
       "recipe_item": 92872,
@@ -275,11 +276,7 @@
       ],
       "chance": 50,
       "min_count": 1,
-      "max_count": 1,
-      "required_skill": [
-        202,
-        300
-      ]
+      "max_count": 1
     },
     "91055": {
       "recipe_item": 92873,
@@ -288,11 +285,7 @@
       ],
       "chance": 40,
       "min_count": 1,
-      "max_count": 1,
-      "required_skill": [
-        202,
-        300
-      ]
+      "max_count": 1
     }
   },
   "existing_updates": {
@@ -327,6 +320,13 @@
         "spellcategory_1",
         "spellcategorycooldown_1"
       ]
+    },
+    "creature_template": {
+      "count": 2,
+      "allowed_columns": [
+        "npcflag"
+      ],
+      "target_column": "entry"
     }
   },
   "sql": {
@@ -345,19 +345,28 @@
     ]
   },
   "expected_counts": {
-    "item_template": 74,
-    "item_template_locale": 74,
-    "item_dbc": 74,
-    "spell_dbc": 82,
-    "skilllineability_dbc": 56,
+    "item_template": 80,
+    "item_template_locale": 80,
+    "item_dbc": 80,
+    "spell_dbc": 85,
+    "skilllineability_dbc": 58,
     "spellitemenchantment_dbc": 2,
     "trainer_spell": 60,
     "npc_vendor": 8,
-    "creature_loot_template": 10,
-    "conditions": 12,
-    "creature_template": 1,
-    "creature_template_model": 1,
-    "creature_template_locale": 1
+    "creature_loot_template": 12,
+    "creature_template": 2,
+    "creature_template_model": 2,
+    "creature_template_locale": 2,
+    "creature": 1,
+    "creature_queststarter": 4,
+    "creature_questender": 3,
+    "quest_template": 3,
+    "quest_template_addon": 3,
+    "quest_template_locale": 3,
+    "quest_request_items": 3,
+    "quest_request_items_locale": 3,
+    "quest_offer_reward": 3,
+    "quest_offer_reward_locale": 3
   },
   "trainer_recipe_sets": {
     "103": [
@@ -418,5 +427,99 @@
         91037
       ]
     ]
+  },
+  "classic_skill_thresholds": [
+    10,
+    30
+  ],
+  "extra_recipe_spell_ranges": [
+    [
+      91217,
+      91217
+    ],
+    [
+      91218,
+      91218
+    ]
+  ],
+  "recipe_item_ranges": [
+    [
+      92856,
+      92873
+    ],
+    [
+      93126,
+      93127
+    ]
+  ],
+  "loot_drops": [
+    {
+      "entry": 7800,
+      "item": 93128,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "entry": 4854,
+      "item": 93129,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    }
+  ],
+  "unique_equipped_item_ids": [
+    93125
+  ],
+  "mastery": {
+    "tiers": {
+      "t1": {
+        "level": 30,
+        "skill": 150,
+        "item_level": 40,
+        "recipe_spell": 91217,
+        "crafted_item": 93124,
+        "pattern_item": 93126,
+        "quest_item": 93128,
+        "quest": 91113,
+        "boss": 7800
+      },
+      "t2": {
+        "level": 45,
+        "skill": 225,
+        "item_level": 58,
+        "recipe_spell": 91218,
+        "crafted_item": 93125,
+        "pattern_item": 93127,
+        "quest_item": 93129,
+        "quest": 91114,
+        "boss": 4854
+      }
+    },
+    "breadcrumb_quest": 91112,
+    "breadcrumb_trainers": [
+      5518,
+      3412
+    ],
+    "master": {
+      "entry": 90504,
+      "guid": 900104,
+      "map": 1,
+      "x": -1331.5,
+      "y": 2674.0,
+      "z": 86.17,
+      "o": 3.0,
+      "display_id": 6882,
+      "name_en": "Nix Scrapspark",
+      "name_es": "Nix Chispachatarra",
+      "title_en": "Master Engineer",
+      "title_es": "Maestro ingeniero"
+    },
+    "item_use_spells": {
+      "t2": {
+        "spell": 91219,
+        "cooldown_ms": 180000
+      }
+    }
   }
 }

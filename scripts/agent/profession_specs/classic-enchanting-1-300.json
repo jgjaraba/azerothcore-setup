@@ -10,41 +10,86 @@
   "recipe_style": "enchanting",
   "ranges": {
     "item_template": [
-      92900,
-      92976
+      [
+        92900,
+        92976
+      ],
+      [
+        93136,
+        93141
+      ]
     ],
     "item_template_locale": [
-      92900,
-      92976
+      [
+        92900,
+        92976
+      ],
+      [
+        93136,
+        93141
+      ]
     ],
     "item_dbc": [
-      92900,
-      92976
+      [
+        92900,
+        92976
+      ],
+      [
+        93136,
+        93141
+      ]
     ],
     "spell_dbc": [
-      91100,
-      91150
+      [
+        91100,
+        91150
+      ],
+      [
+        91223,
+        91226
+      ]
     ],
     "skilllineability_dbc": [
-      30900,
-      30947
+      [
+        30900,
+        30947
+      ],
+      [
+        31012,
+        31013
+      ]
     ],
     "spellitemenchantment_dbc": [
-      4300,
-      4361
+      [
+        4300,
+        4361
+      ],
+      [
+        4400,
+        4401
+      ]
     ]
   },
   "extra_tables": [
     "npc_vendor",
-    "creature_loot_template"
+    "creature_loot_template",
+    "creature_template",
+    "creature_template_model",
+    "creature_template_locale",
+    "creature",
+    "creature_queststarter",
+    "creature_questender",
+    "quest_template",
+    "quest_template_addon",
+    "quest_template_locale",
+    "quest_request_items",
+    "quest_request_items_locale",
+    "quest_offer_reward",
+    "quest_offer_reward_locale"
   ],
   "recipe_spell_range": [
     91100,
     91147
-  ],
-  "recipe_item_range": [
-    92948,
-    92976
   ],
   "scroll_item_range": [
     92900,
@@ -67,25 +112,7 @@
   "recipe_item_use_spell": 483,
   "recipe_item_learn_trigger": 6,
   "recipe_item_subclass": 8,
-  "recipe_item_binding_overrides": {
-    "92954": 3,
-    "92955": 3,
-    "92956": 3,
-    "92957": 3,
-    "92958": 3,
-    "92959": 3,
-    "92960": 3,
-    "92961": 3,
-    "92962": 3,
-    "92963": 3,
-    "92964": 3,
-    "92965": 3,
-    "92966": 3,
-    "92970": 3,
-    "92971": 3,
-    "92972": 3,
-    "92974": 3
-  },
+  "recipe_item_binding_overrides": {},
   "classic_skill_cap": 300,
   "check_disenchant_tiers": true,
   "item_name_matches_recipe": false,
@@ -2135,7 +2162,7 @@
       "entries": [
         13280
       ],
-      "chance": 15.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -2144,7 +2171,7 @@
       "entries": [
         10813
       ],
-      "chance": 15.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -2153,7 +2180,7 @@
       "entries": [
         10363
       ],
-      "chance": 20.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -2162,7 +2189,7 @@
       "entries": [
         11486
       ],
-      "chance": 15.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -2171,7 +2198,7 @@
       "entries": [
         10505
       ],
-      "chance": 15.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -2180,7 +2207,7 @@
       "entries": [
         1853
       ],
-      "chance": 15.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -2216,7 +2243,7 @@
       "entries": [
         13020
       ],
-      "chance": 25.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -2243,7 +2270,7 @@
       "entries": [
         10363
       ],
-      "chance": 12.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -2252,7 +2279,7 @@
       "entries": [
         10505
       ],
-      "chance": 12.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -2261,7 +2288,7 @@
       "entries": [
         12118
       ],
-      "chance": 25.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -2270,7 +2297,7 @@
       "entries": [
         13280
       ],
-      "chance": 12.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     },
@@ -2279,7 +2306,7 @@
       "entries": [
         1853
       ],
-      "chance": 12.0,
+      "chance": 30,
       "min_count": 1,
       "max_count": 1
     }
@@ -2337,6 +2364,13 @@
       "allowed_columns": [
         "MinSkillLineRank"
       ]
+    },
+    "creature_template": {
+      "count": 2,
+      "allowed_columns": [
+        "npcflag"
+      ],
+      "target_column": "entry"
     }
   },
   "sql": {
@@ -2355,14 +2389,160 @@
     ]
   },
   "expected_counts": {
-    "item_template": 77,
-    "item_template_locale": 77,
-    "item_dbc": 77,
-    "spell_dbc": 51,
-    "skilllineability_dbc": 48,
-    "spellitemenchantment_dbc": 62,
+    "item_template": 83,
+    "item_template_locale": 83,
+    "item_dbc": 83,
+    "spell_dbc": 55,
+    "skilllineability_dbc": 50,
+    "spellitemenchantment_dbc": 64,
     "trainer_spell": 49,
     "npc_vendor": 12,
-    "creature_loot_template": 17
+    "creature_loot_template": 19,
+    "creature_template": 1,
+    "creature_template_model": 1,
+    "creature_template_locale": 1,
+    "creature": 1,
+    "creature_queststarter": 4,
+    "creature_questender": 3,
+    "quest_template": 3,
+    "quest_template_addon": 3,
+    "quest_template_locale": 3,
+    "quest_request_items": 3,
+    "quest_request_items_locale": 3,
+    "quest_offer_reward": 3,
+    "quest_offer_reward_locale": 3
+  },
+  "classic_skill_thresholds": [
+    15,
+    45
+  ],
+  "extra_recipe_spell_ranges": [
+    [
+      91223,
+      91223
+    ],
+    [
+      91224,
+      91224
+    ]
+  ],
+  "recipe_item_ranges": [
+    [
+      92948,
+      92976
+    ],
+    [
+      93138,
+      93139
+    ]
+  ],
+  "loot_drops": [
+    {
+      "entry": 7358,
+      "item": 93140,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "entry": 12225,
+      "item": 93141,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    }
+  ],
+  "mastery": {
+    "tiers": {
+      "t1": {
+        "level": 30,
+        "skill": 150,
+        "item_level": 40,
+        "recipe_spell": 91223,
+        "crafted_item": 93136,
+        "pattern_item": 93138,
+        "quest_item": 93140,
+        "quest": 91119,
+        "boss": 7358
+      },
+      "t2": {
+        "level": 45,
+        "skill": 225,
+        "item_level": 58,
+        "recipe_spell": 91224,
+        "crafted_item": 93137,
+        "pattern_item": 93139,
+        "quest_item": 93141,
+        "quest": 91120,
+        "boss": 12225
+      }
+    },
+    "breadcrumb_quest": 91118,
+    "breadcrumb_trainers": [
+      1317,
+      3345
+    ],
+    "master": {
+      "entry": 90506,
+      "guid": 900106,
+      "map": 0,
+      "x": 254.0,
+      "y": -1467.5,
+      "z": 55.45,
+      "o": 4.5,
+      "display_id": 15505,
+      "name_en": "Enchantress Selune",
+      "name_es": "Encantadora Selune",
+      "title_en": "Master Enchanter",
+      "title_es": "Maestra encantadora"
+    },
+    "enchantments": {
+      "t1": {
+        "item": 93136,
+        "use_spell": 91225,
+        "enchantment": 4400,
+        "effect": 54,
+        "effects": [
+          [
+            45,
+            10
+          ],
+          [
+            38,
+            15
+          ],
+          [
+            3,
+            6
+          ]
+        ],
+        "flags": 0,
+        "min_level": 0,
+        "equipped_item_subclass": 0
+      },
+      "t2": {
+        "item": 93137,
+        "use_spell": 91226,
+        "enchantment": 4401,
+        "effect": 53,
+        "effects": [
+          [
+            45,
+            12
+          ],
+          [
+            38,
+            18
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        "flags": 1,
+        "min_level": 45,
+        "equipped_item_subclass": 0
+      }
+    }
   }
 }

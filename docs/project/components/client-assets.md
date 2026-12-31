@@ -67,13 +67,14 @@ deployed; do not infer that from the SQL alone.
 | Orc Mage / Troll Warlock | `CharBaseInfo.dbc` rows `(2, 8)` and `(8, 9)`; `CharStartOutfit.dbc` rows `35`/`36` and `157`/`158` | Present in tracked DBCs and both root patches; server outfit supplied by `charstartoutfit_dbc` overlay |
 | Glyph of Magical Rend | `Item.dbc` entry `90050`; `GlyphProperties.dbc` entry `9000` (`SpellID=90051`, minor); `SkillLineAbility.dbc` entry `30000` (`Spell=90053`, skill `773`); `Spell.dbc` entries `90051`–`90053` | Present in tracked DBCs, both root patches and the canonical bilingual `Spell.dbc`/locale patches; server rows also supplied by `glyph_of_magical_rend.sql` overlays |
 | Paladin Crusader Strike rework | `Talent.dbc` row `1823` `SpellRank_1=90060`; `Spell.dbc` entries `90060`–`90061` and `35395` level `6` | Present in tracked DBCs, both root patches and the canonical bilingual `Spell.dbc`/locale patches; server rows supplied by `paladin_retribution_crusader_strike.sql` overlays |
-| Classic Blacksmithing 1–300 | `Item.dbc` entries `92200`–`92311`; `SkillLineAbility.dbc` entries `30200`–`30311`; `SpellItemEnchantment.dbc` entries `3900`–`3909`; `Spell.dbc` entries `90200`–`90324` (new) and 98 existing recipe rows with updated reagents | Present in tracked DBCs, both root patches (non-locale DBCs including full `SpellItemEnchantment.dbc`) and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by `classic_blacksmithing_recipes.sql` and `classic_blacksmithing_rebalance.sql`; deployment unverified |
+| Classic Blacksmithing 1–300 | `Item.dbc` entries `92200`–`92351` (132 crafted/utility items and 20 endgame plans); `SkillLineAbility.dbc` entries `30200`–`30331`; `SpellItemEnchantment.dbc` entries `3900`–`3909`; `Spell.dbc` entries `90200`–`90344` (new: 112 original + 10 use + 3 aura + 20 endgame recipes) and 98 existing recipe rows with updated reagents | Present in tracked DBCs, both root patches (non-locale DBCs including full `SpellItemEnchantment.dbc`) and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by `classic_blacksmithing_recipes.sql` and `classic_blacksmithing_rebalance.sql`; deployment unverified |
 | Classic Jewelry 1–300 | `Item.dbc` entries `92400`–`92494` (74 crafted items, 21 designs); `SkillLineAbility.dbc` entries `30400`–`30473`; `ItemLimitCategory.dbc` entry `100` (`Quantity=1`); `Spell.dbc` entries `90400`–`90473` and 38 existing recipe rows with updated reagents | Present in tracked DBCs, both root patches (including full `ItemLimitCategory.dbc`) and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by `classic_jewelry_recipes.sql` and `classic_jewelry_rebalance.sql`; deployment unverified |
-| Classic Leatherworking 1–300 | `Item.dbc` entries `92500`–`92595` (74 crafted items, 22 patterns); `SkillLineAbility.dbc` entries `30500`–`30573`; `SpellItemEnchantment.dbc` entries `4000`–`4007`; `Spell.dbc` entries `90500`–`90581` and 37 existing recipe rows with updated reagents | Present in tracked DBCs, both root patches (including full `SpellItemEnchantment.dbc`) and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by `classic_leatherworking_recipes.sql` and `classic_leatherworking_rebalance.sql`; deployment unverified |
-| Classic Tailoring 1–300 | `Item.dbc` entries `92600`–`92676` (59 crafted items, 18 patterns); `SkillLineAbility.dbc` entries `30600`–`30658`; `SpellItemEnchantment.dbc` entries `4100`–`4108`; `Spell.dbc` entries `90600`–`90667` and 33 existing recipe rows with updated reagents | Present in tracked DBCs, both root patches (including full `SpellItemEnchantment.dbc`) and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by `classic_tailoring_recipes.sql` and `classic_tailoring_rebalance.sql`; deployment unverified |
+| Classic Leatherworking 1–300 | `Item.dbc` entries `92500`–`92595` and `93000`–`93005` (77 crafted items, 25 patterns); `SkillLineAbility.dbc` entries `30500`–`30576`; `SpellItemEnchantment.dbc` entries `4000`–`4007`; `Spell.dbc` entries `90500`–`90584` and 37 existing recipe rows with updated reagents | Present in tracked DBCs, both root patches (including full `SpellItemEnchantment.dbc`) and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by `classic_leatherworking_recipes.sql` and `classic_leatherworking_rebalance.sql`; deployment unverified |
+| Classic Tailoring 1–300 | `Item.dbc` entries `92600`–`92696` (69 crafted items, 28 patterns); `SkillLineAbility.dbc` entries `30600`–`30668`; `SpellItemEnchantment.dbc` entries `4100`–`4108`; `Spell.dbc` entries `90600`–`90677` and 33 existing recipe rows with updated reagents | Present in tracked DBCs, both root patches (including full `SpellItemEnchantment.dbc`) and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by `classic_tailoring_recipes.sql` and `classic_tailoring_rebalance.sql`; deployment unverified |
 | Classic Alchemy 1–300 | `Item.dbc` entries `92700`–`92774` (57 crafted consumables, 18 formulas); `SkillLineAbility.dbc` entries `30700`–`30756` and 33 existing rows with `MinSkillLineRank` updates; `Spell.dbc` entries `90800`–`90931` (57 recipes, 57 use spells, 18 private use-spell clones for adjusted existing items), 33 existing recipe rows with updated reagents/yield (24 distinct from base); base use spells unchanged | Present in tracked DBCs, both root patches and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by `classic_alchemy_recipes.sql` and `classic_alchemy_rebalance.sql`; deployment unverified |
 | Classic Engineering 1-300 | `Item.dbc` entries `92800`-`92873` (56 crafted items, 18 schematics); `SkillLineAbility.dbc` entries `30800`-`30855`; `SpellItemEnchantment.dbc` entries `4200`-`4201`; `Spell.dbc` entries `91000`-`91081` (56 recipes, 26 use spells) and 29 existing recipe rows with updated reagents/yield; maintenance automaton uses existing display `14379` | Present in tracked DBCs, both root patches (including full `SpellItemEnchantment.dbc`) and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by `classic_engineering_recipes.sql` and `classic_engineering_rebalance.sql`; deployment unverified |
 | Classic Enchanting 1-300 | `Item.dbc` entries `92900`-`92976` (48 scrolls, 29 formulas); `SkillLineAbility.dbc` entries `30900`-`30947` and 40 existing rows with `MinSkillLineRank` updates; `SpellItemEnchantment.dbc` entries `4300`-`4361` (48 new enchantments, 14 private clones); `Spell.dbc` entries `91100`-`91150` (48 recipes, 3 school power auras) and 40 existing rows with updated reagents/`BaseLevel`/clone repoints/descriptions | Present in tracked DBCs, both root patches (including full `SpellItemEnchantment.dbc`) and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by `classic_enchanting_recipes.sql` and `classic_enchanting_rebalance.sql`; deployment unverified |
+| Classic profession mastery (leveling) | `Item.dbc` entries `93104`–`93169` (26 crafted BoP items, 26 BoP patterns, 14 class-12 quest items; `93100`–`93103` retired); `Spell.dbc` entries `91204`–`91240` (26 mastery recipes and 11 proc/use/effect spells; `91200`–`91203` retired); `SkillLineAbility.dbc` entries `31002`–`31027` (`31000`–`31001` retired); `SpellItemEnchantment.dbc` entries `4400`–`4401`; master NPC templates use existing `CreatureDisplayInfo.dbc` displays `803`, `1882`, `1276`, `1562`, `6882`, `1543`, `15505` | Present in tracked DBCs, both root patches (including full `SpellItemEnchantment.dbc`) and the canonical bilingual `Spell.dbc`/both locale patches; server rows supplied by the seven `classic_*_recipes.sql` mastery blocks; deployment unverified |
 | MorphSummon | Item DBC entries `91001`-`91079` | Retained in tracked `dbc/Item.dbc` and both root patches (ADR-0007 decision 6); gameplay contract unverified |
 
 ## Consolidated client patch layout
@@ -108,10 +109,11 @@ this time.
 canonical bilingual `Spell.dbc`: all records with enUS and esES locale
 slots populated and other locale slots empty, project custom spells/overrides
 (including Jewelry recipes `90400`–`90473`, Leatherworking recipes/use spells
-`90500`–`90581`, Tailoring recipes/use spells `90600`–`90667`, Alchemy recipes,
+`90500`–`90584`, Tailoring recipes/use spells `90600`–`90677`, Alchemy recipes,
 use spells and private existing-item use-spell clones `90800`–`90931`,
 Engineering recipes/use spells `91000`–`91081`, Enchanting recipes/dummy
-school-power auras `91100`–`91150`, and the
+school-power auras `91100`–`91150`, mastery recipes/effect spells
+`91204`–`91240`, and the
 38 Jewelry plus 37 Leatherworking plus 33 Tailoring plus 33 Alchemy plus 29
 Engineering rebalanced recipe reagent/yield arrays plus 40 Enchanting adjusted
 enchantment rows with updated reagents/`BaseLevel`/description and 14 private
@@ -128,20 +130,23 @@ Tracked `dbc/Talent.dbc` (893 rows, including talent `3000` and row `1823`
 pointing to `90060`) and `dbc/CreatureDisplayInfoExtra.dbc` (row `90100`
 pointing to `DarkRider.blp`, empty row `90101` removed) are synchronized with
 the root patches. Tracked `dbc/Item.dbc` contains the Alchemy items
-`92700`–`92774`, the Engineering items/schematics `92800`–`92873` and the
-Enchanting scrolls/formulas `92900`–`92976` in addition to the earlier custom
-items and still omits `92060`–`92064` pending ADR-0007 decision 3. Tracked
+`92700`–`92774`, the Engineering items/schematics `92800`–`92873`, the
+Enchanting scrolls/formulas `92900`–`92976` and the mastery items
+`93104`–`93169` in addition to the earlier custom items and still omits
+`92060`–`92064` pending ADR-0007 decision 3. Tracked
 `dbc/SkillLineAbility.dbc` contains the Alchemy rows `30700`–`30756` and the 33
 updated existing Alchemy `MinSkillLineRank` values, the Engineering rows
-`30800`–`30855` and the Enchanting rows `30900`–`30947` plus 40 updated
-existing `MinSkillLineRank` values; both root patches carry the full table.
+`30800`–`30855`, the Enchanting rows `30900`–`30947`, the mastery rows
+`31002`–`31027` plus 40 updated existing `MinSkillLineRank` values; both root
+patches carry the full table.
 Tracked `dbc/ItemLimitCategory.dbc` contains the new `100` (`Burning Forge
 Rings` / `Anillos de la Forja Ardiente`) row and both root patches carry the
 full table. Tracked `dbc/SpellItemEnchantment.dbc` contains the Blacksmithing
 temporary rows `3900`–`3909`, the Leatherworking permanent leg reinforcement
 rows `4000`–`4007`, the Tailoring permanent leg spellthread rows `4100`–`4108`,
-the Engineering ranged scope rows `4200`–`4201` and the Enchanting rows
-`4300`–`4361`; both root patches carry the full table. The
+the Engineering ranged scope rows `4200`–`4201`, the Enchanting rows
+`4300`–`4361` and the mastery weapon-oil/scroll rows `4400`–`4401`; both root
+patches carry the full table. The
 full table is bilingual: every base row carries both `enUS` and
 `esES` names — except base ID `88`, which has no name in any locale — with
 base Spanish names sourced from the 3.3.5a locale `SpellItemEnchantment.dbc`

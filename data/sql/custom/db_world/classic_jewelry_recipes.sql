@@ -107,17 +107,17 @@ INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclas
 (92467,4,0,-1,'Plaguefrost Ring',28831,3,524288,0,1,0,1720,11,-1,-1,65,60,0,0,0,0,0,0,0,0,1,0,7,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0.0,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,2,'',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,225,0.0,0,0,0,'',48,0,0,0,0,0),
 (92488,9,10,-1,'Design: Plaguefrost Ring',15274,2,64,0,1,50000,0,0,-1,-1,65,0,755,300,0,0,0,529,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90467,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,1,'Teaches you how to craft Plaguefrost Ring.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0),
 (92468,4,0,-1,'Burning Forge Loop',23629,4,524288,0,1,0,8375,11,-1,-1,66,60,0,0,0,0,0,0,0,0,1,0,4,16,32,10,7,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,2,'',0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,225,0.0,0,100,0,'',65,0,0,0,0,0),
-(92489,9,10,-1,'Design: Burning Forge Loop',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90468,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,1,'Teaches you how to craft Burning Forge Loop.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0),
+(92489,9,10,-1,'Design: Burning Forge Loop',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90468,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,'Teaches you how to craft Burning Forge Loop.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0),
 (92469,4,0,-1,'Magmaclaw Seal',26391,4,524288,0,1,0,8375,11,-1,-1,66,60,0,0,0,0,0,0,0,0,1,0,3,15,38,18,7,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,2,'',0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,225,0.0,0,100,0,'',65,0,0,0,0,0),
-(92490,9,10,-1,'Design: Magmaclaw Seal',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90469,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,1,'Teaches you how to craft Magmaclaw Seal.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0),
+(92490,9,10,-1,'Design: Magmaclaw Seal',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90469,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,'Teaches you how to craft Magmaclaw Seal.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0),
 (92470,4,0,-1,'Caldera Ring',28831,4,524288,0,1,0,12500,11,-1,-1,66,60,0,0,0,0,0,0,0,0,1,0,7,18,12,10,13,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,2,'',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,225,0.0,0,100,0,'',65,0,0,0,0,0),
-(92491,9,10,-1,'Design: Caldera Ring',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90470,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,1,'Teaches you how to craft Caldera Ring.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0),
+(92491,9,10,-1,'Design: Caldera Ring',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90470,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,'Teaches you how to craft Caldera Ring.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0),
 (92471,4,0,-1,'Stellar Fire Seal',24087,4,524288,0,1,0,1064,11,-1,-1,66,60,0,0,0,0,0,0,0,0,1,0,45,20,31,9,5,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,2,'',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,225,0.0,0,100,0,'',65,0,0,0,0,0),
-(92492,9,10,-1,'Design: Stellar Fire Seal',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90471,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,1,'Teaches you how to craft Stellar Fire Seal.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0),
+(92492,9,10,-1,'Design: Stellar Fire Seal',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90471,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,'Teaches you how to craft Stellar Fire Seal.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0),
 (92472,4,0,-1,'Ashwood Band',9837,4,524288,0,1,0,875,11,-1,-1,66,60,0,0,0,0,0,0,0,0,1,0,45,19,6,11,7,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,2,'',0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,225,0.0,0,100,0,'',65,0,0,0,0,0),
-(92493,9,10,-1,'Design: Ashwood Band',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90472,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,1,'Teaches you how to craft Ashwood Band.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0),
+(92493,9,10,-1,'Design: Ashwood Band',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90472,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,'Teaches you how to craft Ashwood Band.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0),
 (92473,4,0,-1,'Everflame Loop',28831,4,524288,0,1,0,1720,11,-1,-1,66,60,0,0,0,0,0,0,0,0,1,0,45,16,5,12,43,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,2,'',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,225,0.0,0,100,0,'',65,0,0,0,0,0),
-(92494,9,10,-1,'Design: Everflame Loop',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90473,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,1,'Teaches you how to craft Everflame Loop.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0);
+(92494,9,10,-1,'Design: Everflame Loop',15274,2,64,0,1,0,0,0,-1,-1,66,0,755,300,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,483,0,-1,-1,-1,0,-1,90473,6,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,0,0,0,-1,0,-1,0,'Teaches you how to craft Everflame Loop.',0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0.0,0,0,0,'',0,0,0,0,0,0);
 
 -- Spanish item locales
 INSERT INTO `item_template_locale` (`ID`, `locale`, `Name`, `Description`, `VerifiedBuild`) VALUES
@@ -437,43 +437,43 @@ INSERT INTO `skilllineability_dbc` (`ID`, `SkillLine`, `Spell`, `RaceMask`, `Cla
 (30440,755,90440,0,0,0,0,260,0,0,290,270,0,0),
 (30441,755,90441,0,0,0,0,265,0,0,295,275,0,0),
 (30442,755,90442,0,0,0,0,270,0,0,300,280,0,0),
-(30443,755,90443,0,0,0,0,275,0,0,305,285,0,0),
-(30444,755,90444,0,0,0,0,280,0,0,310,290,0,0),
-(30445,755,90445,0,0,0,0,285,0,0,315,295,0,0),
-(30446,755,90446,0,0,0,0,285,0,0,315,295,0,0),
-(30447,755,90447,0,0,0,0,290,0,0,320,300,0,0),
-(30448,755,90448,0,0,0,0,290,0,0,320,300,0,0),
-(30449,755,90449,0,0,0,0,295,0,0,325,305,0,0),
-(30450,755,90450,0,0,0,0,295,0,0,325,305,0,0),
-(30451,755,90451,0,0,0,0,295,0,0,325,305,0,0),
-(30452,755,90452,0,0,0,0,295,0,0,325,305,0,0),
-(30453,755,90453,0,0,0,0,300,0,0,330,310,0,0),
-(30454,755,90454,0,0,0,0,300,0,0,330,310,0,0),
-(30455,755,90455,0,0,0,0,300,0,0,330,310,0,0),
-(30456,755,90456,0,0,0,0,300,0,0,330,310,0,0),
-(30457,755,90457,0,0,0,0,300,0,0,330,310,0,0),
-(30458,755,90458,0,0,0,0,300,0,0,330,310,0,0),
-(30459,755,90459,0,0,0,0,300,0,0,330,310,0,0),
-(30460,755,90460,0,0,0,0,300,0,0,330,310,0,0),
-(30461,755,90461,0,0,0,0,300,0,0,330,310,0,0),
-(30462,755,90462,0,0,0,0,300,0,0,330,310,0,0),
-(30463,755,90463,0,0,0,0,300,0,0,330,310,0,0),
-(30464,755,90464,0,0,0,0,300,0,0,330,310,0,0),
-(30465,755,90465,0,0,0,0,300,0,0,330,310,0,0),
-(30466,755,90466,0,0,0,0,300,0,0,330,310,0,0),
-(30467,755,90467,0,0,0,0,300,0,0,330,310,0,0),
-(30468,755,90468,0,0,0,0,300,0,0,330,310,0,0),
-(30469,755,90469,0,0,0,0,300,0,0,330,310,0,0),
-(30470,755,90470,0,0,0,0,300,0,0,330,310,0,0),
-(30471,755,90471,0,0,0,0,300,0,0,330,310,0,0),
-(30472,755,90472,0,0,0,0,300,0,0,330,310,0,0),
-(30473,755,90473,0,0,0,0,300,0,0,330,310,0,0);
+(30443,755,90443,0,0,0,0,275,0,0,300,285,0,0),
+(30444,755,90444,0,0,0,0,280,0,0,300,290,0,0),
+(30445,755,90445,0,0,0,0,285,0,0,300,295,0,0),
+(30446,755,90446,0,0,0,0,285,0,0,300,295,0,0),
+(30447,755,90447,0,0,0,0,290,0,0,300,299,0,0),
+(30448,755,90448,0,0,0,0,290,0,0,300,299,0,0),
+(30449,755,90449,0,0,0,0,295,0,0,300,299,0,0),
+(30450,755,90450,0,0,0,0,295,0,0,300,299,0,0),
+(30451,755,90451,0,0,0,0,295,0,0,300,299,0,0),
+(30452,755,90452,0,0,0,0,295,0,0,300,299,0,0),
+(30453,755,90453,0,0,0,0,300,0,0,300,299,0,0),
+(30454,755,90454,0,0,0,0,300,0,0,300,299,0,0),
+(30455,755,90455,0,0,0,0,300,0,0,300,299,0,0),
+(30456,755,90456,0,0,0,0,300,0,0,300,299,0,0),
+(30457,755,90457,0,0,0,0,300,0,0,300,299,0,0),
+(30458,755,90458,0,0,0,0,300,0,0,300,299,0,0),
+(30459,755,90459,0,0,0,0,300,0,0,300,299,0,0),
+(30460,755,90460,0,0,0,0,300,0,0,300,299,0,0),
+(30461,755,90461,0,0,0,0,300,0,0,300,299,0,0),
+(30462,755,90462,0,0,0,0,300,0,0,300,299,0,0),
+(30463,755,90463,0,0,0,0,300,0,0,300,299,0,0),
+(30464,755,90464,0,0,0,0,300,0,0,300,299,0,0),
+(30465,755,90465,0,0,0,0,300,0,0,300,299,0,0),
+(30466,755,90466,0,0,0,0,300,0,0,300,299,0,0),
+(30467,755,90467,0,0,0,0,300,0,0,300,299,0,0),
+(30468,755,90468,0,0,0,0,300,0,0,300,299,0,0),
+(30469,755,90469,0,0,0,0,300,0,0,300,299,0,0),
+(30470,755,90470,0,0,0,0,300,0,0,300,299,0,0),
+(30471,755,90471,0,0,0,0,300,0,0,300,299,0,0),
+(30472,755,90472,0,0,0,0,300,0,0,300,299,0,0),
+(30473,755,90473,0,0,0,0,300,0,0,300,299,0,0);
 
 -- ItemLimitCategory.dbc server overlay
 INSERT INTO `itemlimitcategory_dbc` (`ID`, `Name_Lang_enUS`, `Name_Lang_enGB`, `Name_Lang_koKR`, `Name_Lang_frFR`, `Name_Lang_deDE`, `Name_Lang_enCN`, `Name_Lang_zhCN`, `Name_Lang_enTW`, `Name_Lang_zhTW`, `Name_Lang_esES`, `Name_Lang_esMX`, `Name_Lang_ruRU`, `Name_Lang_ptPT`, `Name_Lang_ptBR`, `Name_Lang_itIT`, `Name_Lang_Unk`, `Name_Lang_Mask`, `Quantity`, `Flags`) VALUES
 (100,'Burning Forge Rings','','','','','','Anillos de la Forja Ardiente','','','Anillos de la Forja Ardiente','','','','','','',16712190,1,0);
 
--- Trainer rows (111, 112, 113 standard Jewelcrafting trainers)
+-- Trainer rows (111 <=75, 112 <=150, 113 all 53 recipes)
 INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`, `VerifiedBuild`) VALUES
 (111,90400,50,755,1,0,0,0,0,0),
 (112,90400,50,755,1,0,0,0,0,0),
@@ -511,128 +511,55 @@ INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`
 (111,90411,600,755,75,0,0,0,0,0),
 (112,90411,600,755,75,0,0,0,0,0),
 (113,90411,600,755,75,0,0,0,0,0),
-(111,90412,600,755,85,0,0,0,0,0),
 (112,90412,600,755,85,0,0,0,0,0),
 (113,90412,600,755,85,0,0,0,0,0),
-(111,90413,1000,755,90,0,0,0,0,0),
 (112,90413,1000,755,90,0,0,0,0,0),
 (113,90413,1000,755,90,0,0,0,0,0),
-(111,90414,1000,755,95,0,0,0,0,0),
 (112,90414,1000,755,95,0,0,0,0,0),
 (113,90414,1000,755,95,0,0,0,0,0),
-(111,90415,800,755,105,0,0,0,0,0),
 (112,90415,800,755,105,0,0,0,0,0),
 (113,90415,800,755,105,0,0,0,0,0),
-(111,90416,600,755,115,0,0,0,0,0),
 (112,90416,600,755,115,0,0,0,0,0),
 (113,90416,600,755,115,0,0,0,0,0),
-(111,90417,5000,755,125,0,0,0,0,0),
 (112,90417,5000,755,125,0,0,0,0,0),
 (113,90417,5000,755,125,0,0,0,0,0),
-(111,90418,5000,755,130,0,0,0,0,0),
 (112,90418,5000,755,130,0,0,0,0,0),
 (113,90418,5000,755,130,0,0,0,0,0),
-(111,90419,1200,755,140,0,0,0,0,0),
 (112,90419,1200,755,140,0,0,0,0,0),
 (113,90419,1200,755,140,0,0,0,0,0),
-(111,90420,1200,755,145,0,0,0,0,0),
 (112,90420,1200,755,145,0,0,0,0,0),
 (113,90420,1200,755,145,0,0,0,0,0),
-(111,90421,1500,755,155,0,0,0,0,0),
-(112,90421,1500,755,155,0,0,0,0,0),
 (113,90421,1500,755,155,0,0,0,0,0),
-(111,90422,1500,755,160,0,0,0,0,0),
-(112,90422,1500,755,160,0,0,0,0,0),
 (113,90422,1500,755,160,0,0,0,0,0),
-(111,90423,1500,755,165,0,0,0,0,0),
-(112,90423,1500,755,165,0,0,0,0,0),
 (113,90423,1500,755,165,0,0,0,0,0),
-(111,90424,2000,755,175,0,0,0,0,0),
-(112,90424,2000,755,175,0,0,0,0,0),
 (113,90424,2000,755,175,0,0,0,0,0),
-(111,90425,2000,755,185,0,0,0,0,0),
-(112,90425,2000,755,185,0,0,0,0,0),
 (113,90425,2000,755,185,0,0,0,0,0),
-(111,90426,2000,755,190,0,0,0,0,0),
-(112,90426,2000,755,190,0,0,0,0,0),
 (113,90426,2000,755,190,0,0,0,0,0),
-(111,90427,2000,755,195,0,0,0,0,0),
-(112,90427,2000,755,195,0,0,0,0,0),
 (113,90427,2000,755,195,0,0,0,0,0),
-(111,90428,2500,755,200,0,0,0,0,0),
-(112,90428,2500,755,200,0,0,0,0,0),
 (113,90428,2500,755,200,0,0,0,0,0),
-(111,90429,2500,755,205,0,0,0,0,0),
-(112,90429,2500,755,205,0,0,0,0,0),
 (113,90429,2500,755,205,0,0,0,0,0),
-(111,90430,5000,755,210,0,0,0,0,0),
-(112,90430,5000,755,210,0,0,0,0,0),
 (113,90430,5000,755,210,0,0,0,0,0),
-(111,90431,5000,755,215,0,0,0,0,0),
-(112,90431,5000,755,215,0,0,0,0,0),
 (113,90431,5000,755,215,0,0,0,0,0),
-(111,90432,3000,755,220,0,0,0,0,0),
-(112,90432,3000,755,220,0,0,0,0,0),
 (113,90432,3000,755,220,0,0,0,0,0),
-(111,90433,3500,755,225,0,0,0,0,0),
-(112,90433,3500,755,225,0,0,0,0,0),
 (113,90433,3500,755,225,0,0,0,0,0),
-(111,90434,4000,755,230,0,0,0,0,0),
-(112,90434,4000,755,230,0,0,0,0,0),
 (113,90434,4000,755,230,0,0,0,0,0),
-(111,90435,4000,755,235,0,0,0,0,0),
-(112,90435,4000,755,235,0,0,0,0,0),
 (113,90435,4000,755,235,0,0,0,0,0),
-(111,90436,5000,755,240,0,0,0,0,0),
-(112,90436,5000,755,240,0,0,0,0,0),
 (113,90436,5000,755,240,0,0,0,0,0),
-(111,90437,5000,755,245,0,0,0,0,0),
-(112,90437,5000,755,245,0,0,0,0,0),
 (113,90437,5000,755,245,0,0,0,0,0),
-(111,90438,5000,755,250,0,0,0,0,0),
-(112,90438,5000,755,250,0,0,0,0,0),
 (113,90438,5000,755,250,0,0,0,0,0),
-(111,90439,5000,755,255,0,0,0,0,0),
-(112,90439,5000,755,255,0,0,0,0,0),
 (113,90439,5000,755,255,0,0,0,0,0),
-(111,90440,10000,755,260,0,0,0,0,0),
-(112,90440,10000,755,260,0,0,0,0,0),
 (113,90440,10000,755,260,0,0,0,0,0),
-(111,90441,10000,755,265,0,0,0,0,0),
-(112,90441,10000,755,265,0,0,0,0,0),
 (113,90441,10000,755,265,0,0,0,0,0),
-(111,90442,10000,755,270,0,0,0,0,0),
-(112,90442,10000,755,270,0,0,0,0,0),
 (113,90442,10000,755,270,0,0,0,0,0),
-(111,90443,10000,755,275,0,0,0,0,0),
-(112,90443,10000,755,275,0,0,0,0,0),
 (113,90443,10000,755,275,0,0,0,0,0),
-(111,90444,10000,755,280,0,0,0,0,0),
-(112,90444,10000,755,280,0,0,0,0,0),
 (113,90444,10000,755,280,0,0,0,0,0),
-(111,90445,10000,755,285,0,0,0,0,0),
-(112,90445,10000,755,285,0,0,0,0,0),
 (113,90445,10000,755,285,0,0,0,0,0),
-(111,90446,10000,755,285,0,0,0,0,0),
-(112,90446,10000,755,285,0,0,0,0,0),
 (113,90446,10000,755,285,0,0,0,0,0),
-(111,90447,10000,755,290,0,0,0,0,0),
-(112,90447,10000,755,290,0,0,0,0,0),
 (113,90447,10000,755,290,0,0,0,0,0),
-(111,90448,10000,755,290,0,0,0,0,0),
-(112,90448,10000,755,290,0,0,0,0,0),
 (113,90448,10000,755,290,0,0,0,0,0),
-(111,90449,10000,755,295,0,0,0,0,0),
-(112,90449,10000,755,295,0,0,0,0,0),
 (113,90449,10000,755,295,0,0,0,0,0),
-(111,90450,10000,755,295,0,0,0,0,0),
-(112,90450,10000,755,295,0,0,0,0,0),
 (113,90450,10000,755,295,0,0,0,0,0),
-(111,90451,10000,755,295,0,0,0,0,0),
-(112,90451,10000,755,295,0,0,0,0,0),
 (113,90451,10000,755,295,0,0,0,0,0),
-(111,90452,10000,755,295,0,0,0,0,0),
-(112,90452,10000,755,295,0,0,0,0,0),
 (113,90452,10000,755,295,0,0,0,0,0);
 
 -- Faction vendor recipe items
@@ -681,11 +608,119 @@ INSERT INTO `npc_vendor` (`entry`, `slot`, `item`, `maxcount`, `incrtime`, `Exte
 
 -- Molten Core boss drops for epic designs J069-J074
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
-(12118,92489,0,100,0,1,0,1,1,'Lucifron - Design: Burning Forge Loop'),
-(11982,92490,0,100,0,1,0,1,1,'Magmadar - Design: Magmaclaw Seal'),
-(12259,92491,0,100,0,1,0,1,1,'Gehennas - Design: Caldera Ring'),
-(12057,92492,0,100,0,1,0,1,1,'Garr - Design: Stellar Fire Seal'),
-(12264,92493,0,100,0,1,0,1,1,'Shazzrah - Design: Ashwood Band'),
-(12056,92494,0,100,0,1,0,1,1,'Baron Geddon - Design: Everflame Loop');
+(12118, 92489, 0, 35.0, 0, 1, 0, 1, 1, 'Lucifron - Design: Burning Forge Loop'),
+(11982, 92490, 0, 35.0, 0, 1, 0, 1, 1, 'Magmadar - Design: Magmaclaw Seal'),
+(12259, 92491, 0, 35.0, 0, 1, 0, 1, 1, 'Gehennas - Design: Caldera Ring'),
+(12057, 92492, 0, 35.0, 0, 1, 0, 1, 1, 'Garr - Design: Stellar Fire Seal'),
+(12264, 92493, 0, 35.0, 0, 1, 0, 1, 1, 'Shazzrah - Design: Ashwood Band'),
+(12056, 92494, 0, 35.0, 0, 1, 0, 1, 1, 'Baron Geddon - Design: Everflame Loop');
+
+-- BEGIN PROFESSION MASTERY (generated, owned block)
+-- Mastery recipes, patterns, quest items, master NPC and quest chain.
+DELETE FROM `item_template` WHERE `entry` BETWEEN 93130 AND 93135;
+DELETE FROM `item_template_locale` WHERE `ID` BETWEEN 93130 AND 93135 AND `locale` = 'esES';
+DELETE FROM `item_dbc` WHERE `ID` BETWEEN 93130 AND 93135;
+DELETE FROM `spell_dbc` WHERE `ID` BETWEEN 91220 AND 91222;
+DELETE FROM `skilllineability_dbc` WHERE `ID` IN (31010, 31011);
+DELETE FROM `creature_loot_template` WHERE `Entry` IN (6235, 7267) AND `Item` IN (93134, 93135);
+DELETE FROM `creature_queststarter` WHERE `quest` IN (91115, 91116, 91117);
+DELETE FROM `creature_questender` WHERE `quest` IN (91115, 91116, 91117);
+DELETE FROM `quest_template_addon` WHERE `ID` IN (91115, 91116, 91117);
+DELETE FROM `quest_request_items_locale` WHERE `ID` IN (91115, 91116, 91117) AND `locale` = 'esES';
+DELETE FROM `quest_offer_reward_locale` WHERE `ID` IN (91115, 91116, 91117) AND `locale` = 'esES';
+DELETE FROM `quest_request_items` WHERE `ID` IN (91115, 91116, 91117);
+DELETE FROM `quest_offer_reward` WHERE `ID` IN (91115, 91116, 91117);
+DELETE FROM `quest_template_locale` WHERE `ID` IN (91115, 91116, 91117) AND `locale` = 'esES';
+DELETE FROM `quest_template` WHERE `ID` IN (91115, 91116, 91117);
+DELETE FROM `creature_template_model` WHERE `CreatureID` = 90505;
+DELETE FROM `creature_template_locale` WHERE `entry` = 90505 AND `locale` = 'esES';
+DELETE FROM `creature_template` WHERE `entry` = 90505;
+DELETE FROM `creature` WHERE `guid` = 900105 AND `id` = 90505;
+
+INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclass`, `name`, `displayid`, `Quality`, `Flags`, `FlagsExtra`, `BuyCount`, `BuyPrice`, `SellPrice`, `InventoryType`, `AllowableClass`, `AllowableRace`, `ItemLevel`, `RequiredLevel`, `RequiredSkill`, `RequiredSkillRank`, `requiredspell`, `requiredhonorrank`, `RequiredCityRank`, `RequiredReputationFaction`, `RequiredReputationRank`, `maxcount`, `stackable`, `ContainerSlots`, `stat_type1`, `stat_value1`, `stat_type2`, `stat_value2`, `stat_type3`, `stat_value3`, `stat_type4`, `stat_value4`, `stat_type5`, `stat_value5`, `stat_type6`, `stat_value6`, `stat_type7`, `stat_value7`, `stat_type8`, `stat_value8`, `stat_type9`, `stat_value9`, `stat_type10`, `stat_value10`, `ScalingStatDistribution`, `ScalingStatValue`, `dmg_min1`, `dmg_max1`, `dmg_type1`, `dmg_min2`, `dmg_max2`, `dmg_type2`, `armor`, `holy_res`, `fire_res`, `nature_res`, `frost_res`, `shadow_res`, `arcane_res`, `delay`, `ammo_type`, `RangedModRange`, `spellid_1`, `spelltrigger_1`, `spellcharges_1`, `spellppmRate_1`, `spellcooldown_1`, `spellcategory_1`, `spellcategorycooldown_1`, `spellid_2`, `spelltrigger_2`, `spellcharges_2`, `spellppmRate_2`, `spellcooldown_2`, `spellcategory_2`, `spellcategorycooldown_2`, `spellid_3`, `spelltrigger_3`, `spellcharges_3`, `spellppmRate_3`, `spellcooldown_3`, `spellcategory_3`, `spellcategorycooldown_3`, `spellid_4`, `spelltrigger_4`, `spellcharges_4`, `spellppmRate_4`, `spellcooldown_4`, `spellcategory_4`, `spellcategorycooldown_4`, `spellid_5`, `spelltrigger_5`, `spellcharges_5`, `spellppmRate_5`, `spellcooldown_5`, `spellcategory_5`, `spellcategorycooldown_5`, `bonding`, `description`, `PageText`, `LanguageID`, `PageMaterial`, `startquest`, `lockid`, `Material`, `sheath`, `RandomProperty`, `RandomSuffix`, `block`, `itemset`, `MaxDurability`, `area`, `Map`, `BagFamily`, `TotemCategory`, `socketColor_1`, `socketContent_1`, `socketColor_2`, `socketContent_2`, `socketColor_3`, `socketContent_3`, `socketBonus`, `GemProperties`, `RequiredDisenchantSkill`, `ArmorDamageModifier`, `duration`, `ItemLimitCategory`, `HolidayId`, `ScriptName`, `DisenchantID`, `FoodType`, `minMoneyLoot`, `maxMoneyLoot`, `flagsCustom`, `VerifiedBuild`) VALUES
+    (93130, 4, 0, -1, 'Expert Artisan''s Ring', 26391, 4, 524288, 0, 1, 0, 0, 11, -1, -1, 40, 30, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 4, 8, 3, 8, 5, 8, 7, 8, 31, 5, 32, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 1, '', 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, '', 0, 0, 0, 0, 0, 0),
+    (93131, 4, 0, -1, 'Master Jeweler''s Signet', 39914, 4, 524288, 0, 1, 0, 0, 12, -1, -1, 58, 45, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 4, 10, 3, 10, 5, 10, 6, 10, 7, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 91222, 0, -1, 0, 180000, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 1, '', 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, '', 0, 0, 0, 0, 0, 0),
+    (93132, 9, 10, -1, 'Design: Expert Artisan''s Ring', 15274, 4, 64, 0, 1, 0, 0, 0, -1, -1, 40, 0, 755, 150, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 483, 0, -1, 0, -1, 0, -1, 91220, 6, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 1, 'Teaches you how to craft Expert Artisan''s Ring.', 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, '', 0, 0, 0, 0, 0, 0),
+    (93133, 9, 10, -1, 'Design: Master Jeweler''s Signet', 15274, 4, 64, 0, 1, 0, 0, 0, -1, -1, 58, 0, 755, 225, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 483, 0, -1, 0, -1, 0, -1, 91221, 6, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 1, 'Teaches you how to craft Master Jeweler''s Signet.', 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, '', 0, 0, 0, 0, 0, 0),
+    (93134, 12, 0, -1, 'Charged Quartz Core', 8927, 1, 0, 0, 1, 0, 0, 0, -1, -1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 1, '', 0, 0, 0, 0, 0, 4, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, '', 0, 0, 0, 0, 0, 0),
+    (93135, 12, 0, -1, 'Sandfury Blood Ruby', 8927, 1, 0, 0, 1, 0, 0, 0, -1, -1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, -1, 0, -1, 1, '', 0, 0, 0, 0, 0, 4, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, '', 0, 0, 0, 0, 0, 0);
+
+INSERT INTO `item_template_locale` (`ID`, `locale`, `Name`, `Description`, `VerifiedBuild`) VALUES
+    (93130, 'esES', 'Anillo del Artesano Experto', '', 0),
+    (93131, 'esES', 'Sello del Joyero Maestro', '', 0),
+    (93132, 'esES', 'Boceto: Anillo del Artesano Experto', 'Te enseña a crear Anillo del Artesano Experto.', 0),
+    (93133, 'esES', 'Boceto: Sello del Joyero Maestro', 'Te enseña a crear Sello del Joyero Maestro.', 0),
+    (93134, 'esES', 'Núcleo de Cuarzo Cargado', '', 0),
+    (93135, 'esES', 'Rubí de Sangre de Arena', '', 0);
+
+INSERT INTO `item_dbc` (`ID`, `ClassID`, `SubclassID`, `Sound_Override_Subclassid`, `Material`, `DisplayInfoID`, `InventoryType`, `SheatheType`) VALUES
+    (93130, 4, 0, 4294967295, 5, 26391, 11, 0),
+    (93131, 4, 0, 4294967295, -1, 39914, 12, 0),
+    (93132, 9, 10, 4294967295, -1, 15274, 0, 0),
+    (93133, 9, 10, 4294967295, -1, 15274, 0, 0),
+    (93134, 12, 0, 4294967295, 4, 8927, 0, -1),
+    (93135, 12, 0, 4294967295, 4, 8927, 0, -1);
+
+INSERT INTO `spell_dbc` (`ID`, `Category`, `DispelType`, `Mechanic`, `Attributes`, `AttributesEx`, `AttributesEx2`, `AttributesEx3`, `AttributesEx4`, `AttributesEx5`, `AttributesEx6`, `AttributesEx7`, `ShapeshiftMask`, `unk_320_2`, `ShapeshiftExclude`, `unk_320_3`, `Targets`, `TargetCreatureType`, `RequiresSpellFocus`, `FacingCasterFlags`, `CasterAuraState`, `TargetAuraState`, `ExcludeCasterAuraState`, `ExcludeTargetAuraState`, `CasterAuraSpell`, `TargetAuraSpell`, `ExcludeCasterAuraSpell`, `ExcludeTargetAuraSpell`, `CastingTimeIndex`, `RecoveryTime`, `CategoryRecoveryTime`, `InterruptFlags`, `AuraInterruptFlags`, `ChannelInterruptFlags`, `ProcTypeMask`, `ProcChance`, `ProcCharges`, `MaxLevel`, `BaseLevel`, `SpellLevel`, `DurationIndex`, `PowerType`, `ManaCost`, `ManaCostPerLevel`, `ManaPerSecond`, `ManaPerSecondPerLevel`, `RangeIndex`, `Speed`, `ModalNextSpell`, `CumulativeAura`, `Totem_1`, `Totem_2`, `Reagent_1`, `Reagent_2`, `Reagent_3`, `Reagent_4`, `Reagent_5`, `Reagent_6`, `Reagent_7`, `Reagent_8`, `ReagentCount_1`, `ReagentCount_2`, `ReagentCount_3`, `ReagentCount_4`, `ReagentCount_5`, `ReagentCount_6`, `ReagentCount_7`, `ReagentCount_8`, `EquippedItemClass`, `EquippedItemSubclass`, `EquippedItemInvTypes`, `Effect_1`, `Effect_2`, `Effect_3`, `EffectDieSides_1`, `EffectDieSides_2`, `EffectDieSides_3`, `EffectRealPointsPerLevel_1`, `EffectRealPointsPerLevel_2`, `EffectRealPointsPerLevel_3`, `EffectBasePoints_1`, `EffectBasePoints_2`, `EffectBasePoints_3`, `EffectMechanic_1`, `EffectMechanic_2`, `EffectMechanic_3`, `ImplicitTargetA_1`, `ImplicitTargetA_2`, `ImplicitTargetA_3`, `ImplicitTargetB_1`, `ImplicitTargetB_2`, `ImplicitTargetB_3`, `EffectRadiusIndex_1`, `EffectRadiusIndex_2`, `EffectRadiusIndex_3`, `EffectAura_1`, `EffectAura_2`, `EffectAura_3`, `EffectAuraPeriod_1`, `EffectAuraPeriod_2`, `EffectAuraPeriod_3`, `EffectMultipleValue_1`, `EffectMultipleValue_2`, `EffectMultipleValue_3`, `EffectChainTargets_1`, `EffectChainTargets_2`, `EffectChainTargets_3`, `EffectItemType_1`, `EffectItemType_2`, `EffectItemType_3`, `EffectMiscValue_1`, `EffectMiscValue_2`, `EffectMiscValue_3`, `EffectMiscValueB_1`, `EffectMiscValueB_2`, `EffectMiscValueB_3`, `EffectTriggerSpell_1`, `EffectTriggerSpell_2`, `EffectTriggerSpell_3`, `EffectPointsPerCombo_1`, `EffectPointsPerCombo_2`, `EffectPointsPerCombo_3`, `EffectSpellClassMaskA_1`, `EffectSpellClassMaskA_2`, `EffectSpellClassMaskA_3`, `EffectSpellClassMaskB_1`, `EffectSpellClassMaskB_2`, `EffectSpellClassMaskB_3`, `EffectSpellClassMaskC_1`, `EffectSpellClassMaskC_2`, `EffectSpellClassMaskC_3`, `SpellVisualID_1`, `SpellVisualID_2`, `SpellIconID`, `ActiveIconID`, `SpellPriority`, `Name_Lang_enUS`, `Name_Lang_enGB`, `Name_Lang_koKR`, `Name_Lang_frFR`, `Name_Lang_deDE`, `Name_Lang_enCN`, `Name_Lang_zhCN`, `Name_Lang_enTW`, `Name_Lang_zhTW`, `Name_Lang_esES`, `Name_Lang_esMX`, `Name_Lang_ruRU`, `Name_Lang_ptPT`, `Name_Lang_ptBR`, `Name_Lang_itIT`, `Name_Lang_Unk`, `Name_Lang_Mask`, `NameSubtext_Lang_enUS`, `NameSubtext_Lang_enGB`, `NameSubtext_Lang_koKR`, `NameSubtext_Lang_frFR`, `NameSubtext_Lang_deDE`, `NameSubtext_Lang_enCN`, `NameSubtext_Lang_zhCN`, `NameSubtext_Lang_enTW`, `NameSubtext_Lang_zhTW`, `NameSubtext_Lang_esES`, `NameSubtext_Lang_esMX`, `NameSubtext_Lang_ruRU`, `NameSubtext_Lang_ptPT`, `NameSubtext_Lang_ptBR`, `NameSubtext_Lang_itIT`, `NameSubtext_Lang_Unk`, `NameSubtext_Lang_Mask`, `Description_Lang_enUS`, `Description_Lang_enGB`, `Description_Lang_koKR`, `Description_Lang_frFR`, `Description_Lang_deDE`, `Description_Lang_enCN`, `Description_Lang_zhCN`, `Description_Lang_enTW`, `Description_Lang_zhTW`, `Description_Lang_esES`, `Description_Lang_esMX`, `Description_Lang_ruRU`, `Description_Lang_ptPT`, `Description_Lang_ptBR`, `Description_Lang_itIT`, `Description_Lang_Unk`, `Description_Lang_Mask`, `AuraDescription_Lang_enUS`, `AuraDescription_Lang_enGB`, `AuraDescription_Lang_koKR`, `AuraDescription_Lang_frFR`, `AuraDescription_Lang_deDE`, `AuraDescription_Lang_enCN`, `AuraDescription_Lang_zhCN`, `AuraDescription_Lang_enTW`, `AuraDescription_Lang_zhTW`, `AuraDescription_Lang_esES`, `AuraDescription_Lang_esMX`, `AuraDescription_Lang_ruRU`, `AuraDescription_Lang_ptPT`, `AuraDescription_Lang_ptBR`, `AuraDescription_Lang_itIT`, `AuraDescription_Lang_Unk`, `AuraDescription_Lang_Mask`, `ManaCostPct`, `StartRecoveryCategory`, `StartRecoveryTime`, `MaxTargetLevel`, `SpellClassSet`, `SpellClassMask_1`, `SpellClassMask_2`, `SpellClassMask_3`, `MaxTargets`, `DefenseType`, `PreventionType`, `StanceBarOrder`, `EffectChainAmplitude_1`, `EffectChainAmplitude_2`, `EffectChainAmplitude_3`, `MinFactionID`, `MinReputation`, `RequiredAuraVision`, `RequiredTotemCategoryID_1`, `RequiredTotemCategoryID_2`, `RequiredAreasID`, `SchoolMask`, `RuneCostID`, `SpellMissileID`, `PowerDisplayID`, `EffectBonusMultiplier_1`, `EffectBonusMultiplier_2`, `EffectBonusMultiplier_3`, `SpellDescriptionVariableID`, `SpellDifficultyID`) VALUES
+    (91220, 0, 0, 0, 65568, 1024, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 34, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 20815, 0, 3575, 1529, 20963, 0, 0, 0, 0, 0, 4, 2, 1, 0, 0, 0, 0, 0, -1, 0, 0, 24, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 93130, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7374, 0, 1, 0, 0, 'Expert Artisan''s Ring', '', '', '', '', '', 'Anillo del Artesano Experto', '', '', 'Anillo del Artesano Experto', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712188, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1065353216, 1065353216, 1065353216, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    (91221, 0, 0, 0, 65568, 1024, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 34, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 20815, 0, 7069, 7909, 21752, 0, 0, 0, 0, 0, 2, 2, 1, 0, 0, 0, 0, 0, -1, 0, 0, 24, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 93131, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7374, 0, 1, 0, 0, 'Master Jeweler''s Signet', '', '', '', '', '', 'Sello del Joyero Maestro', '', '', 'Sello del Joyero Maestro', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712188, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1065353216, 1065353216, 1065353216, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    (91222, 0, 0, 0, 671088640, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 10, 30, 0, 1, 1, 0, 0, 0, 0, 449, 299, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 147, 0, 104, 0, 0, 'Master Jeweler''s Signet', '', '', '', '', '', 'Sello del Joyero Maestro', '', '', 'Sello del Joyero Maestro', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712188, 'Restores $s1 health and $s2 mana.', '', '', '', '', '', 'Restaura $s1 p. de salud y $s2 p. de maná.', '', '', 'Restaura $s1 p. de salud y $s2 p. de maná.', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1065353216, 1065353216, 1065353216, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0);
+
+INSERT INTO `skilllineability_dbc` (`ID`, `SkillLine`, `Spell`, `RaceMask`, `ClassMask`, `ExcludeRace`, `ExcludeClass`, `MinSkillLineRank`, `SupercededBySpell`, `AcquireMethod`, `TrivialSkillLineRankHigh`, `TrivialSkillLineRankLow`, `CharacterPoints_1`, `CharacterPoints_2`) VALUES
+    (31010, 755, 91220, 0, 0, 0, 0, 150, 0, 0, 180, 160, 0, 0),
+    (31011, 755, 91221, 0, 0, 0, 0, 225, 0, 0, 255, 235, 0, 0);
+
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
+    (6235, 93134, 0, 100, 0, 1, 0, 1, 1, 'Mastery jewelry t1 quest item - Charged Quartz Core'),
+    (7267, 93135, 0, 100, 0, 1, 0, 1, 1, 'Mastery jewelry t2 quest item - Sandfury Blood Ruby');
+
+INSERT INTO `quest_template` (`ID`, `QuestType`, `QuestLevel`, `MinLevel`, `QuestSortID`, `QuestInfoID`, `SuggestedGroupNum`, `RewardNextQuest`, `RewardXPDifficulty`, `RewardMoney`, `RewardMoneyDifficulty`, `RewardDisplaySpell`, `RewardSpell`, `Flags`, `RewardItem1`, `RewardAmount1`, `RewardItem2`, `RewardAmount2`, `RewardItem3`, `RewardAmount3`, `RewardItem4`, `RewardAmount4`, `RequiredNpcOrGo1`, `RequiredNpcOrGoCount1`, `RequiredItemId1`, `RequiredItemCount1`, `RequiredItemId2`, `RequiredItemCount2`, `RequiredItemId3`, `RequiredItemCount3`, `RequiredItemId4`, `RequiredItemCount4`, `RequiredItemId5`, `RequiredItemCount5`, `RequiredItemId6`, `RequiredItemCount6`, `AllowableRaces`, `LogTitle`, `LogDescription`, `QuestDescription`, `AreaDescription`, `QuestCompletionLog`, `ObjectiveText1`, `ObjectiveText2`, `ObjectiveText3`, `ObjectiveText4`, `VerifiedBuild`) VALUES
+    (91115, 2, 30, 30, -373, 0, 0, 91116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'The Jeweler''s Mine', 'Speak with Eldra Gemwright in the Thousand Needles.', 'Stone does not care for haste; it keeps every flaw you give it.\n\nEldra Gemwright is said to keep the old craft alive in the Thousand Needles. Find Eldra Gemwright and show that your skill is more than rote repetition.', 'Speak with Eldra Gemwright in the Thousand Needles.', 'Speak with Eldra Gemwright in the Thousand Needles.', 'Speak with Eldra Gemwright', '', '', '', 0),
+    (91116, 2, 30, 30, -373, 0, 0, 91117, 0, 0, 0, 0, 0, 0, 93132, 1, 0, 0, 0, 0, 0, 0, 0, 0, 93134, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'The Crackling Stone', 'Bring Charged Quartz Core to Eldra Gemwright in the Thousand Needles.', 'Eldra Gemwright needs a component worthy of a master''s recipe. Electrocutioner 6000 in Gnomeregan is said to guard Charged Quartz Core. Slay Electrocutioner 6000 and bring it back unspoiled.', 'Bring Charged Quartz Core to Eldra Gemwright in the Thousand Needles.', 'Bring Charged Quartz Core to Eldra Gemwright in the Thousand Needles.', 'Charged Quartz Core', '', '', '', 0),
+    (91117, 2, 45, 45, -373, 0, 0, 0, 0, 0, 0, 0, 0, 0, 93133, 1, 0, 0, 0, 0, 0, 0, 0, 0, 93135, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'The Sandfury Ruby', 'Bring Sandfury Blood Ruby to Eldra Gemwright in the Thousand Needles.', 'The second trial demands something rarer. Chief Ukorz Sandscalp in Zul''Farrak holds Sandfury Blood Ruby. Bring it to me, and the higher mastery may be within your reach.', 'Bring Sandfury Blood Ruby to Eldra Gemwright in the Thousand Needles.', 'Bring Sandfury Blood Ruby to Eldra Gemwright in the Thousand Needles.', 'Sandfury Blood Ruby', '', '', '', 0);
+INSERT INTO `quest_template_addon` (`ID`, `AllowableClasses`, `PrevQuestID`, `NextQuestID`, `RequiredSkillID`, `RequiredSkillPoints`) VALUES
+    (91115, 0, 0, 91116, 755, 150),
+    (91116, 0, 91115, 91117, 755, 150),
+    (91117, 0, 91116, 0, 755, 225);
+INSERT INTO `quest_template_locale` (`ID`, `locale`, `Title`, `Details`, `Objectives`, `EndText`, `CompletedText`, `ObjectiveText1`, `ObjectiveText2`, `VerifiedBuild`) VALUES
+    (91115, 'esES', 'La mina del orfebre', 'La piedra no entiende de prisas; guarda cada falla que le dejas.\n\nSe dice que Eldra Tallagema mantiene vivo el viejo oficio en las Mil Agujas. Busca a Eldra Tallagema y demuestra que tu habilidad es algo más que repetición mecánica.', 'Habla con Eldra Tallagema en las Mil Agujas.', 'Habla con Eldra Tallagema en las Mil Agujas.', 'Habla con Eldra Tallagema en las Mil Agujas.', 'Habla con Eldra Tallagema', '', 0),
+    (91116, 'esES', 'La piedra que chisporrotea', 'Eldra Tallagema necesita un componente digno de la receta de un maestro. Se dice que Electrocutor 6000 guarda Núcleo de Cuarzo Cargado en Gnomeregan. Elimina a Electrocutor 6000 y tráelo sin dañar.', 'Lleva Núcleo de Cuarzo Cargado a Eldra Tallagema en las Mil Agujas.', 'Lleva Núcleo de Cuarzo Cargado a Eldra Tallagema en las Mil Agujas.', 'Lleva Núcleo de Cuarzo Cargado a Eldra Tallagema en las Mil Agujas.', 'Núcleo de Cuarzo Cargado', '', 0),
+    (91117, 'esES', 'El rubí de los Sandfury', 'La segunda prueba exige algo más raro. Jefe Ukorz Cabellarena en Zul''Farrak posee Rubí de Sangre de Arena. Tráemelo y el dominio superior quizá esté a tu alcance.', 'Lleva Rubí de Sangre de Arena a Eldra Tallagema en las Mil Agujas.', 'Lleva Rubí de Sangre de Arena a Eldra Tallagema en las Mil Agujas.', 'Lleva Rubí de Sangre de Arena a Eldra Tallagema en las Mil Agujas.', 'Rubí de Sangre de Arena', '', 0);
+INSERT INTO `quest_request_items` (`ID`, `EmoteOnComplete`, `EmoteOnIncomplete`, `CompletionText`, `VerifiedBuild`) VALUES
+    (91115, 0, 0, 'You have come a long way to find me. Good. Let us see whether your hands can match your reputation.', 0),
+    (91116, 0, 0, 'Bring me Charged Quartz Core, or do not waste my time.', 0),
+    (91117, 0, 0, 'Bring me Sandfury Blood Ruby, or do not waste my time.', 0);
+INSERT INTO `quest_request_items_locale` (`ID`, `locale`, `CompletionText`, `VerifiedBuild`) VALUES
+    (91115, 'esES', 'Has recorrido un largo camino para encontrarme. Bien. Veamos si tus manos están a la altura de tu reputación.', 0),
+    (91116, 'esES', 'Tráeme Núcleo de Cuarzo Cargado o no me hagas perder el tiempo.', 0),
+    (91117, 'esES', 'Tráeme Rubí de Sangre de Arena o no me hagas perder el tiempo.', 0);
+INSERT INTO `quest_offer_reward` (`ID`, `Emote1`, `Emote2`, `Emote3`, `Emote4`, `EmoteDelay1`, `EmoteDelay2`, `EmoteDelay3`, `EmoteDelay4`, `RewardText`, `VerifiedBuild`) VALUES
+    (91115, 0, 0, 0, 0, 0, 0, 0, 0, 'So the old trainers still remember me. Then you are ready to be tested. Listen carefully: the craft does not reward mere repetition.', 0),
+    (91116, 0, 0, 0, 0, 0, 0, 0, 0, 'This will do. Take this pattern; you have earned the right to attempt the first mastery.', 0),
+    (91117, 0, 0, 0, 0, 0, 0, 0, 0, 'Then it is done. Take this pattern and carry the craft forward.', 0);
+INSERT INTO `quest_offer_reward_locale` (`ID`, `locale`, `RewardText`, `VerifiedBuild`) VALUES
+    (91115, 'esES', 'Así que los viejos instructores aún se acuerdan de mí. Entonces estás listo para ser puesto a prueba. Escucha bien: el oficio no premia la mera repetición.', 0),
+    (91116, 'esES', 'Esto servirá. Toma este patrón; te has ganado el derecho a intentar el primer dominio.', 0),
+    (91117, 'esES', 'Entonces está hecho. Toma este patrón y lleva el oficio más lejos.', 0);
+INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES
+    (19778, 91115),
+    (19775, 91115),
+    (90505, 91116),
+    (90505, 91117);
+INSERT INTO `creature_questender` (`id`, `quest`) VALUES
+    (90505, 91115),
+    (90505, 91116),
+    (90505, 91117);
+
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`, `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+    (90505, 0, 0, 0, 0, 0, 'Eldra Gemwright', 'Master Jeweler', 'Speak', 0, 60, 60, 0, 35, 2, 1.0, 1.14286, 1.0, 1.0, 20.0, 0, 0, 1.0, 2000, 2000, 1.0, 1.0, 1, 2, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'PassiveAI', 0, 1.0, 1.0, 1.0, 1.0, 1.0, 0, 0, 1, 0, 2, '', 12340);
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) VALUES
+    (90505, 0, 1543, 1.0, 1.0, 12340);
+INSERT INTO `creature_template_locale` (`entry`, `locale`, `Name`, `Title`, `VerifiedBuild`) VALUES
+    (90505, 'esES', 'Eldra Tallagema', 'Maestra joyera', 0);
+INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
+    (900105, 90505, 1, 0, 0, 1, 1, 0, -4691.0, -2353.0, 101.32, 4.0, 300, 0, 0, 1, 0, 0, 0, 0, 0, '', 0, 0, 'Eldra Gemwright - Mastery master (jewelry)');
+
+-- END PROFESSION MASTERY
 
 COMMIT;

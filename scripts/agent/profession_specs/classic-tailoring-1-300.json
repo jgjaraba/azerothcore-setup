@@ -9,24 +9,74 @@
   ],
   "ranges": {
     "item_template": [
-      92600,
-      92676
+      [
+        92600,
+        92696
+      ],
+      [
+        93112,
+        93117
+      ],
+      [
+        93162,
+        93169
+      ]
     ],
     "item_template_locale": [
-      92600,
-      92676
+      [
+        92600,
+        92696
+      ],
+      [
+        93112,
+        93117
+      ],
+      [
+        93162,
+        93169
+      ]
     ],
     "item_dbc": [
-      92600,
-      92676
+      [
+        92600,
+        92696
+      ],
+      [
+        93112,
+        93117
+      ],
+      [
+        93162,
+        93169
+      ]
     ],
     "spell_dbc": [
-      90600,
-      90667
+      [
+        90600,
+        90677
+      ],
+      [
+        91208,
+        91211
+      ],
+      [
+        91237,
+        91240
+      ]
     ],
     "skilllineability_dbc": [
-      30600,
-      30658
+      [
+        30600,
+        30668
+      ],
+      [
+        31004,
+        31005
+      ],
+      [
+        31024,
+        31027
+      ]
     ],
     "spellitemenchantment_dbc": [
       4100,
@@ -37,12 +87,22 @@
     90600,
     90658
   ],
-  "recipe_item_range": [
-    92659,
-    92676
-  ],
   "extra_tables": [
-    "npc_vendor"
+    "npc_vendor",
+    "creature_loot_template",
+    "creature_template",
+    "creature_template_model",
+    "creature_template_locale",
+    "creature",
+    "creature_queststarter",
+    "creature_questender",
+    "quest_template",
+    "quest_template_addon",
+    "quest_template_locale",
+    "quest_request_items",
+    "quest_request_items_locale",
+    "quest_offer_reward",
+    "quest_offer_reward_locale"
   ],
   "classic_skill_cap": 300,
   "recipe_effect": 24,
@@ -59,13 +119,6 @@
   "item_locale_matches_recipe_name": true,
   "recipe_item_one_to_one": true,
   "check_disenchant_tiers": true,
-  "skill_required_item_ids": {
-    "92637": 300,
-    "92638": 300,
-    "92639": 300,
-    "92640": 300,
-    "92641": 300
-  },
   "container_items": {
     "92642": {
       "slots": 12,
@@ -392,6 +445,42 @@
       "required_reputation_faction": 609,
       "required_reputation_rank": 5,
       "buy_price": 50000
+    },
+    "90668": {
+      "recipe_item": 92677,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 6,
+      "buy_price": 50000
+    },
+    "90670": {
+      "recipe_item": 92680,
+      "vendors": [
+        12944
+      ],
+      "required_reputation_faction": 59,
+      "required_reputation_rank": 7,
+      "buy_price": 50000
+    },
+    "90672": {
+      "recipe_item": 92682,
+      "vendors": [
+        11536
+      ],
+      "required_reputation_faction": 529,
+      "required_reputation_rank": 7,
+      "buy_price": 50000
+    },
+    "90675": {
+      "recipe_item": 92685,
+      "vendors": [
+        15293
+      ],
+      "required_reputation_faction": 609,
+      "required_reputation_rank": 7,
+      "buy_price": 50000
     }
   },
   "existing_updates": {
@@ -441,6 +530,13 @@
         "ReagentCount_7",
         "ReagentCount_8"
       ]
+    },
+    "creature_template": {
+      "count": 2,
+      "allowed_columns": [
+        "npcflag"
+      ],
+      "target_column": "entry"
     }
   },
   "sql": {
@@ -459,14 +555,28 @@
     ]
   },
   "expected_counts": {
-    "item_template": 77,
-    "item_template_locale": 77,
-    "item_dbc": 77,
-    "spell_dbc": 68,
-    "skilllineability_dbc": 59,
+    "item_template": 111,
+    "item_template_locale": 111,
+    "item_dbc": 111,
+    "spell_dbc": 86,
+    "skilllineability_dbc": 75,
     "spellitemenchantment_dbc": 9,
     "trainer_spell": 63,
-    "npc_vendor": 18
+    "npc_vendor": 22,
+    "creature_loot_template": 8,
+    "creature_template": 1,
+    "creature_template_model": 1,
+    "creature_template_locale": 1,
+    "creature": 1,
+    "creature_queststarter": 4,
+    "creature_questender": 3,
+    "quest_template": 3,
+    "quest_template_addon": 3,
+    "quest_template_locale": 3,
+    "quest_request_items": 3,
+    "quest_request_items_locale": 3,
+    "quest_offer_reward": 3,
+    "quest_offer_reward_locale": 3
   },
   "trainer_recipe_sets": {
     "636": [
@@ -515,5 +625,216 @@
         90656
       ]
     ]
+  },
+  "classic_skill_thresholds": [
+    10,
+    30
+  ],
+  "extra_recipe_spell_ranges": [
+    [
+      90668,
+      90677
+    ],
+    [
+      91208,
+      91209
+    ],
+    [
+      91237,
+      91240
+    ]
+  ],
+  "recipe_item_ranges": [
+    [
+      92659,
+      92677
+    ],
+    [
+      92679,
+      92687
+    ],
+    [
+      93114,
+      93115
+    ],
+    [
+      93163,
+      93163
+    ],
+    [
+      93165,
+      93165
+    ],
+    [
+      93167,
+      93167
+    ],
+    [
+      93169,
+      93169
+    ]
+  ],
+  "recipe_drops": {
+    "90669": {
+      "recipe_item": 92679,
+      "entries": [
+        12259
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90671": {
+      "recipe_item": 92681,
+      "entries": [
+        11583
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90673": {
+      "recipe_item": 92683,
+      "entries": [
+        14834
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90674": {
+      "recipe_item": 92684,
+      "entries": [
+        15340
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90676": {
+      "recipe_item": 92686,
+      "entries": [
+        15727
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    },
+    "90677": {
+      "recipe_item": 92687,
+      "entries": [
+        15989
+      ],
+      "chance": 35,
+      "min_count": 1,
+      "max_count": 1
+    }
+  },
+  "require_boe_crafted_equipment": true,
+  "loot_drops": [
+    {
+      "entry": 6487,
+      "item": 93116,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "entry": 7271,
+      "item": 93117,
+      "chance": 100,
+      "min_count": 1,
+      "max_count": 1
+    }
+  ],
+  "mastery": {
+    "tiers": {
+      "t1": {
+        "level": 30,
+        "skill": 150,
+        "item_level": 40,
+        "recipe_spell": 91208,
+        "crafted_item": 93112,
+        "pattern_item": 93114,
+        "quest_item": 93116,
+        "quest": 91107,
+        "boss": 6487,
+        "display_id": 25236,
+        "alternatives": [
+          {
+            "crafted_item": 93162,
+            "pattern_item": 93163,
+            "recipe_spell": 91237,
+            "display_id": 28067
+          },
+          {
+            "crafted_item": 93164,
+            "pattern_item": 93165,
+            "recipe_spell": 91238,
+            "display_id": 15336
+          }
+        ]
+      },
+      "t2": {
+        "level": 45,
+        "skill": 225,
+        "item_level": 58,
+        "recipe_spell": 91209,
+        "crafted_item": 93113,
+        "pattern_item": 93115,
+        "quest_item": 93117,
+        "quest": 91108,
+        "boss": 7271,
+        "display_id": 28112,
+        "alternatives": [
+          {
+            "crafted_item": 93166,
+            "pattern_item": 93167,
+            "recipe_spell": 91239,
+            "display_id": 22426
+          },
+          {
+            "crafted_item": 93168,
+            "pattern_item": 93169,
+            "recipe_spell": 91240,
+            "display_id": 14659
+          }
+        ]
+      }
+    },
+    "breadcrumb_quest": 91106,
+    "breadcrumb_trainers": [
+      1300,
+      3363
+    ],
+    "master": {
+      "entry": 90502,
+      "guid": 900102,
+      "map": 0,
+      "x": -806.0,
+      "y": -646.0,
+      "z": 11.93,
+      "o": 2.0,
+      "display_id": 1276,
+      "name_en": "Master Weaver Orlan",
+      "name_es": "Maestro Tejedor Orlan",
+      "title_en": "Master Tailor",
+      "title_es": "Maestro tejedor"
+    },
+    "proc_items": {
+      "t2": {
+        "item": 93113,
+        "spell": 91210,
+        "trigger_spell": 91211,
+        "proc_chance": 10,
+        "recovery_ms": 10000,
+        "trigger_expect": {
+          "Effect_1": 30,
+          "EffectBasePoints_1": 34,
+          "DurationIndex": 0
+        },
+        "proc_type_mask": 65536
+      }
+    }
   }
 }

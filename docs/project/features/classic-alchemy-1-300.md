@@ -17,16 +17,13 @@ deployment steps.
     (Artisan, all 39 trainer recipes). That module deletes and recreates
     `trainer_spell` for those templates; reapply this feature's SQL after
     updating the module.
-  - `A040`–`A057` are level-300 recipes taught by bind-on-pickup **formula
-    items** (`Receta: …` in Spanish), class `9`, subclass `6`,
-    `RequiredSkill=171`, `RequiredSkillRank=300`, Alchemy 300 required and
-    `ITEM_FLAG_HIDE_UNUSABLE_RECIPE` (`0x02000000`) set so players without the
-    profession do not see unusable recipes; BoP recipe items are also hidden
-    from players who already know the recipe by the core's native recipe
-    loot check. Boss-drop formulas additionally have `conditions` rows
-    (`CONDITION_SOURCE_TYPE_CREATURE_LOOT_TEMPLATE=1`, `CONDITION_SKILL=7`,
-    Alchemy `171`, skill value `300`) so the drop is visible only to players
-    with base Alchemy 300 as required by the workbook's loot rule.
+  - `A040`–`A057` are level-300 recipes taught by **formula items**
+    (`Receta: …` in Spanish), class `9`, subclass `6`, `RequiredSkill=171`,
+    `RequiredSkillRank=300` and Alchemy 300 required. All formula items are
+    visible to every player (`Flags=64`; no `HIDE_UNUSABLE_RECIPE` flag).
+    Vendor formulas are BoP (`bonding=1`); boss-drop formulas are unbound
+    (`bonding=0`) and have no loot `conditions`, so every player can see and
+    loot them. Learning still requires base Alchemy 300 and the profession line.
     - Vendor formulas (7): `A040`/`A041` from Quartermaster Miranda Breechlock
       (`11536`, Argent Dawn `529`, Honored `5` 5 gold / Revered `6` 8 gold),
       `A042`/`A043` from Lokhtos Darkbargainer (`12944`, Thorium Brotherhood
@@ -34,17 +31,17 @@ deployment steps.
       (`15179`, Cenarion Circle `609`, Honored `5` 5 gold / Revered `6` 8 gold)
       and `A052` from Rin'wosho the Trader (`14921`, Zandalar Tribe `270`,
       Honored `5` 6 gold).
-    - Boss-drop formulas (11): `A046` Gandling (`1853`) 25%, `A047`
-      Drakkisath (`10363`) 25%, `A048` Hydrospawn (`13280`) 20%, `A049`
-      Golemagg (`11988`) 40%, `A050` Magmadar (`11982`) 40%, `A051`
-      Vaelastrasz (`13020`) 50%, `A053` Thekal (`14509`) 30%, `A054` Kurinnaxx
-      (`15348`) 40%, `A055` Ossirian (`15339`) 50%, `A056` Chromaggus
-      (`14020`) 45% and `A057` Drakkisath's master Dagran Thaurissan (`9019`)
-      25%. Each row is one shared loot roll, maximum one copy per kill, with
-      its matching `conditions` drop row. The workbook's `0.25`/`0.2` etc. are
-      per-kill probabilities (25%/20% etc.), verified by its own "5 kills"
-      cumulative column; they are stored as percentages in
-      `creature_loot_template.Chance`.
+    - Boss-drop formulas (11, all in the project 30–50% boss recipe drop
+      band): `A046` Gandling (`1853`) 30%, `A047` Drakkisath (`10363`) 30%,
+      `A048` Hydrospawn (`13280`) 30%, `A049` Golemagg (`11988`) 40%, `A050`
+      Magmadar (`11982`) 40%, `A051` Vaelastrasz (`13020`) 50%, `A053` Thekal
+      (`14509`) 30%, `A054` Kurinnaxx (`15348`) 40%, `A055` Ossirian (`15339`)
+      50%, `A056` Chromaggus (`14020`) 45% and `A057` Drakkisath's master
+      Dagran Thaurissan (`9019`) 30%. Each row is one shared loot roll, maximum
+      one copy per kill, with no loot conditions. The workbook's `0.25`/`0.2`
+      etc. were converted to percentages, and values below the band were raised
+      to 30% in the global boss recipe drop normalization; the normalized
+      chances are stored in `creature_loot_template.Chance`.
 - **Consumable model (native 3.3.5a mechanics, no module or core patch):**
   - Battle and guardian elixirs are 1-hour buffs, lost on death and mutually
     exclusive within their category. They are registered in the native
@@ -87,11 +84,13 @@ deployment steps.
     (flasks `5`), and use an explicit classic-tier vendor sell price
     (`max(5, skill * 5 + (quality - 1) * 1000)` copper), since the workbook
     does not specify sell prices.
-  - Formula items reuse the classic recipe icon display ID `15274` and keep
-    `Flags = 0x02000000 | 0x40` (`HIDE_UNUSABLE_RECIPE` + `PLAYERCAST`).
+  - Formula items reuse the classic recipe icon display ID `15274` and use
+    `Flags = 0x40` (`PLAYERCAST`), without `HIDE_UNUSABLE_RECIPE`, so recipes
+    remain visible to players without Alchemy.
   - Formula drop chance is converted from the workbook's fraction to percent
-    (`0.25` → `25.0`), and capped at one shared copy per kill rather than a
-    per-player drop.
+    and clamped up to the project 30–50% boss recipe drop band (`0.25` → 30%,
+    `0.2` → 30%), capped at one shared copy per kill rather than a per-player
+    drop.
   - The workbook's `Dosis` columns are implemented as
     `EffectBasePoints_1 = dose - 1` on the recipe spells (`dose` items created).
 - Adjusts **33 existing classic Alchemy recipes/items** (`R001`–`R033`),
@@ -140,13 +139,30 @@ deployment steps.
     to the shared 60-second category cooldown.
 - No new crafting materials, NPCs, modules or core source patches are added.
 
+### Leveling mastery recipes implemented
+
+The profession also owns two leveling mastery tiers with **quality-4 BoP crafted items** (no `RequiredSkill` to equip), **BoP quest-reward patterns** (`Flags=64`, `bonding=1`), **BoP class-12 quest items** (`maxcount=1`, `SellPrice=0`) and 100% boss drops. The seven professions share the reusable mastery contract; this profession keeps its two mastery recipes and no new crafting material is introduced.
+
+| Tier | Level / skill / iLvl | Crafted item | Pattern reward | Quest item | Boss and dungeon | Recipe / SLA |
+|---|---|---|---|---|---|---|
+| `T1` | 30 / 150 / 40 | `93118` Elixir of Mastery / Elixir de Maestría | `93120` Recipe: Elixir of Mastery / Receta: Elixir de Maestría | `93122` Glutton's Bile / Bilis de Glutton | `8567` Glutton in Razorfen Downs (100%) | `91212` / `31006` |
+| `T2` | 45 / 225 / 58 | `93119` Flask of Mastery / Frasco de Maestría | `93121` Recipe: Flask of Mastery / Receta: Frasco de Maestría | `93123` Noxxion's Toxic Gland / Glándula Tóxica de Noxxion | `13282` Noxxion in Maraudon (100%) | `91213` / `31007` |
+
+`AM01` is a guardian elixir: +10 Strength, Agility, Intellect and Stamina and +5 Spirit for 1 hour. Its use spell `91215` applies an all-stats aura plus a Strength aura and natively triggers auxiliary spell `91214` for Agility, Stamina and Intellect; `spell_group` id `2` (Guardian) is attached. `AM02` is a flask: +12 to all five primary stats for 1 hour, persists through death (`AttributesEx2=1`, `AttributesEx3=1048576`), and is attached to both `spell_group` ids `1` (Battle) and `2` (Guardian).
+
+- **Master NPC:** `90503` Apothecary Vex / Boticario Vex (Apothecary / Boticario), fixed spawn GUID `900103` on map `0` at `(-10439.5, -3794.0, 30.4)`, orientation `5.0`, display ID `1562`, neutral faction `35`, `npcflag=2`, `unit_flags=2`, `AI=PassiveAI`; row in `creature_template`, `creature_template_model`, `creature_template_locale` (esES) and `creature`.
+- **Quest chain (`quest_template` / `quest_template_addon`):** breadcrumb `91109` offers at capital trainers `5499`, `3347` and ends at the master; tier trials `91110` and `91111` start and end at the master. `MinLevel`/`RequiredSkillID`/`RequiredSkillPoints` are `30/`171`/150` for breadcrumb and T1 and `45/`171`/225` for T2 (`PrevQuestID` chain breadcrumb → T1 → T2). Trials reward the tier pattern via `RewardItem1` and require the tier quest item via `RequiredItemId1`; all quests have English `quest_template` text and esES `quest_template_locale`, `quest_request_items_locale` and `quest_offer_reward_locale` text.
+- **Quest titles:** `91109` The Recluse's Recipe / La receta del recluso; `91110` The Devourer's Bile / La hiel del devorador; `91111` Noxxion's Venom / El veneno de Noxxion. The rebalance SQL sets the two capital trainer `creature_template.npcflag` rows to the absolute value `83` (gossip 1 + questgiver 2 + trainer 16 + profession trainer 64); `creature_queststarter` and `creature_questender` carry the exact relations.
+- **Loot and DBC rows:** `creature_loot_template` rows `(8567, 93122)` and `(13282, 93123)` use `Chance=100`, `MinCount=1`, `MaxCount=1`, `Reference=0`, `QuestRequired=0`, `LootMode=1` and `GroupId=0`. `Item.dbc` receives `93118`–`93123`, `Spell.dbc` receives `91212`–`91216`, `SkillLineAbility.dbc` receives `31006`–`31007`; the SQL file contains matching `item_dbc`, `spell_dbc` and `skilllineability_dbc` overlays, and the four client MPQs are updated from the tracked DBCs.
+- **Crafting reagents:** T1 uses `3357`×2, `3356`×2, `3372`×1; T2 uses `8838`×2, `8839`×2, `8925`×1. All reagent IDs are existing base items; no new crafting material item is created.
+
 ## Ownership and files
 
 Paths are relative to the repository root unless explicitly noted.
 
 | Layer | Files / paths | Responsibility |
 |---|---|---|
-| World SQL | `data/sql/custom/db_world/classic_alchemy_recipes.sql` | New consumables, formula items, locales, item DBC overlay, recipe/use spells plus 18 private use-spell clones, SkillLineAbility, trainer rows, vendor rows, boss formula drops, 11 loot `conditions` and native battle/guardian/flask `spell_group` rows |
+| World SQL | `data/sql/custom/db_world/classic_alchemy_recipes.sql` | New consumables, formula items, locales, item DBC overlay, recipe/use spells plus 18 private use-spell clones, SkillLineAbility, trainer rows, vendor rows, boss formula drops and native battle/guardian/flask `spell_group` rows |
 | World SQL | `data/sql/custom/db_world/classic_alchemy_rebalance.sql` | 33 existing `spell_dbc` recipe overlay rows/updates (reagents/yield), 19 `item_template` updates (18 item repoints to private use-spell clones + `R012` recipe skill rank), 33 `skilllineability_dbc` minimum-skill updates and 15 `trainer_spell` requirement updates |
 | World manifest | `data/sql/custom/db_world/manifest.txt` | Registers both SQL files after Classic Tailoring |
 | DBC / client assets | `dbc/Item.dbc`, `dbc/Spell.dbc`, `dbc/SkillLineAbility.dbc` | Tracked server/client DBC resources aligned with SQL overlays |
@@ -162,11 +178,11 @@ Blocks are recorded in [`../CUSTOM-CONTENT.md`](../CUSTOM-CONTENT.md).
 
 | Namespace | Block / IDs | Status | Evidence / contract |
 |---|---|---|---|
-| `item_template` / `Item.dbc` | reserved `92700`–`92799`; used `92700`–`92774` | active | 75 items: crafted `92700`–`92756` (`A001`–`A057`) and formula items `92757`–`92774` (`A040`–`A057`) |
-| `spell_dbc` / `Spell.dbc` | reserved `90800`–`90999`; used `90800`–`90931` | active | 57 recipe spells `90800`–`90856`, 57 use spells `90857`–`90913` and 18 private use-spell clones `90914`–`90931` for adjusted existing items |
-| `skilllineability_dbc` / `SkillLineAbility.dbc` | reserved `30700`–`30799`; used `30700`–`30756` | active | 57 recipe rows (skill `171`) |
+| `item_template` / `Item.dbc` | reserved `92700`–`92799`; used `92700`–`92774` plus mastery `93118`–`93123` | active | 81 items: crafted `92700`–`92756` (`A001`–`A057`), formulas `92757`–`92774` (`A040`–`A057`), mastery crafted `93118`–`93119`, formulas `93120`–`93121` and quest items `93122`–`93123` |
+| `spell_dbc` / `Spell.dbc` | reserved `90800`–`90999`; used `90800`–`90931` plus mastery block `91212`–`91216` | active | 137 spell rows: 59 recipe spells (including `91212`–`91213`), 57 use spells `90857`–`90913`, 18 private clones `90914`–`90931` and mastery elixir/flask spells `91214`–`91216` |
+| `skilllineability_dbc` / `SkillLineAbility.dbc` | reserved `30700`–`30799`; used `30700`–`30756` plus mastery `31006`–`31007` | active | 59 recipe rows (skill `171`) |
 | `spell_group` | existing group IDs `1` and `2`, new spells `90857`–`90913` plus six clone IDs in `90914`–`90931` | active | 50 new membership rows (battle elixirs + flasks in group 1, guardian elixirs + flasks in group 2, plus six guardian-elixir clones in group 2) |
-| `conditions` | `SourceTypeOrReferenceId=1`; the 11 boss loot entries / formula items | active | 11 drop rows requiring `CONDITION_SKILL` Alchemy `171` >= `300`; no numeric block needed |
+| `creature_loot_template` conditions | none | active | Boss-drop formulas are visible to all players and have no loot `conditions` |
 | `npc_vendor` | existing vendors `11536`, `12944`, `15179`, `14921`; formula items `92757`–`92762`, `92769` | active | 7 new vendor rows; no new NPC IDs |
 | `creature_loot_template` | bosses `1853`, `10363`, `13280`, `11988`, `11982`, `13020`, `14509`, `15348`, `15339`, `14020`, `9019`; formulas `92763`–`92768`, `92770`–`92774` | active | 11 new formula drop rows; no new creature IDs |
 
@@ -192,12 +208,12 @@ remain pending because no DEV database is reachable in this host. The
   data: it deletes only its item range `92700`–`92774`, locales, item DBC
   overlay rows, new spell range `90800`–`90931`, SkillLineAbility range
   `30700`–`30756`, its trainer rows for templates `611`/`612`/`613` in
-  `90800`–`90838`, its 7 vendor rows, its 11 creature loot rows, its 11
-  boss-formula `conditions` rows and its `spell_group` rows for
-  `90857`–`90931` before recreating them.
+  `90800`–`90838`, its 7 vendor rows, its 11 creature loot rows and its
+  `spell_group` rows for `90857`–`90931` before recreating them; it also
+  clears legacy boss-formula `conditions` rows left by earlier revisions.
 - Required base tables/data: `item_template`, `item_template_locale`,
   `item_dbc`, `spell_dbc`, `skilllineability_dbc`, `trainer_spell`,
-  `npc_vendor`, `creature_loot_template`, `conditions`, `spell_group`,
+  `npc_vendor`, `creature_loot_template`, `spell_group`,
   `spell_group_stack_rules` (base groups 1/2 rules), Alchemy skill line `171`,
   module trainer templates `611`/`612`/`613` from
   `mod-individual-progression`, base material item IDs, existing vendor IDs,
@@ -217,7 +233,9 @@ remain pending because no DEV database is reachable in this host. The
   underlying trainer rows) from backup or inverse SQL**. Deleting new IDs alone
   is insufficient; the golden rollback source is the pre-change base rows
   backup or inverse SQL update for each affected ID. The 18 base use spells
-  are not touched and need no rollback update.
+  are not touched and need no rollback update. The 2 affected `creature_template`
+  rows (`5499`/`3347` `npcflag` 83/83) restore the trainer questgiver flags.
+  Mastery adds 3 `spell_group` rows (groups 1/2) for spells `91215`/`91216`.
 - No character-database migration, module or core patch is required beyond
   normal world SQL application and DBC/client deployment.
 
@@ -225,13 +243,13 @@ remain pending because no DEV database is reachable in this host. The
 
 | Asset / DBC | Records / rows | Server / client requirement | Evidence or deployment status |
 |---|---|---|---|
-| `Item.dbc` | 75 new rows `92700`–`92774` | Required on server and both root client patches | Present in tracked `dbc/Item.dbc` and both root patches; deployment unverified |
-| `Spell.dbc` | 132 new rows `90800`–`90931` (57 recipes, 57 use spells, 18 private clones `90914`–`90931`); 33 existing recipe rows receive SQL updates (24 differ from base after no-op updates) | Required on server and client | Present in tracked bilingual `dbc/Spell.dbc` and both byte-identical locale patches; base use spells unchanged; deployment unverified |
-| `SkillLineAbility.dbc` | 57 new rows `30700`–`30756`; 33 existing rows receive `MinSkillLineRank` updates (30 differ from base) | Required on server and both root client patches | Present in tracked DBC and both root patches; deployment unverified |
-| `spell_dbc` SQL overlay | 132 new rows + 33 existing recipe seed/update rows | Server world-table overlay matching tracked DBC | Present in SQL; live application pending |
-| `skilllineability_dbc` SQL overlay | 57 new rows + 33 existing seed/update rows | Server world-table overlay matching tracked DBC | Present in SQL; live application pending |
+| `Item.dbc` | 81 new rows `92700`–`92774` and `93118`–`93123` | Required on server and both root client patches | Present in tracked `dbc/Item.dbc` and both root patches; deployment unverified |
+| `Spell.dbc` | 137 new rows `90800`–`90931` and `91212`–`91216` (59 recipes, 57 use spells, 18 private clones `90914`–`90931`, 3 mastery effect spells); 33 existing recipe rows receive SQL updates (24 differ from base after no-op updates) | Required on server and client | Present in tracked bilingual `dbc/Spell.dbc` and both byte-identical locale patches; base use spells unchanged; deployment unverified |
+| `SkillLineAbility.dbc` | 59 new rows `30700`–`30756` and `31006`–`31007`; 33 existing rows receive `MinSkillLineRank` updates (30 differ from base) | Required on server and both root client patches | Present in tracked DBC and both root patches; deployment unverified |
+| `spell_dbc` SQL overlay | 137 new rows + 33 existing recipe seed/update rows | Server world-table overlay matching tracked DBC | Present in SQL; live application pending |
+| `skilllineability_dbc` SQL overlay | 59 new rows + 33 existing seed/update rows | Server world-table overlay matching tracked DBC | Present in SQL; live application pending |
 
-- Locale coverage: `item_template_locale` esES rows for all 75 new items;
+- Locale coverage: `item_template_locale` esES rows for all 81 new items;
   formula names use `Receta: <nombre>` and descriptions
   `Te enseña a crear <nombre>.`; `Spell.dbc` enUS/esES names and descriptions
   for all 57 use spells (recipe spells have bilingual names and empty
@@ -275,8 +293,8 @@ Performed in this repository checkout:
   `SkillLineAbility.dbc` and `Spell.dbc`, and locale patch
   `compare --byte-identical --fail-on-diff` passed.
 - [x] Workbook cross-check: 57 new recipes/items, 39 trainer recipes
-  (7/14/39 trainer rows = 60), 18 formula items (7 vendor + 11 drop rows +
-  11 matching Alchemy-300 `conditions` rows), 132 new spells (57 recipe + 57
+  (7/14/39 trainer rows = 60), 18 formula items (7 vendor + 11 drop rows,
+  all visible and with drop formulas unbound), 132 new spells (57 recipe + 57
   use + 18 private existing-item use clones), 57 SLA rows, 50 spell_group
   membership rows, 33 existing recipe reagent/yield updates, 19 existing
   `item_template` updates (18 clone repoints + `3830` skill rank), 33
@@ -288,6 +306,13 @@ Performed in this repository checkout:
   `SkillLineAbility.dbc` (+57 and 33 absolute `MinSkillLineRank` targets, 30
   with distinct final bytes); new Spanish strings verified in real 3.3.5a DBC
   slots and SQL overlays verified at positional and labeled esES columns.
+
+### Mastery validation performed
+
+- [x] `scripts/agent/validate_profession_feature.py --spec scripts/agent/profession_specs/classic-alchemy-1-300.json` enforces the mastery contract: quality-4 BoP crafted items (ilvl 40/58, no RequiredSkill), BoP quest-reward patterns (`Flags=64`), BoP class-12 quest items, 100% boss loot rows, master NPC template/model/locale/spawn, quest skill/level/chain/relations, trainer `npcflag` updates, SLA `MinSkillLineRank` 150/225, English/Spanish localized texts, and Mastery-specific item/spell mechanics.
+- [x] `python -m unittest discover -s scripts/tests -v` passed; `bash scripts/apply-db-world.sh --validate` passed; all four client MPQ archives validated and the two locale patches remained byte-identical.
+- [ ] Live DEV application, server DBC deployment and in-game mastery checks remain pending human validation.
+
 
 Pending human/live checks:
 
@@ -302,8 +327,8 @@ Pending human/live checks:
   receive the rebalance updates; reapply both SQL files after module updates.
 - [ ] In-game acceptance matrix: trainer learning costs/skill-ups for
   `A001`–`A039`; formula vendor reputation/price/stock for `A040`–`A045`,
-  `A052`; boss formula drops gated to Alchemy 300 by `conditions` and
-  BoP/non-alchemist/known-recipe visibility for `A046`–`A051`, `A053`–`A057`;
+  `A052`; boss formula drops visible to all players, unbound and learnable
+  only with Alchemy 300 for `A046`–`A051`, `A053`–`A057`;
   all material consumption and yields; item names/icons/locales/qualities;
   item-level potion/elixir cooldowns; battle/guardian elixir exclusivity and
   battle+guardian coexistence; flask replacement of both elixir slots,
@@ -353,11 +378,10 @@ Pending human/live checks:
   existing Artisan template `613` even after its skill requirement drops to
   140, preserving its original learning source; its recipe item `3830` is
   aligned to `RequiredSkillRank=140`.
-- **Formula visibility gate:** the core's `ITEM_FLAG_HIDE_UNUSABLE_RECIPE`
-  check alone only verifies the player has the Alchemy skill and does not know
-  the recipe; the 11 boss drops therefore also carry `conditions`
-  `CONDITION_SKILL` rows requiring base Alchemy `171` >= `300`. The known
-  recipe check remains the native BoP loot check. Static base-data inspection
+- **Formula visibility policy:** recipe items must remain visible to players
+  without the profession: no `ITEM_FLAG_HIDE_UNUSABLE_RECIPE` flag and no
+  loot `conditions`. Vendor formulas are BoP; boss-drop formulas are unbound
+  (`bonding=0`) so they can be looted and traded. Static base-data inspection
   confirmed the six shared base use spells (`440`, `2023`, `4042`, `17530`,
   `17531`, `17534`); all 18 adjusted items now use private clones instead of
   mutating those shared rows.
